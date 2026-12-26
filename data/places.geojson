@@ -1,0 +1,217 @@
+{
+  "type": "FeatureCollection",
+  "source": "https://unram.ac.id/lokasi-utbk/",
+  "updated": "2026-05-02",
+  "checked": "2026-12-27",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "tik",
+      "properties": {
+        "name": "UPA TIK Timur & Barat",
+        "label": "UPA TIK",
+        "aliases": "pustik upt tik",
+        "side": "W",
+        "kind": "reference",
+        "sourceIndex": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.092431,
+          -8.58617
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "perpus",
+      "properties": {
+        "name": "Perpustakaan",
+        "label": "Perpustakaan",
+        "aliases": "perpus library",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0933749,
+          -8.5863859
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fkip",
+      "properties": {
+        "name": "Keguruan & Ilmu Pendidikan",
+        "label": "FKIP",
+        "aliases": "fkip fakultas keguruan",
+        "side": "W",
+        "kind": "reference",
+        "sourceIndex": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0910191,
+          -8.5863278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fkik",
+      "properties": {
+        "name": "Kedokteran & Ilmu Kesehatan",
+        "label": "FKIK",
+        "aliases": "fk fkik",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0913276,
+          -8.5826516
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feb",
+      "properties": {
+        "name": "Ekonomi & Bisnis",
+        "label": "FEB",
+        "aliases": "feb",
+        "side": "W",
+        "kind": "reference",
+        "sourceIndex": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0945748,
+          -8.5884774
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ft-b",
+      "properties": {
+        "name": "Teknik · Gedung B",
+        "label": "FT B",
+        "aliases": "ft b ftb teknik b gedung b",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0972599,
+          -8.5876679
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ft-d",
+      "properties": {
+        "name": "Teknik · Gedung D",
+        "label": "FT D",
+        "aliases": "ft d ftd teknik d gedung d",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0967593,
+          -8.5867242
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "perairan",
+      "properties": {
+        "name": "Prodi Perairan · Pertanian",
+        "label": "Perairan",
+        "aliases": "faperta perairan",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0932565,
+          -8.5816007
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fmipa",
+      "properties": {
+        "name": "Matematika & IPA",
+        "label": "FMIPA",
+        "aliases": "fmipa mipa",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0955124,
+          -8.5878369
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fh",
+      "properties": {
+        "name": "Hukum, Ilmu Sosial & Politik",
+        "label": "FHISIP",
+        "aliases": "fh fisip fhisip",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0958819,
+          -8.5885456
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "peternakan",
+      "properties": {
+        "name": "Peternakan",
+        "label": "Peternakan",
+        "aliases": "faterna",
+        "side": "E",
+        "kind": "reference",
+        "sourceIndex": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.0947226,
+          -8.5871172
+        ]
+      }
+    }
+  ]
+}

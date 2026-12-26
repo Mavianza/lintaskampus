@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LintasKampus · Universitas Mataram</title>
+<style>*{box-sizing:border-box}
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#162e2b;background:#f9faf5;--lime:#c8f875;--pine:#103531;--line:#dce3db}
+body,h1,h2,p{margin:0}
+button,select,input{color:inherit;font:inherit}
+button,select{cursor:pointer}
+button{background:none;border:0}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #db7828;outline-offset:-3px}
+header{display:flex;gap:12px;align-items:center;background:#102a29;color:white;height:64px;padding:0 28px}
+header strong{font-size:21px;letter-spacing:-.7px}
+header span{font-size:14px;border-left:1px solid #628780;padding-left:16px;color:#dfebe6}
+header a{margin-left:auto;color:var(--lime);font-size:14px;text-underline-offset:4px}
+main{display:grid;grid-template-columns:clamp(300px,28vw,380px) 1fr;height:calc(100dvh - 64px);min-height:595px}
+aside,section{display:flex;min-width:0;flex-direction:column;min-height:0}
+aside{border-right:1px solid var(--line)}
+.intro{padding:24px 24px 0}
+h1{font-size:29px;letter-spacing:-1px}
+p,.source{font-size:14px;color:#51645f;line-height:1.45;margin-top:6px}
+label,small{font-size:13px;font-weight:600;display:block;margin-bottom:7px}
+.intro label{margin-top:18px}
+input,select,#example{padding:0 12px;font-size:15px;background:white;border:1px solid #adbdb6;width:100%;border-radius:7px;height:42px}
+.counter{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#526862}
+#all{color:#076453;text-decoration:underline;text-underline-offset:3px;min-height:26px}
+#list{flex:1;overflow:auto;scrollbar-width:thin}
+#list p{padding:0 24px}
+#list button{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);width:100%;text-align:left;padding:12px 24px;min-height:46px;font-size:15px}
+#list button:hover{background:#e8f0e6}
+#list button[aria-pressed=true]{background:#def4c4;box-shadow:inset 4px 0 #246958;font-weight:bold}
+#list button span{font:13px monospace;color:#47635f}
+#list button b{margin-left:auto}
+.source{margin:0;padding:14px 24px;border-top:1px solid var(--line);font-size:13px}
+.controls{display:flex;align-items:end;gap:14px;padding:18px 24px}
+.controls div{min-width:0;flex:1}
+#example{width:auto;background:var(--pine);color:white;font-weight:bold;border:0;padding:0 20px}
+#example:hover{background:#236558}
+#map{position:relative;flex:1;background:#143c39;color:white;isolation:isolate;overflow:hidden}
+#plot{display:block;position:absolute;inset:0}
+.tools,.north,.scale{position:absolute;display:flex}
+.tools{top:16px;left:18px;gap:6px}
+.tools button{background:#f7faf6;color:var(--pine);min-width:38px;height:38px;font-weight:600;font-size:20px;border-radius:6px}
+.tools button:hover{background:var(--lime)}
+#fit{font-size:13px;padding:0 13px}
+.north{right:18px;top:18px;flex-direction:column;align-items:center;font:bold 12px monospace;gap:5px}
+.scale{bottom:14px;left:18px;padding:0 0 6px;justify-content:center;font:12px monospace;white-space:nowrap;border-bottom:2px solid}
+.scale:before,.scale:after{content:'';height:6px;width:2px;background:white;position:absolute;bottom:0;left:0}
+.scale:after{left:auto;right:0}
+.readout{display:flex;align-items:center;justify-content:space-between;padding:18px 25px;gap:12px;min-height:115px}
+.readout small{color:#086456}
+h2{font-size:23px;letter-spacing:-.6px}
+output{font-size:clamp(21px,3vw,42px);font-weight:700;letter-spacing:-1px;white-space:nowrap}
+@media(max-width:780px){
+  header{padding:0 14px;height:56px;gap:8px}
+  header span{display:none}header strong{font-size:18px}header a{font-size:12px}
+  main{display:flex;flex-direction:column;height:auto}
+  section{order:-1}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+  #example{grid-column:span 2}
+  select{font-size:14px;padding:0 4px}
+  #map{flex:none;height:clamp(390px,54dvh,530px)}
+  .readout{padding:14px;min-height:102px;border-bottom:1px solid var(--line)}
+  .intro{padding:16px 16px 0}
+  h1{font-size:24px}h2{font-size:19px}
+  .counter,.source,#list button{padding-inline:16px}
+  .tools{left:10px;top:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#c8f875" rx="8"/><path d="M7 23V9l9 7 9-7v14l-9-7z" fill="none" stroke="#153b35" stroke-width="3" stroke-linejoin="round"/></svg>
+  <strong>LintasKampus</strong><span>Universitas Mataram</span>
+  <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">Sumber UNRAM ↗</a>
+</header>
+<main>
+  <aside>
+    <div class="intro">
+      <h1>Jelajah kampus</h1>
+      <p>Temukan gedung dan bandingkan posisi dua lokasi di kampus.</p>
+      <label for="query">Cari lokasi</label>
+      <input type="search" id="query" placeholder="Nama atau singkatan, mis. FT D" autocomplete="off">
+    </div>
+    <div class="counter"><span id="count" role="status"></span><button id="all">Tampilkan semua</button></div>
+    <div id="list"></div>
+    <div class="source">Peta nonresmi · Arsip UTBK 2026<br>Titik acuan bisa berbeda dari pintu masuk. Cek kartu ujian dan pengumuman terbaru.</div>
+  </aside>
+  <section>
+    <div class="controls">
+      <div><label for="start">Titik acuan</label><select id="start"></select></div>
+      <div><label for="end">Bandingkan dengan</label><select id="end"></select></div>
+      <button id="example">Coba Contoh</button>
+    </div>
+    <div id="map" aria-label="Diagram posisi lokasi kampus. Gunakan daftar lokasi untuk memilih titik." >
+      <svg id="plot" width="100%" height="100%" aria-hidden="true"></svg>
+      <div class="tools"><button id="plus" aria-label="Perbesar">+</button><button id="minus" aria-label="Perkecil">−</button><button id="fit">Atur ulang</button></div>
+      <div class="north" aria-label="Utara di atas">U<svg width="22" height="25" viewBox="0 0 22 25" aria-hidden="true"><path fill="#fff" d="M11 0 22 25 11 19 0 25Z"/><path fill="#8ab3a8" d="M11 0 22 25 11 19Z"/></svg></div>
+      <div class="scale">100 m</div>
+    </div>
+    <div class="readout" aria-live="polite"><div><small id="mode"></small><h2 id="name"></h2><p id="note"></p></div><output id="measure"></output></div>
+  </section>
+</main>
+<script>
+'use strict';
+const rad = Math.PI / 180;
+const radius = 6371008.8;
+const origin = [116.09415, -8.58510];
+
+function project([lon, lat]) {
+  return [(lon-origin[0])*rad*radius*Math.cos(origin[1]*rad), (lat-origin[1])*rad*radius];
+}
+
+function distance(a,b) {
+  const [x,y] = project(a), [u,v] = project(b);
+  return Math.hypot(x-u,y-v);
+}
+
+function validate(data) {
+  if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features) || !data.features.length ||
+      data.source !== 'https://unram.ac.id/lokasi-utbk/') throw Error('Katalog atau sumber tidak sesuai');
+  const keys = new Set();
+  for (const f of data.features) {
+    if (f.type !== 'Feature' || !/^[a-z][a-z0-9-]*$/.test(f.id || '') || keys.has(f.id))
+      throw Error('ID invalid atau duplikat');
+    keys.add(f.id);
+    const p = f.properties;
+    if (!p || ![p.name,p.label,p.aliases].every(x=>typeof x==='string' && x.trim()) ||
+        !['W','E'].includes(p.side) || p.kind!=='reference' || !Number.isInteger(p.sourceIndex) || p.sourceIndex<1)
+      throw Error('Metadata kurang lengkap');
+    const c = f.geometry?.coordinates;
+    if (f.geometry?.type !== 'Point' || !Array.isArray(c) || c.length!==2 ||
+        !c.every(Number.isFinite) || distance(c,origin)>2500)
+      throw Error('Koordinat acuan di luar kawasan atau salah urutan');
+  }
+  return data.features;
+}
+
+function compact(s) {
+  return s.toLowerCase().replace(/fakultas/g,'').replace(/[^a-z0-9]/g,'');
+}
+function search(places,query) {
+  const term = compact(query);
+  if (!term) return query.trim() && !/fakultas/i.test(query) ? [] : places;
+  return places.filter(({properties:p,id})=>[p.name,p.label,p.aliases,id].some(x=>compact(x).includes(term)));
+}
+
+const catalog = {"type":"FeatureCollection","source":"https://unram.ac.id/lokasi-utbk/","updated":"2026-05-02","checked":"2026-12-27","features":[{"type":"Feature","id":"tik","properties":{"name":"UPA TIK Timur & Barat","label":"UPA TIK","aliases":"pustik upt tik","side":"W","kind":"reference","sourceIndex":1},"geometry":{"type":"Point","coordinates":[116.092431,-8.58617]}},{"type":"Feature","id":"perpus","properties":{"name":"Perpustakaan","label":"Perpustakaan","aliases":"perpus library","side":"E","kind":"reference","sourceIndex":2},"geometry":{"type":"Point","coordinates":[116.0933749,-8.5863859]}},{"type":"Feature","id":"fkip","properties":{"name":"Keguruan & Ilmu Pendidikan","label":"FKIP","aliases":"fkip fakultas keguruan","side":"W","kind":"reference","sourceIndex":3},"geometry":{"type":"Point","coordinates":[116.0910191,-8.5863278]}},{"type":"Feature","id":"fkik","properties":{"name":"Kedokteran & Ilmu Kesehatan","label":"FKIK","aliases":"fk fkik","side":"E","kind":"reference","sourceIndex":4},"geometry":{"type":"Point","coordinates":[116.0913276,-8.5826516]}},{"type":"Feature","id":"feb","properties":{"name":"Ekonomi & Bisnis","label":"FEB","aliases":"feb","side":"W","kind":"reference","sourceIndex":5},"geometry":{"type":"Point","coordinates":[116.0945748,-8.5884774]}},{"type":"Feature","id":"ft-b","properties":{"name":"Teknik · Gedung B","label":"FT B","aliases":"ft b ftb teknik b gedung b","side":"E","kind":"reference","sourceIndex":6},"geometry":{"type":"Point","coordinates":[116.0972599,-8.5876679]}},{"type":"Feature","id":"ft-d","properties":{"name":"Teknik · Gedung D","label":"FT D","aliases":"ft d ftd teknik d gedung d","side":"E","kind":"reference","sourceIndex":7},"geometry":{"type":"Point","coordinates":[116.0967593,-8.5867242]}},{"type":"Feature","id":"perairan","properties":{"name":"Prodi Perairan · Pertanian","label":"Perairan","aliases":"faperta perairan","side":"E","kind":"reference","sourceIndex":8},"geometry":{"type":"Point","coordinates":[116.0932565,-8.5816007]}},{"type":"Feature","id":"fmipa","properties":{"name":"Matematika & IPA","label":"FMIPA","aliases":"fmipa mipa","side":"E","kind":"reference","sourceIndex":9},"geometry":{"type":"Point","coordinates":[116.0955124,-8.5878369]}},{"type":"Feature","id":"fh","properties":{"name":"Hukum, Ilmu Sosial & Politik","label":"FHISIP","aliases":"fh fisip fhisip","side":"E","kind":"reference","sourceIndex":10},"geometry":{"type":"Point","coordinates":[116.0958819,-8.5885456]}},{"type":"Feature","id":"peternakan","properties":{"name":"Peternakan","label":"Peternakan","aliases":"faterna","side":"E","kind":"reference","sourceIndex":11},"geometry":{"type":"Point","coordinates":[116.0947226,-8.5871172]}}]};
+const $ = id => document.getElementById(id);
+const locations = validate(catalog);
+const get = id => locations.find(p=>p.id===id);
+const xy = f => project(f.geometry.coordinates);
+const shortName = f => f.properties.label;
+const ordered = [...locations].sort((a,b)=>Number(b.id.startsWith('ft-'))-Number(a.id.startsWith('ft-')) || a.properties.name.localeCompare(b.properties.name,'id'));
+const start = $('start'), end = $('end'), plot = $('plot');
+let zoom = 1;
+end.add(new Option('Pilih lokasi lain',''));
+for (const f of ordered) {
+  start.add(new Option(shortName(f),f.id));
+  end.add(new Option(shortName(f),f.id));
+}
+start.value = 'ft-b';
+
+function list() {
+  const filtered = search(ordered,$('query').value);
+  $('list').replaceChildren();
+  $('count').textContent = filtered.length+' dari '+ordered.length+' lokasi';
+  if (!filtered.length) {
+    const message = document.createElement('p');
+    message.textContent = 'Lokasi belum terdaftar. Coba singkatan seperti FT B atau tampilkan semua.';
+    $('list').append(message);
+  }
+  for (const f of filtered) {
+    const item = document.createElement('button');
+    const code = document.createElement('span');
+    code.textContent = String(ordered.indexOf(f)+1).padStart(2,'0');
+    const selected = start.value===f.id;
+    item.setAttribute('aria-pressed',selected);
+    item.append(code,f.properties.name);
+    if (selected) {
+      const check = document.createElement('b');
+      check.textContent='✓';
+      item.append(check);
+    }
+    item.onclick=()=>{start.value=f.id;update();if(matchMedia('(max-width:780px)').matches)$('map').scrollIntoView({block:'center'});else $('list').querySelector('[aria-pressed=true]').focus()};
+    $('list').append(item);
+  }
+}
+function svg(tag, attrs, content) {
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  if(content!==undefined)el.textContent=content;
+  plot.append(el);
+  return el;
+}
+function draw() {
+  const w=plot.clientWidth, h=plot.clientHeight;
+  if(!w || !h)return;
+  plot.replaceChildren();
+  const a=get(start.value), b=get(end.value);
+  const selected=b?[a,b]:[a];
+  const [x,y]=xy(a), [u,v]=xy(b||a);
+  const base=Math.min((w-70)/690,(h-105)/780);
+  const size=Math.min(base*zoom,(w-60)/(Math.abs(x-u)||1),(h-106)/(Math.abs(y-v)||1));
+  const shift=zoom>1?1:0;
+  const cx=w/2-size*(x+u)/2*shift,cy=h/2+15+size*(y+v)/2*shift;
+  const at=f=>{const [lon,lat]=xy(f);return [cx+lon*size,cy-lat*size]};
+  const step=size*100;
+  for(let i=cx%step;i<w;i+=step)svg('line',{x1:i,x2:i,y1:0,y2:h,stroke:'#29504c'});
+  for(let i=cy%step;i<h;i+=step)svg('line',{y1:i,y2:i,x1:0,x2:w,stroke:'#29504c'});
+  const ruler=document.querySelector('.scale');
+  const bar=step>w*0.4?0.5:step<40?2:1;
+  ruler.style.width=step*bar+'px';
+  ruler.textContent=(100*bar)+' m';
+  if(b){
+    const [x1,y1]=at(a),[x2,y2]=at(b);
+    svg('line',{x1,y1,x2,y2,stroke:'#d8ff93','stroke-width':2,'stroke-dasharray':'6 5'});
+  }
+  const markers=selected.concat(locations.filter(f=>!selected.includes(f)));
+  const taken=[[-1,-1,211,58],[w-52,0,w,62],[0,h-45,step+32,h]];
+  for(const f of markers){
+    const [px,py]=at(f);
+    taken.push([px-10,py-10,px+10,py+10]);
+  }
+  const conflict=([l,t,r,d])=>l<3||r>w-3||t<2||d>h-2||taken.some(([l2,t2,r2,d2])=>l<r2&&r>l2&&t<d2&&d>t2);
+  for(const f of markers) {
+    const [px,py]=at(f);
+    if(px<6||py<6||px>w-6||py>h-6)continue;
+    const active=selected.includes(f);
+    const color=f===a?'#c8f875':f===b?'#ffc880':'#ddf3ee';
+    const dot=svg('circle',{cx:px,cy:py,r:active?8:5,fill:color,stroke:'#143c39','stroke-width':2});
+    if(active)svg('circle',{cx:px,cy:py,r:11,stroke:color,fill:'none'});
+    const title=svg('text',{fill:color,'font-size':w<500?12:14,'font-weight':active?700:500},shortName(f));
+    const width=title.getComputedTextLength()+8;
+    const dir=f.properties.side==='E'?1:-1;
+    const candidates=[[dir,0],[-dir,0],[0,-1],[0,1],[dir,-1],[-dir,1],[dir,1],[-dir,-1]];
+    let placed=false;
+    for(const [dx,dy] of candidates) {
+      const left=px+(dx===1?12:dx===-1?-12-width:-width/2),top=py-10+dy*24;
+      const box=[left,top,left+width,top+20];
+      if(conflict(box))continue;
+      taken.push(box);
+      title.setAttribute('x',left+4);title.setAttribute('y',top+15);
+      title.setAttribute('stroke','#143c39');title.setAttribute('stroke-width',4);title.setAttribute('paint-order','stroke');
+      placed=true;
+      break;
+    }
+    if(!placed)title.remove();
+    const hit=svg('circle',{cx:px,cy:py,r:13,fill:'transparent'});
+    for(const el of [dot,title,hit]){
+      el.style.cursor='pointer';
+      el.onclick=()=>{start.value=f.id;update()};
+    }
+  }
+  $('minus').disabled=zoom<=1;
+  $('plus').disabled=zoom>=4 || size+0.01<base*zoom;
+}
+function update(){
+  if(start.value===end.value)end.value='';
+  for(const o of end.options)o.disabled=o.value===start.value;
+  const a=get(start.value),b=get(end.value);
+  $('name').textContent=b?shortName(a)+' ↔ '+shortName(b):a.properties.name;
+  $('mode').textContent=b?'Jarak lurus · estimasi':'Titik acuan · UNRAM';
+  $('measure').textContent=b?'≈ '+Math.round(distance(a.geometry.coordinates,b.geometry.coordinates))+' m':'';
+  $('note').textContent=b?'Garis putus-putus menghubungkan dua titik. Jarak berjalan bisa berbeda.':'Pilih titik pembanding untuk mengukur jarak lurus.';
+  zoom=1;
+  list();draw();
+}
+$('query').oninput=list;
+$('all').onclick=()=>{$('query').value='';list();$('query').focus()};
+start.onchange=end.onchange=update;
+$('example').onclick=()=>{start.value='ft-b';end.value='ft-d';$('query').value='';update();zoom=2;draw()};
+$('plus').onclick=()=>{zoom=Math.min(4,zoom*1.5);draw()};
+$('minus').onclick=()=>{zoom=Math.max(1,zoom/1.5);draw()};
+$('fit').onclick=()=>{zoom=1;draw()};
+new ResizeObserver(draw).observe($('map'));
+update();
+
+</script>
+</body>
+</html>

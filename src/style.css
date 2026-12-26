@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#162e2b;background:#f9faf5;--lime:#c8f875;--pine:#103531;--line:#dce3db}
+body,h1,h2,p{margin:0}
+button,select,input{color:inherit;font:inherit}
+button,select{cursor:pointer}
+button{background:none;border:0}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #db7828;outline-offset:-3px}
+header{display:flex;gap:12px;align-items:center;background:#102a29;color:white;height:64px;padding:0 28px}
+header strong{font-size:21px;letter-spacing:-.7px}
+header span{font-size:14px;border-left:1px solid #628780;padding-left:16px;color:#dfebe6}
+header a{margin-left:auto;color:var(--lime);font-size:14px;text-underline-offset:4px}
+main{display:grid;grid-template-columns:clamp(300px,28vw,380px) 1fr;height:calc(100dvh - 64px);min-height:595px}
+aside,section{display:flex;min-width:0;flex-direction:column;min-height:0}
+aside{border-right:1px solid var(--line)}
+.intro{padding:24px 24px 0}
+h1{font-size:29px;letter-spacing:-1px}
+p,.source{font-size:14px;color:#51645f;line-height:1.45;margin-top:6px}
+label,small{font-size:13px;font-weight:600;display:block;margin-bottom:7px}
+.intro label{margin-top:18px}
+input,select,#example{padding:0 12px;font-size:15px;background:white;border:1px solid #adbdb6;width:100%;border-radius:7px;height:42px}
+.counter{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#526862}
+#all{color:#076453;text-decoration:underline;text-underline-offset:3px;min-height:26px}
+#list{flex:1;overflow:auto;scrollbar-width:thin}
+#list p{padding:0 24px}
+#list button{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);width:100%;text-align:left;padding:12px 24px;min-height:46px;font-size:15px}
+#list button:hover{background:#e8f0e6}
+#list button[aria-pressed=true]{background:#def4c4;box-shadow:inset 4px 0 #246958;font-weight:bold}
+#list button span{font:13px monospace;color:#47635f}
+#list button b{margin-left:auto}
+.source{margin:0;padding:14px 24px;border-top:1px solid var(--line);font-size:13px}
+.controls{display:flex;align-items:end;gap:14px;padding:18px 24px}
+.controls div{min-width:0;flex:1}
+#example{width:auto;background:var(--pine);color:white;font-weight:bold;border:0;padding:0 20px}
+#example:hover{background:#236558}
+#map{position:relative;flex:1;background:#143c39;color:white;isolation:isolate;overflow:hidden}
+#plot{display:block;position:absolute;inset:0}
+.tools,.north,.scale{position:absolute;display:flex}
+.tools{top:16px;left:18px;gap:6px}
+.tools button{background:#f7faf6;color:var(--pine);min-width:38px;height:38px;font-weight:600;font-size:20px;border-radius:6px}
+.tools button:hover{background:var(--lime)}
+#fit{font-size:13px;padding:0 13px}
+.north{right:18px;top:18px;flex-direction:column;align-items:center;font:bold 12px monospace;gap:5px}
+.scale{bottom:14px;left:18px;padding:0 0 6px;justify-content:center;font:12px monospace;white-space:nowrap;border-bottom:2px solid}
+.scale:before,.scale:after{content:'';height:6px;width:2px;background:white;position:absolute;bottom:0;left:0}
+.scale:after{left:auto;right:0}
+.readout{display:flex;align-items:center;justify-content:space-between;padding:18px 25px;gap:12px;min-height:115px}
+.readout small{color:#086456}
+h2{font-size:23px;letter-spacing:-.6px}
+output{font-size:clamp(21px,3vw,42px);font-weight:700;letter-spacing:-1px;white-space:nowrap}
+@media(max-width:780px){
+  header{padding:0 14px;height:56px;gap:8px}
+  header span{display:none}header strong{font-size:18px}header a{font-size:12px}
+  main{display:flex;flex-direction:column;height:auto}
+  section{order:-1}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+  #example{grid-column:span 2}
+  select{font-size:14px;padding:0 4px}
+  #map{flex:none;height:clamp(390px,54dvh,530px)}
+  .readout{padding:14px;min-height:102px;border-bottom:1px solid var(--line)}
+  .intro{padding:16px 16px 0}
+  h1{font-size:24px}h2{font-size:19px}
+  .counter,.source,#list button{padding-inline:16px}
+  .tools{left:10px;top:10px}
+}

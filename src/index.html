@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LintasKampus · Universitas Mataram</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#c8f875" rx="8"/><path d="M7 23V9l9 7 9-7v14l-9-7z" fill="none" stroke="#153b35" stroke-width="3" stroke-linejoin="round"/></svg>
+  <strong>LintasKampus</strong><span>Universitas Mataram</span>
+  <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">Sumber UNRAM ↗</a>
+</header>
+<main>
+  <aside>
+    <div class="intro">
+      <h1>Jelajah kampus</h1>
+      <p>Temukan gedung dan bandingkan posisi dua lokasi di kampus.</p>
+      <label for="query">Cari lokasi</label>
+      <input type="search" id="query" placeholder="Nama atau singkatan, mis. FT D" autocomplete="off">
+    </div>
+    <div class="counter"><span id="count" role="status"></span><button id="all">Tampilkan semua</button></div>
+    <div id="list"></div>
+    <div class="source">Peta nonresmi · Arsip UTBK 2026<br>Titik acuan bisa berbeda dari pintu masuk. Cek kartu ujian dan pengumuman terbaru.</div>
+  </aside>
+  <section>
+    <div class="controls">
+      <div><label for="start">Titik acuan</label><select id="start"></select></div>
+      <div><label for="end">Bandingkan dengan</label><select id="end"></select></div>
+      <button id="example">Coba Contoh</button>
+    </div>
+    <div id="map" aria-label="Diagram posisi lokasi kampus. Gunakan daftar lokasi untuk memilih titik." >
+      <svg id="plot" width="100%" height="100%" aria-hidden="true"></svg>
+      <div class="tools"><button id="plus" aria-label="Perbesar">+</button><button id="minus" aria-label="Perkecil">−</button><button id="fit">Atur ulang</button></div>
+      <div class="north" aria-label="Utara di atas">U<svg width="22" height="25" viewBox="0 0 22 25" aria-hidden="true"><path fill="#fff" d="M11 0 22 25 11 19 0 25Z"/><path fill="#8ab3a8" d="M11 0 22 25 11 19Z"/></svg></div>
+      <div class="scale">100 m</div>
+    </div>
+    <div class="readout" aria-live="polite"><div><small id="mode"></small><h2 id="name"></h2><p id="note"></p></div><output id="measure"></output></div>
+  </section>
+</main>
+<script>
+'use strict';
+@@GEO@@
+const catalog = @@DATA@@;
+@@APP@@
+</script>
+</body>
+</html>
