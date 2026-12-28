@@ -16,6 +16,65 @@ with sync_playwright() as p:
             page.wait_for_timeout(120)
             if shots:
                 page.screenshot(path=str(Path(shots) / f"{width}-{name}.png"))
+        page.set_default_timeout(3500)
+        page.emulate_media(reduced_motion="reduce" if width<500 else "no-preference")
+        def camera():
+            return page.locator('#scene').get_attribute('data-camera')
+        def click(selector):
+            page.click(selector)
+            page.wait_for_timeout(590 if width>500 else 20)
+        snap("jelajah")
+        assert page.is_visible('#ft-b') and page.is_visible('#ft-d')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        initial=camera()
+        page.locator('#scene').press('ArrowLeft')
+        page.locator('#scene').press('+')
+        click('#turn')
+        saved=camera()
+        assert saved!=initial
+        click('#primary')
+        click('#primary')
+        assert page.inner_text('#title')=='Gedung B'
+        snap('barat')
+        click('#primary')
+        assert page.inner_text('#title')=='Gedung D'
+        snap('utara')
+        click('#primary')
+        assert saved==camera()
+        click('#home')
+        assert camera()==initial
+        page.fill('#find','xyz')
+        assert 'Belum ada hasil' in page.inner_text('#hits')
+        snap('gagal')
+        page.keyboard.press('Escape')
+        assert camera()==initial
+        for letter in ['B','D']:
+            page.fill('#find','FT '+letter)
+            assert page.locator('#hits button').count()==1
+            page.keyboard.press('Enter')
+            page.wait_for_timeout(600 if width>500 else 30)
+            assert page.inner_text('#title')=='Gedung '+letter
+            snap('ft-'+letter)
+            before=camera()
+            click('#cut')
+            snap('pola-'+letter)
+            assert 'Skema' in page.inner_text('#copy')
+            cut=camera()
+            click('#primary')
+            click('#leave')
+            assert camera()==cut and page.get_attribute('#cut','aria-pressed')=='true'
+            click('#cut')
+            assert before==camera()
+        click('#about')
+        assert page.is_visible('#evidence')
+        page.keyboard.press('Escape')
+        page.fill('#find','perpus')
+        page.keyboard.press('Enter')
+        assert page.is_visible('#atlas')
+        click('#backScene')
+        assert before==camera()
+        click('#openAtlas')
+        print(f"{width}×{height} · tur, kamera, maket, lantai, pencarian dan kembali OK")
         assert page.locator("#list button").count() == 11
         snap("awal")
         page.fill("#query", "zzz")

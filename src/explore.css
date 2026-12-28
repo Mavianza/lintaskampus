@@ -1,0 +1,66 @@
+[hidden]{display:none!important}
+header button,.field,.actions{display:flex;align-items:center;gap:9px}
+header button{font-size:14px;color:white;font-weight:600;border-radius:9px;padding:0 12px;height:40px}
+header button:hover{background:#29504c}
+header button:not(#about){margin-left:auto;background:#264744}
+#about{padding:0 7px}
+button svg:not(#compass svg),.field svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#explore{height:calc(100dvh - 64px);min-height:555px;position:relative;display:flex;flex-direction:column}
+#board{position:relative;overflow:hidden;flex:1;background:radial-gradient(ellipse at 52% 48%,transparent 20%,#d3e8e5b0 95%),radial-gradient(#acc7bf 0.8px,transparent 1px) 0 0/19px 19px,#edf5ef}
+#scene{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+#finder,#compass,#nav,#info,.tag{position:absolute;background:#fffefa;border:1px solid #18483920;box-shadow:0 3px 5px #2b433c0a,0 9px 24px #30524516;border-radius:15px}
+#finder{top:24px;left:26px;width:min(335px,75%);z-index:4}
+.field{padding:0 16px;gap:6px}
+#find{min-width:0;background:none;border:0;padding:0 6px;height:49px;font-size:16px}
+#hits{border-top:1px solid var(--line);overflow:auto;max-height:37dvh;padding:5px}
+#hits p{margin:9px}
+#hits button{display:flex;width:100%;font-size:14px;align-items:center;justify-content:space-between;text-align:left;padding:13px 10px;border-radius:9px}
+#hits span{font-size:12px;color:#42675c}
+#compass{top:22px;right:25px;width:58px;height:58px;border-radius:50%;padding:0}
+#compass svg{width:100%;height:100%;fill:#102a29}
+#nav{right:27px;bottom:30px;display:flex;flex-direction:column;overflow:hidden}
+#nav button{height:47px;width:47px;display:grid;place-items:center;font-size:25px}
+#nav button+button{border-top:1px solid #e0e8e0}
+#nav button:hover,#finder button:hover,#compass:hover,.actions button:hover{background:#e1f1dc}
+.tag{transform:translate(-50%,-100%);font-size:15px;font-weight:bold;padding:10px 16px;border-radius:10px;white-space:nowrap;box-shadow:0 5px 12px #18342722;background:#113d39;color:white}
+.tag:after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%) rotate(45deg);width:16px;height:16px;background:inherit;border-radius:0 0 4px 0}
+.tag:hover,.tag[aria-pressed=true]{background:#c8f875;color:#102a29}
+#info{bottom:26px;left:26px;width:332px;padding:21px 22px 16px}
+#eyebrow{color:#286350;font-size:11px;text-transform:uppercase;letter-spacing:1.3px;margin-bottom:8px}
+#copy{margin:8px 0 16px;color:#455953;line-height:1.45}
+.actions button,dialog button{background:#edf2ed;min-height:42px;border-radius:10px;padding:0 14px;font-weight:bold;font-size:14px}
+#primary,dialog button{background:#113d39;color:white;flex:1}
+#primary:hover,dialog button:hover{background:#20594c}
+#primary:after{content:' →';color:#c8f875;margin-left:6px}
+#notice{margin-top:13px;font-size:12px;color:#566964}
+#hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:13px;color:#425e57;pointer-events:none}
+dialog{max-width:min(440px,93%);color:inherit;border:0;border-radius:18px;padding:25px;box-shadow:0 16px 60px #142c2a42}
+dialog p{font-size:15px;margin:14px 0}
+dialog a{color:#09634f}
+dialog::backdrop{background:#0e282661}
+@media(max-width:1099px){#hint{display:none}}
+@media(max-width:900px){
+  #info{position:relative;inset:auto;border-radius:0;border:0;width:100%;padding:16px 18px;min-height:192px}
+  #finder{top:14px;left:14px;width:min(330px,calc(100% - 94px))}
+  #compass{top:14px;right:14px;width:50px;height:50px}
+  #nav{right:13px;bottom:13px;flex-direction:row}
+  #nav button{height:42px;width:44px}
+  #nav button+button{border:0;border-left:1px solid #e0e8e0}
+  .tag{font-size:14px;padding:8px 12px}
+  #title{font-size:23px}
+  #copy{margin:5px 0 10px}
+  #notice{margin-top:10px}
+  #board{min-height:360px}
+  #explore{min-height:580px}
+}
+@media(max-width:780px){
+  #explore{height:calc(100dvh - 56px)}
+  header button{font-size:13px;padding:0 10px;gap:6px}
+  header{padding-inline:12px}
+  #about{padding:0 4px}
+}
+@media(max-width:360px){#openAtlas svg{display:none} header strong{font-size:16px}}
+#cut{position:absolute;top:24px;left:50%;transform:translateX(-50%);padding:12px 17px;background:white;border:1px solid #89aba5;border-radius:24px;font-size:14px;font-weight:600}
+#cut:hover,#cut[aria-pressed=true]{color:white;background:#184d45}
+@media(max-width:900px){#cut{top:78px;font-size:13px;padding:10px 14px;white-space:nowrap}}

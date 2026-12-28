@@ -69,14 +69,124 @@ output{font-size:clamp(21px,3vw,42px);font-weight:700;letter-spacing:-1px;white-
   .counter,.source,#list button{padding-inline:16px}
   .tools{left:10px;top:10px}
 }
+
+[hidden]{display:none!important}
+header button,.field,.actions{display:flex;align-items:center;gap:9px}
+header button{font-size:14px;color:white;font-weight:600;border-radius:9px;padding:0 12px;height:40px}
+header button:hover{background:#29504c}
+header button:not(#about){margin-left:auto;background:#264744}
+#about{padding:0 7px}
+button svg:not(#compass svg),.field svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#explore{height:calc(100dvh - 64px);min-height:555px;position:relative;display:flex;flex-direction:column}
+#board{position:relative;overflow:hidden;flex:1;background:radial-gradient(ellipse at 52% 48%,transparent 20%,#d3e8e5b0 95%),radial-gradient(#acc7bf 0.8px,transparent 1px) 0 0/19px 19px,#edf5ef}
+#scene{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+#finder,#compass,#nav,#info,.tag{position:absolute;background:#fffefa;border:1px solid #18483920;box-shadow:0 3px 5px #2b433c0a,0 9px 24px #30524516;border-radius:15px}
+#finder{top:24px;left:26px;width:min(335px,75%);z-index:4}
+.field{padding:0 16px;gap:6px}
+#find{min-width:0;background:none;border:0;padding:0 6px;height:49px;font-size:16px}
+#hits{border-top:1px solid var(--line);overflow:auto;max-height:37dvh;padding:5px}
+#hits p{margin:9px}
+#hits button{display:flex;width:100%;font-size:14px;align-items:center;justify-content:space-between;text-align:left;padding:13px 10px;border-radius:9px}
+#hits span{font-size:12px;color:#42675c}
+#compass{top:22px;right:25px;width:58px;height:58px;border-radius:50%;padding:0}
+#compass svg{width:100%;height:100%;fill:#102a29}
+#nav{right:27px;bottom:30px;display:flex;flex-direction:column;overflow:hidden}
+#nav button{height:47px;width:47px;display:grid;place-items:center;font-size:25px}
+#nav button+button{border-top:1px solid #e0e8e0}
+#nav button:hover,#finder button:hover,#compass:hover,.actions button:hover{background:#e1f1dc}
+.tag{transform:translate(-50%,-100%);font-size:15px;font-weight:bold;padding:10px 16px;border-radius:10px;white-space:nowrap;box-shadow:0 5px 12px #18342722;background:#113d39;color:white}
+.tag:after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%) rotate(45deg);width:16px;height:16px;background:inherit;border-radius:0 0 4px 0}
+.tag:hover,.tag[aria-pressed=true]{background:#c8f875;color:#102a29}
+#info{bottom:26px;left:26px;width:332px;padding:21px 22px 16px}
+#eyebrow{color:#286350;font-size:11px;text-transform:uppercase;letter-spacing:1.3px;margin-bottom:8px}
+#copy{margin:8px 0 16px;color:#455953;line-height:1.45}
+.actions button,dialog button{background:#edf2ed;min-height:42px;border-radius:10px;padding:0 14px;font-weight:bold;font-size:14px}
+#primary,dialog button{background:#113d39;color:white;flex:1}
+#primary:hover,dialog button:hover{background:#20594c}
+#primary:after{content:' →';color:#c8f875;margin-left:6px}
+#notice{margin-top:13px;font-size:12px;color:#566964}
+#hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:13px;color:#425e57;pointer-events:none}
+dialog{max-width:min(440px,93%);color:inherit;border:0;border-radius:18px;padding:25px;box-shadow:0 16px 60px #142c2a42}
+dialog p{font-size:15px;margin:14px 0}
+dialog a{color:#09634f}
+dialog::backdrop{background:#0e282661}
+@media(max-width:1099px){#hint{display:none}}
+@media(max-width:900px){
+  #info{position:relative;inset:auto;border-radius:0;border:0;width:100%;padding:16px 18px;min-height:192px}
+  #finder{top:14px;left:14px;width:min(330px,calc(100% - 94px))}
+  #compass{top:14px;right:14px;width:50px;height:50px}
+  #nav{right:13px;bottom:13px;flex-direction:row}
+  #nav button{height:42px;width:44px}
+  #nav button+button{border:0;border-left:1px solid #e0e8e0}
+  .tag{font-size:14px;padding:8px 12px}
+  #title{font-size:23px}
+  #copy{margin:5px 0 10px}
+  #notice{margin-top:10px}
+  #board{min-height:360px}
+  #explore{min-height:580px}
+}
+@media(max-width:780px){
+  #explore{height:calc(100dvh - 56px)}
+  header button{font-size:13px;padding:0 10px;gap:6px}
+  header{padding-inline:12px}
+  #about{padding:0 4px}
+}
+@media(max-width:360px){#openAtlas svg{display:none} header strong{font-size:16px}}
+#cut{position:absolute;top:24px;left:50%;transform:translateX(-50%);padding:12px 17px;background:white;border:1px solid #89aba5;border-radius:24px;font-size:14px;font-weight:600}
+#cut:hover,#cut[aria-pressed=true]{color:white;background:#184d45}
+@media(max-width:900px){#cut{top:78px;font-size:13px;padding:10px 14px;white-space:nowrap}}
 </style>
 </head>
 <body>
 <header>
-  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#c8f875" rx="8"/><path d="M7 23V9l9 7 9-7v14l-9-7z" fill="none" stroke="#153b35" stroke-width="3" stroke-linejoin="round"/></svg>
+  <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#c8f875" rx="10"/><path d="M6 20l12 7 12-7M6 15l12 7 12-7-12-7z" fill="none" stroke="#153b35" stroke-width="2.5" stroke-linejoin="round"/></svg>
   <strong>LintasKampus</strong><span>Universitas Mataram</span>
-  <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">Sumber UNRAM ↗</a>
+  <button id="openAtlas"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>11 lokasi</button>
+  <button id="backScene" hidden>← Jelajah FT</button>
+  <button id="about" aria-label="Sumber dan batas data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5h-1M12 7v.5"/></svg></button>
 </header>
+<div id="explore" role="main" aria-label="Jelajah Fakultas Teknik">
+  <div id="board">
+    <canvas id="scene" tabindex="0" aria-label="Maket FT. Geser dengan tombol panah, perbesar dengan plus, perkecil dengan minus. Pilih label gedung untuk mendekat."></canvas>
+    <button class="tag" id="ft-b">FT B</button><button class="tag" id="ft-d">FT D</button>
+    <div id="finder">
+      <div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+      <input type="search" id="find" aria-label="Cari gedung di UNRAM" autocomplete="off" placeholder="Cari gedung di UNRAM"></div>
+      <div id="hits" hidden></div>
+    </div>
+    <button id="compass" aria-label="Arahkan utara ke atas" title="Utara ke atas">
+      <svg viewBox="0 0 60 60"><text x="30" y="14" text-anchor="middle" font-size="11" font-weight="bold">U</text><path d="M30 18L22 35L30 32L38 35Z" fill="#db522f"/><path d="M30 46L22 35L30 32L38 35Z" fill="#174337"/></svg>
+    </button>
+    <button id="cut" aria-pressed="false" hidden>Lihat pola lantai 1</button>
+    <div id="nav">
+      <button id="home" aria-label="Tampilkan kedua gedung" title="Tampilkan kedua gedung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="turn" aria-label="Putar 45 derajat" title="Putar 45°"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+      <button id="near" aria-label="Perbesar maket">+</button><button id="far" aria-label="Perkecil maket">−</button>
+    </div>
+    <div id="hint">Geser untuk menjelajah · Gulir untuk zoom</div>
+  </div>
+  <div id="info">
+    <div id="blurb" aria-live="polite">
+      <small id="eyebrow"></small>
+      <h1 id="title"></h1><p id="copy"></p>
+    </div>
+    <div class="actions">
+      <button id="previous" hidden>←</button>
+      <button id="primary">Mulai tur</button>
+      <button id="leave" hidden>Keluar</button>
+    </div>
+    <div id="notice">Maket perkiraan · Nonresmi</div>
+  </div>
+</div>
+<dialog id="evidence" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">Tentang peta ini</h2>
+  <p>LintasKampus adalah proyek independen untuk mengenal Kampus Baru Universitas Mataram. Dua maket mewakili titik FT B dan FT D dari <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">arsip UTBK 2026</a>. Untuk ujian, cek kartu dan pengumuman terbaru.</p>
+  <p>Perbandingan bentuk dan lantai mengacu pada <a href="https://madewithwisnu.github.io/SINAPUS/" target="_blank" rel="noopener">denah SINAPUS</a>. Fasad, warna, atap, orientasi, dimensi dan pepohonan bersifat ilustratif. Alas maket tidak menandai batas lahan.</p>
+  <p>Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
+  <form method="dialog"><button>Tutup</button></form>
+</dialog>
+<div id="atlas" hidden>
 <main>
   <aside>
     <div class="intro">
@@ -104,6 +214,7 @@ output{font-size:clamp(21px,3vw,42px);font-weight:700;letter-spacing:-1px;white-
     <div class="readout" aria-live="polite"><div><small id="mode"></small><h2 id="name"></h2><p id="note"></p></div><output id="measure"></output></div>
   </section>
 </main>
+</div>
 <script>
 'use strict';
 const rad = Math.PI / 180;
@@ -278,6 +389,400 @@ $('minus').onclick=()=>{zoom=Math.max(1,zoom/1.5);draw()};
 $('fit').onclick=()=>{zoom=1;draw()};
 new ResizeObserver(draw).observe($('map'));
 update();
+
+// Dimensi hanya untuk ilustrasi. Titik tengah diambil dari katalog.
+function modelsFor(spec,places,toXY){
+  if(!Array.isArray(spec)||spec.length!==2||new Set(spec.map(m=>m.id)).size!==2)
+    throw Error('Perlu dua model berbeda');
+  const models=spec.map(m=>{
+    const point=places.find(p=>p.id===m.id);
+    if(!point||!['ft-b','ft-d'].includes(m.id)||m.status!=='illustration'||
+      ![m.floors,m.bays,m.width,m.depth,m.roof].every(n=>Number.isInteger(n)&&n>0&&n<100)||
+      m.depth>=m.width||m.floors>6) throw Error('Periksa dimensi dan ID model FT');
+    const [x,y]=toXY(point);
+    return {...m,x,y,label:point.properties.label};
+  });
+  const cx=(models[0].x+models[1].x)/2,cy=(models[0].y+models[1].y)/2;
+  return models.map(m=>({...m,x:m.x-cx,y:m.y-cy}));
+}
+function cameraPoint(cam,x,y,z=0){
+  const c=Math.cos(cam.angle),s=Math.sin(cam.angle);
+  return [(x*c-y*s)*cam.scale+cam.x,
+    (-(x*s+y*c)*cam.pitch-z*Math.sqrt(1-cam.pitch**2))*cam.scale+cam.y];
+}
+function northAngle(cam){
+  return Math.atan2(-Math.sin(cam.angle),Math.cos(cam.angle)*cam.pitch)*180/Math.PI;
+}
+function homeView(narrow){
+  return {angle:(narrow?-9:32)*Math.PI/180,pitch:narrow?.64:.52,k:1,x:0,y:0,focus:''};
+}
+function zoomAt(view,multiplier,dx,dy){
+  const k=Math.max(.65,Math.min(4,view.k*multiplier)),ratio=k/view.k;
+  return {...view,k,x:dx+(view.x-dx)*ratio,y:dy+(view.y-dy)*ratio};
+}
+
+const specs=[{"id":"ft-b","floors":3,"width":56,"depth":30,"bays":12,"roof":6,"status":"illustration","source":"B1"},{"id":"ft-d","floors":4,"width":62,"depth":16,"bays":14,"roof":4,"status":"illustration","source":"D1"}];
+// Proyeksi ortografis. Urutan gambar dari belakang ke depan, tanpa aset eksternal.
+function drawModel(ctx,cam,m){
+  const {width:w,depth:d,floors,bays}=m;
+  const h=floors*4, peak=h+m.roof;
+  const at=(x,y,z=0)=>cameraPoint(cam,m.x+x,m.y+y,z);
+  const s=Math.sin(cam.angle),c=Math.cos(cam.angle);
+  const poly=(points,color,stroke,width=1)=>{
+    ctx.beginPath();
+    for(const p of points)ctx.lineTo(...at(...p));
+    if(color){ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+    if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
+  };
+  const rect=(x,y,a,b,z,color)=>poly([[x,y,z],[a,y,z],[a,b,z],[x,b,z]],color);
+  function box(a,b,lo,hi,top,front,side){
+    const x=s>0?-a:a,y=c>0?-b:b;
+    poly([[-a,y,lo],[a,y,lo],[a,y,hi],[-a,y,hi]],front);
+    poly([[x,-b,lo],[x,b,lo],[x,b,hi],[x,-b,hi]],side);
+    rect(-a,-b,a,b,hi,top);
+  }
+  function oval(x,y,z,r,t,color){
+    ctx.beginPath();ctx.ellipse(...at(x,y,z),r*cam.scale,t*cam.scale,0,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();
+  }
+  let seed=941+(m.id==='ft-b'?42:88);
+  const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+  const a=w/2+13,b=d/2+13;
+  const trees=[];
+  for(let i=0;i<28;i++){
+    const x=i<18?(i%9-4)*(a-5)/4:(i<23?-1:1)*(a-4);
+    const y=i<18?(i<9?1:-1)*(b-4):(i%5-2)*(b-9)/2;
+    const height=(i<9||i>=18?5:2)+rnd()*5;
+    if(i>8&&i<18&&Math.abs(x)<a*.7)continue;
+    trees.push({x:x+rnd()*3-1.5,y:y+rnd()*3-1.5,height,palm:i%4===0});
+  }
+  ctx.save();
+  ctx.shadowColor='#2a544643';ctx.shadowBlur=cam.scale*3;ctx.shadowOffsetY=cam.scale*3;
+  rect(-a,-b,a,b,-3,'#7c9985');ctx.restore();
+  box(a,b,-3,-.6,'#ffffff','#d0d0b3','#b8bfa5');
+  box(a,b,-.6,0,'#b2d592','#91b675','#789f68');
+  for(let i=0;i<390;i++){
+    const x=(rnd()*2-1)*(a-1.5),y=(rnd()*2-1)*(b-1.5);
+    if(Math.abs(x)>w/2+2||Math.abs(y)>d/2+2)
+      oval(x,y,.01,.2+rnd(),.18,rnd()<.5?'#89b47f80':'#e0eeb280');
+  }
+  rect(-w/2-3,-d/2-3,w/2+3,d/2+3,0,'#e9dfc6');
+  rect(-w/2-7,-d/2-1,w/2+1,d/2+7,0,'#22554930');
+  if(!cam.cut)for(const {x,y,height:t} of trees)oval(x-1,y+.7,.02,t*.5,t*.26*cam.pitch,'#22534137');
+  function tree({x,y,height:t,palm}){
+    if(cam.cut)return;
+    if(x*s+y*c<0)t*=.62;
+    const r=t*.33;
+    const line=(a,b,color,k)=>poly([a,b],null,color,k*cam.scale);
+    line([x,y,0],[x,y,t],'#745f45',.42);
+    if(palm){
+      for(let j=0;j<10;j++){
+        const angle=j*.628,dx=Math.cos(angle)*3.8,dy=Math.sin(angle)*3.8;
+        const p=[x+dx*.6,y+dy*.6,t+1.2];
+        poly([[x,y,t],[p[0]-dy*.16,p[1]+dx*.16,p[2]],[x+dx,y+dy,t-.9],
+          [p[0]+dy*.16,p[1]-dx*.16,p[2]]],['#176449','#408751','#609b50'][j%3]);
+      }
+    }else{
+      oval(x,y,t-r*.5,r,r*1.18,'#34795a');
+      oval(x,y,t,r*.96,r*.93,'#539854');
+      oval(x+.5*c,y-.5*s,t+r*.35,r*.76,r*.65,'#84b952');
+      oval(x+.7*c,y-.7*s,t+r*.6,r*.48,r*.35,'#a4cf62');
+    }
+  }
+  const back=t=>t.x*s+t.y*c>0;
+  trees.filter(back).forEach(tree);
+  box(w/2+1,d/2+1,0,.65,'#f8f3da','#c2b899','#989786');
+  if(cam.cut){
+    // Skema abstrak dua pola koridor, tanpa membagi atau menamai ruang.
+    const corridor=m.id==='ft-b'?-2:-d/2;
+    rect(-w/2,-d/2,w/2,d/2,.7,'#335d58');
+    rect(1-w/2,1-d/2,w/2-1,d/2-1,.72,'#ffe2b1');
+    rect(-w/2,corridor,w/2,corridor+4,.75,'#098565');
+    return [at(0,d/2,1),at(0,0,0)];
+  }
+  // Lesena, jendela dan selasar digambar di bidang dua sisi yang tampak.
+  function facade(side){
+    const dir=(side?s:c)>0?-1:1;
+    const length=side?d:w,n=side?Math.round(d/4):bays,step=length/n;
+    const coord=(x,z,depth=0)=>side?[dir*(w/2+depth),x,z]:[x,dir*(d/2+depth),z];
+    const pane=(x,z,u,v,tone,offset=0)=>poly([coord(x,z,offset),coord(u,z,offset),coord(u,v,offset),coord(x,v,offset)],tone);
+    const l=-length/2;
+    for(let i=0;i<floors;i++){
+      const base=i*4+.65;
+      pane(l,base,-l,base+4,side?'#b3bcb4':'#fff6da');
+      for(let j=0;j<n;j++){
+        const x=l+j*step;
+        const balcony=!side&&dir===-1&&m.id==='ft-d';
+        const low=base+(balcony?.12:.7);
+        pane(x+.28,low,x+step-.28,base+3.32,side?'#234450':'#345867');
+        pane(x+.39,low+.16,x+step-.42,base+2.75,side?'#41636b':'#669399');
+        pane(x+.4,low+.16,x+step*.44,base+2.74,side?'#365661':'#497383');
+        for(const ratio of [.33,.66])pane(x+step*ratio,low,x+step*ratio+.1,base+3.31,'#dae6d9');
+        pane(x+.3,base+2.78,x+step-.3,base+2.89,'#c1d3c9');
+        if(balcony){
+          pane(x,base,x+step,base+.85,'#e4d4ae');
+          pane(x,base+.92,x+step,base+1.08,'#835139');
+        }
+        pane(x,base,x+.3,base+3.95,side?'#889491':'#ddd5b9');
+        pane(x+.25,base,x+.49,base+3.95,side?'#dae2cf':'#ffffea');
+      }
+      pane(l,base+3.38,-l,base+3.82,'#34392f50');
+      pane(l,base+3.83,-l,base+4,side?'#838e89':'#db9062');
+    }
+  }
+  facade(true);facade(false);
+  box(w/2+1.6,d/2+1.6,h+.45,h+1,'#934532','#70382f','#642e2a');
+  const u=w/2+1.7,v=d/2+1.7,z=h+1,ridge=u-v*.8;
+  const faces=[
+    [[-u,-v,z],[u,-v,z],[ridge,0,peak],[-ridge,0,peak],'#dc7148'],
+    [[u,v,z],[-u,v,z],[-ridge,0,peak],[ridge,0,peak],'#ba4f38'],
+    [[-u,v,z],[-u,-v,z],[-ridge,0,peak],[-ridge,0,peak],'#aa4836'],
+    [[u,-v,z],[u,v,z],[ridge,0,peak],[ridge,0,peak],'#ee8950']
+  ];
+  const mix=(p,q,f)=>p.map((k,i)=>k*(1-f)+q[i]*f);
+  faces.sort((A,B)=>((A[0][0]+A[1][0]-B[0][0]-B[1][0])*s+(A[0][1]+A[1][1]-B[0][1]-B[1][1])*c));
+  for(const [p,q,r,t,tone] of faces){
+    poly([p,q,r,t],tone);
+    for(let j=1;j<18;j++)poly([mix(p,t,j/18),mix(q,r,j/18)],null,'#72201945',cam.scale*.095);
+    poly([p,t,r,q],null,'#ffb47b',cam.scale*.19);
+  }
+  trees.filter(t=>!back(t)).forEach(tree);
+  return [at(0,0,peak),at(0,0,0)];
+}
+
+(function explore(){
+  const models=modelsFor(specs,locations,xy);
+  const canvas=$('scene'),ctx=canvas.getContext('2d');
+  const narrow=()=>canvas.clientWidth<=900;
+  const home=()=>homeView(narrow());
+  let roofView=null;
+  let view=home(),saved=null,step=-1,frame=0,hotspots=[];
+  const tour=[
+    ['','Dua titik di Teknik','FT D berada di barat laut FT B. Coba perhatikan kompas saat sudut pandang berubah.'],
+    ['ft-b','Gedung B','Dilihat dari barat. Denah B lebih lebar dari depan ke belakang dan memiliki lorong tengah.'],
+    ['ft-d','Gedung D','Dilihat dari utara. Perhatikan bentuk memanjang dan selasar di salah satu sisi denah D.']
+  ];
+  function measure(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const small=narrow();
+    const scale=small?Math.min((w-28)/132,(h-120)/135):Math.min((w-235)/220,(h-116)/118);
+    return {w,h,scale,x:w/2+(small?0:Math.min(104,w*.09)),y:h/2+18};
+  }
+  function render(){
+    const {w,h,scale,x,y}=measure();
+    if(!w||!h)return;
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    const cam={...view,cut:!!roofView,x:x+view.x*scale,y:y+view.y*scale,scale:scale*view.k};
+    const depth=m=>cameraPoint(cam,m.x,m.y)[1];
+    hotspots=[];
+    for(const m of [...models].sort((a,b)=>depth(a)-depth(b))){
+      if(view.focus && view.focus!==m.id){$(m.id).hidden=true;continue}
+      const [[u,v],[px,py]]=drawModel(ctx,cam,m);
+      const tag=$(m.id),top=v-16;
+      tag.hidden=u<38||u>w-38||top<43||top>h-7;
+      tag.style.left=u+'px';tag.style.top=top+'px';
+      tag.setAttribute('aria-pressed',m.id===view.focus);
+      hotspots.push({id:m.id,x:px,y:(py+v)/2,r:cam.scale*m.width*.47});
+    }
+    $('compass').firstElementChild.style.transform='rotate('+northAngle(cam)+'deg)';
+    $('near').disabled=view.k>=4;$('far').disabled=view.k<=.65;
+    canvas.dataset.camera=JSON.stringify(view);
+  }
+  function move(next,animate=false){
+    cancelAnimationFrame(frame);
+    const from=view,t0=performance.now();
+    const ms=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?520:0;
+    function tick(t){
+      const progress=ms?Math.min(1,Math.max(0,(t-t0)/ms)):1;
+      view={...next};
+      if(progress<1){
+        const ratio=progress*progress*(3-2*progress);
+        for(const key of ['angle','pitch','k','x','y'])
+          view[key]=from[key]+(next[key]-from[key])*ratio;
+        // Pertahankan pusat maket saat pengguna memutar kamera.
+        if(from.focus&&from.focus===next.focus){
+          const m=models.find(m=>m.id===from.focus);
+          const point=v=>cameraPoint({...v,scale:v.k},m.x,m.y);
+          const a=point(from),b=point(next),p=point(view);
+          view.x+=a[0]+(b[0]-a[0])*ratio-p[0];
+          view.y+=a[1]+(b[1]-a[1])*ratio-p[1];
+        }
+        frame=requestAnimationFrame(tick);
+      }
+      render();
+    }
+    tick(t0);
+  }
+  function describe(){
+    const b=view.focus==='ft-b';
+    const active=step>=0;
+    $('cut').hidden=active||!view.focus;
+    $('cut').setAttribute('aria-pressed',!!roofView);
+    $('cut').textContent=roofView?'Tampilkan atap':'Lihat pola lantai 1';
+    $('eyebrow').textContent=active?'Tur Teknik   /   0'+(step+1)+' dari 03':
+      view.focus?'Fakultas Teknik   /   '+(b?'FT B':'FT D'):'Universitas Mataram';
+    $('title').textContent=active?tour[step][1]:view.focus?'Gedung '+(b?'B':'D'):'Fakultas Teknik';
+    $('copy').textContent=active?tour[step][2]:!view.focus?
+      'Pilih FT B atau FT D untuk melihat lebih dekat. Putar maket untuk membandingkan bentuknya.':
+      b?'Denah B mencakup tiga lantai. Titik D ada di barat laut, sekitar 118 m jika ditarik lurus.':
+        'Denah D mencakup empat lantai. Titik B ada di tenggara, sekitar 118 m jika ditarik lurus.';
+    if(roofView)$('copy').textContent=b?'Skema lantai 1. Garis hijau menandai lorong di tengah dua deret ruang.':'Skema lantai 1. Garis hijau menandai selasar di tepi deret ruang.';
+    $('primary').textContent=active?(step===2?'Selesai':'Lanjut'):'Mulai tur';
+    $('previous').hidden=step<=0;
+    $('leave').hidden=!active&&!view.focus;
+    $('leave').textContent=active?'Keluar':'Ikhtisar';
+  }
+  function focusView(id,angle,pitch){
+    const m=models.find(m=>m.id===id);
+    const {w,h,scale}=measure();
+    const k=Math.min(4,(w-(narrow()?24:365))/(94*scale),(h-115)/((pitch>.85?68:52)*scale));
+    const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,pitch>.85?0:8);
+    return {x:-x,y:-y,k,angle,pitch,focus:id};
+  }
+  function show(target){
+    move(target,true);describe();
+  }
+  function selectModel(id){
+    saved=null;step=-1;
+    roofView=null;
+    show(id?focusView(id,.42,.37):home());
+  }
+  function exitTour(){
+    const target=saved||home();
+    roofView=saved?.cutFrom||null;delete target.cutFrom;
+    step=-1;saved=null;show(target);$('primary').focus({preventScroll:true});
+  }
+  function visit(i){
+    if(i>=tour.length)return exitTour();
+    if(!saved)saved={...view,cutFrom:roofView};
+    roofView=null;
+    step=i;
+    show(i===0?home():focusView(tour[i][0],i===1?Math.PI/2:Math.PI,.28));
+  }
+  $('cut').onclick=()=>{
+    const target=roofView||focusView(view.focus,0,.93);
+    roofView=roofView?null:{...view};
+    show(target);
+  };
+  $('primary').onclick=()=>visit(step+1);
+  $('leave').onclick=exitTour;
+  $('previous').ariaLabel='Langkah sebelumnya';
+  $('previous').onclick=()=>visit(step-1);
+  $('home').onclick=()=>selectModel('');
+  for(const m of models)$(m.id).onclick=()=>selectModel(m.id);
+  function rotate(angle){
+    if(view.focus)show(focusView(view.focus,angle,view.pitch));
+    else move({...view,angle,x:0,y:0},true);
+  }
+  $('turn').onclick=()=>rotate(view.angle+Math.PI/4);
+  $('compass').onclick=()=>rotate(0);
+  $('near').onclick=()=>move(zoomAt(view,1.3,0,0));
+  $('far').onclick=()=>move(zoomAt(view,1/1.3,0,0));
+  canvas.onwheel=e=>{
+    e.preventDefault();
+    const {x,y,scale}=measure();
+    move(zoomAt(view,Math.exp(-Math.sign(e.deltaY)*.15),(e.offsetX-x)/scale,(e.offsetY-y)/scale));
+  };
+  function pan(dx,dy){
+    const {scale}=measure(),limit=98*view.k;
+    const bound=v=>Math.max(-limit,Math.min(limit,v));
+    move({...view,x:bound(view.x+dx/scale),y:bound(view.y+dy/scale)});
+  }
+  canvas.onkeydown=e=>{
+    const deltas={ArrowLeft:[32,0],ArrowRight:[-32,0],ArrowUp:[0,32],ArrowDown:[0,-32]};
+    if(deltas[e.key])pan(...deltas[e.key]);
+    else if(['+','='].includes(e.key))$('near').click();
+    else if(e.key==='-')$('far').click();
+    else if(e.key==='Home')$('home').click();
+    else return;
+    e.preventDefault();
+  };
+  const pointers=new Map();
+  let dragged=false;
+  const span=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    dragged=pointers.size>1;
+  };
+  canvas.onpointermove=e=>{
+    const p=pointers.get(e.pointerId);
+    if(!p)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(!dragged&&Math.hypot(dx,dy)<4)return;
+    dragged=true;
+    const before=pointers.size===2?span():0;
+    p.x=e.clientX;p.y=e.clientY;
+    if(before)move(zoomAt(view,span()/before,0,0));
+    else pan(dx,dy);
+  };
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+  canvas.onpointerup=e=>{
+    pointers.delete(e.pointerId);
+    if(!dragged){
+      const hit=[...hotspots].reverse().find(p=>Math.hypot(p.x-e.offsetX,(p.y-e.offsetY)*1.65)<p.r);
+      if(hit)selectModel(hit.id);
+    }
+  };
+  const finder=$('find'),hits=$('hits');
+  function atlas(id){
+    hits.hidden=true;
+    $('explore').hidden=true;$('openAtlas').hidden=true;
+    $('atlas').hidden=false;$('backScene').hidden=false;
+    if(id){start.value=id;end.value='';$('query').value='';update()}
+    draw();$('backScene').focus();
+  }
+  $('openAtlas').onclick=()=>atlas();
+  $('backScene').onclick=()=>{
+    $('atlas').hidden=true;$('backScene').hidden=true;
+    $('explore').hidden=false;$('openAtlas').hidden=false;
+    render();canvas.focus();
+  };
+  function results(){
+    hits.replaceChildren();hits.hidden=false;
+    const matching=search(ordered,finder.value);
+    if(!matching.length){
+      const empty=document.createElement('p');
+      empty.setAttribute('role','status');empty.textContent='Belum ada hasil. Coba FT B atau FT D.';hits.append(empty);
+    }
+    for(const m of matching){
+      const btn=document.createElement('button'),txt=document.createElement('span');
+      const model=models.some(f=>f.id===m.id);
+      btn.textContent=m.properties.name;txt.textContent=model?'Maket':'Diagram';
+      btn.append(txt);hits.append(btn);
+      btn.onclick=()=>{
+        finder.value='';hits.hidden=true;
+        if(model){selectModel(m.id);canvas.focus()}else atlas(m.id);
+      };
+    }
+  }
+  finder.onfocus=finder.oninput=finder.onclick=results;
+  finder.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();hits.querySelector('button')?.click()}
+    if(e.key==='ArrowDown'){e.preventDefault();hits.querySelector('button')?.focus()}
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||$('evidence').open)return;
+    if(!hits.hidden){hits.hidden=true;canvas.focus()}
+    else if(!$('atlas').hidden)$('backScene').click();
+    else if(roofView)$('cut').click();else if(step>=0||view.focus)exitTour();
+  });
+  for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
+    if(!$('finder').contains(e.target))hits.hidden=true;
+  });
+  $('about').onclick=()=>$('evidence').showModal();
+  let lastNarrow=narrow();
+  new ResizeObserver(()=>{
+    if(!canvas.clientWidth)return;
+    if(narrow()!==lastNarrow){lastNarrow=narrow();move(view.focus?focusView(view.focus,view.angle,view.pitch):home())}
+    else render();
+  }).observe(canvas);
+  describe();render();
+})();
 
 </script>
 </body>

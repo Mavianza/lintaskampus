@@ -8,10 +8,53 @@
 </head>
 <body>
 <header>
-  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#c8f875" rx="8"/><path d="M7 23V9l9 7 9-7v14l-9-7z" fill="none" stroke="#153b35" stroke-width="3" stroke-linejoin="round"/></svg>
+  <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#c8f875" rx="10"/><path d="M6 20l12 7 12-7M6 15l12 7 12-7-12-7z" fill="none" stroke="#153b35" stroke-width="2.5" stroke-linejoin="round"/></svg>
   <strong>LintasKampus</strong><span>Universitas Mataram</span>
-  <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">Sumber UNRAM ↗</a>
+  <button id="openAtlas"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>11 lokasi</button>
+  <button id="backScene" hidden>← Jelajah FT</button>
+  <button id="about" aria-label="Sumber dan batas data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5h-1M12 7v.5"/></svg></button>
 </header>
+<div id="explore" role="main" aria-label="Jelajah Fakultas Teknik">
+  <div id="board">
+    <canvas id="scene" tabindex="0" aria-label="Maket FT. Geser dengan tombol panah, perbesar dengan plus, perkecil dengan minus. Pilih label gedung untuk mendekat."></canvas>
+    <button class="tag" id="ft-b">FT B</button><button class="tag" id="ft-d">FT D</button>
+    <div id="finder">
+      <div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+      <input type="search" id="find" aria-label="Cari gedung di UNRAM" autocomplete="off" placeholder="Cari gedung di UNRAM"></div>
+      <div id="hits" hidden></div>
+    </div>
+    <button id="compass" aria-label="Arahkan utara ke atas" title="Utara ke atas">
+      <svg viewBox="0 0 60 60"><text x="30" y="14" text-anchor="middle" font-size="11" font-weight="bold">U</text><path d="M30 18L22 35L30 32L38 35Z" fill="#db522f"/><path d="M30 46L22 35L30 32L38 35Z" fill="#174337"/></svg>
+    </button>
+    <button id="cut" aria-pressed="false" hidden>Lihat pola lantai 1</button>
+    <div id="nav">
+      <button id="home" aria-label="Tampilkan kedua gedung" title="Tampilkan kedua gedung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="turn" aria-label="Putar 45 derajat" title="Putar 45°"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+      <button id="near" aria-label="Perbesar maket">+</button><button id="far" aria-label="Perkecil maket">−</button>
+    </div>
+    <div id="hint">Geser untuk menjelajah · Gulir untuk zoom</div>
+  </div>
+  <div id="info">
+    <div id="blurb" aria-live="polite">
+      <small id="eyebrow"></small>
+      <h1 id="title"></h1><p id="copy"></p>
+    </div>
+    <div class="actions">
+      <button id="previous" hidden>←</button>
+      <button id="primary">Mulai tur</button>
+      <button id="leave" hidden>Keluar</button>
+    </div>
+    <div id="notice">Maket perkiraan · Nonresmi</div>
+  </div>
+</div>
+<dialog id="evidence" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">Tentang peta ini</h2>
+  <p>LintasKampus adalah proyek independen untuk mengenal Kampus Baru Universitas Mataram. Dua maket mewakili titik FT B dan FT D dari <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">arsip UTBK 2026</a>. Untuk ujian, cek kartu dan pengumuman terbaru.</p>
+  <p>Perbandingan bentuk dan lantai mengacu pada <a href="https://madewithwisnu.github.io/SINAPUS/" target="_blank" rel="noopener">denah SINAPUS</a>. Fasad, warna, atap, orientasi, dimensi dan pepohonan bersifat ilustratif. Alas maket tidak menandai batas lahan.</p>
+  <p>Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
+  <form method="dialog"><button>Tutup</button></form>
+</dialog>
+<div id="atlas" hidden>
 <main>
   <aside>
     <div class="intro">
@@ -39,11 +82,16 @@
     <div class="readout" aria-live="polite"><div><small id="mode"></small><h2 id="name"></h2><p id="note"></p></div><output id="measure"></output></div>
   </section>
 </main>
+</div>
 <script>
 'use strict';
 @@GEO@@
 const catalog = @@DATA@@;
 @@APP@@
+@@SCENE@@
+const specs=@@MODELS@@;
+@@RENDER@@
+@@EXPLORE@@
 </script>
 </body>
 </html>
