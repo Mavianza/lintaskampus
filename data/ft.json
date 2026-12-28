@@ -1,4 +1,4 @@
 [
-  {"id":"ft-b","floors":3,"width":56,"depth":30,"bays":12,"roof":6,"status":"illustration","source":"B1"},
-  {"id":"ft-d","floors":4,"width":62,"depth":16,"bays":14,"roof":4,"status":"illustration","source":"D1"}
+  {"id":"ft-b","floors":3,"width":56,"depth":30,"bays":12,"roof":6,"facade":"projecting","status":"illustration","source":"B1"},
+  {"id":"ft-d","floors":4,"width":62,"depth":16,"bays":14,"roof":4,"facade":"gallery","status":"illustration","source":"D1"}
 ]

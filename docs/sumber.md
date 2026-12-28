@@ -27,3 +27,12 @@ Untuk setiap geometri baru simpan ID stabil, asal, waktu pemeriksaan, jenis bukt
 Ukuran di `data/ft.json` adalah parameter gambar yang dipilih untuk membedakan proporsi. Orientasi memanjang kedua gedung, pola jendela, warna, bentuk atap, letak pepohonan dan alas terpisah adalah perkiraan visual. Jangan mengukur dari ilustrasi. Gambar dan kode dibuat sendiri, tanpa menyalin piksel denah, foto, ubin atau logo. Izin distribusi ulang media sumber belum dipastikan. Tidak ada data jalan atau graf navigasi yang diimpor.
 
 Sudut pembanding mingguan memakai viewport 1366 × 768, zoom browser 100%, tanpa interaksi setelah buka. Kamera awal berputar 32° dengan faktor proyeksi vertikal 0,52. Gunakan langkah kedua dan ketiga tur untuk tampak dari barat dan utara pada faktor 0,28. Lihat [gambar awal](ft-01.webp).
+
+## Penyempurnaan maket · 28 Desember 2026 · v0.2.1
+
+- [B1](https://madewithwisnu.github.io/SINAPUS/assets/img/B1.png) memperlihatkan tiga tonjolan pada masing-masing sisi panjang. [B3](https://madewithwisnu.github.io/SINAPUS/assets/img/B3.png) memperlihatkan variasi bentuk antarlantai. Versi ini mengulang tiga bidang vertikal untuk menandai maket B. Tinggi dan detail bukaannya masih perkiraan.
+- [D1](https://madewithwisnu.github.io/SINAPUS/assets/img/D1.png) dan [D2](https://madewithwisnu.github.io/SINAPUS/assets/img/D2.png) memperlihatkan deret ruang di satu sisi selasar. Maket D menonjolkan selasar lewat deretan kolom dan pagar. Letak selasar terhadap utara belum dikonfirmasi. Lembar SINAPUS tidak bertanggal.
+- [Foto FT di repositori SINAPUS](https://github.com/MadeWithWisnu/SINAPUS/blob/main/assets/img/gambar-%20FT.jpg) bertanda 20 Oktober 2008 menunjukkan sebagian fasad berwarna terang, atap gelap dan pepohonan. Nama gedung tidak dipastikan. Foto hanya membantu memilih warna dan karakter lingkungan. Semua gambar dibuat oleh program. Lisensi publikasi ulang foto dan denah belum dikonfirmasi, sehingga berkas aslinya tidak disertakan.
+- [PEPADU 2022](https://proceeding.unram.ac.id/index.php/pepadu/article/view/147), [tabel hasil survei](https://unram.sgp1.digitaloceanspaces.com/simlitabmas/kinerja/pengabdian/jurnal/197210261998031002-1671780212-pepadu_2022_compressed_.pdf#page=18) menyebut area di utara B antara A dan B. Keterangan relatif ini belum cukup untuk menempatkan pin A atau menentukan jalan yang dapat dilewati sekarang.
+
+Alas bersama dihitung dari selubung cembung dua alas ilustrasi. Kisi menandai data yang belum ada. Jangan gunakan ukuran kisi untuk pengukuran. Perhitungan jarak tetap memakai koordinat asli.

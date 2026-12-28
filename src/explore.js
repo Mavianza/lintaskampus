@@ -1,5 +1,7 @@
 (function explore(){
   const models=modelsFor(specs,locations,xy);
+  const separation=Math.round(distance(get('ft-b').geometry.coordinates,get('ft-d').geometry.coordinates));
+  const outlines=new Map([['',baseOutline(models)],...models.map(m=>[m.id,baseOutline([m])])]);
   const canvas=$('scene'),ctx=canvas.getContext('2d');
   const narrow=()=>canvas.clientWidth<=900;
   const home=()=>homeView(narrow());
@@ -10,11 +12,13 @@
     ['ft-b','Gedung B','Dilihat dari barat. Denah B lebih lebar dari depan ke belakang dan memiliki lorong tengah.'],
     ['ft-d','Gedung D','Dilihat dari utara. Perhatikan bentuk memanjang dan selasar di salah satu sisi denah D.']
   ];
-  function measure(){
+  function measure(overview=!view.focus){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const small=narrow();
     const scale=small?Math.min((w-28)/132,(h-120)/135):Math.min((w-235)/220,(h-116)/118);
-    return {w,h,scale,x:w/2+(small?0:Math.min(104,w*.09)),y:h/2+18};
+    const port={w,h,scale,x:w/2+(small?0:Math.min(104,w*.09)),y:h/2+18};
+    if(overview)port.scale=fitOverview(view,models,outlines.get(''),port);
+    return port;
   }
   function render(){
     const {w,h,scale,x,y}=measure();
@@ -26,6 +30,7 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
     const cam={...view,cut:!!roofView,x:x+view.x*scale,y:y+view.y*scale,scale:scale*view.k};
     const depth=m=>cameraPoint(cam,m.x,m.y)[1];
+    drawBase(ctx,cam,outlines.get(view.focus));
     hotspots=[];
     for(const m of [...models].sort((a,b)=>depth(a)-depth(b))){
       if(view.focus && view.focus!==m.id){$(m.id).hidden=true;continue}
@@ -68,6 +73,7 @@
   function describe(){
     const b=view.focus==='ft-b';
     const active=step>=0;
+    $('compare').hidden=active||!!view.focus;
     $('cut').hidden=active||!view.focus;
     $('cut').setAttribute('aria-pressed',!!roofView);
     $('cut').textContent=roofView?'Tampilkan atap':'Lihat pola lantai 1';
@@ -75,9 +81,9 @@
       view.focus?'Fakultas Teknik   /   '+(b?'FT B':'FT D'):'Universitas Mataram';
     $('title').textContent=active?tour[step][1]:view.focus?'Gedung '+(b?'B':'D'):'Fakultas Teknik';
     $('copy').textContent=active?tour[step][2]:!view.focus?
-      'Pilih FT B atau FT D untuk melihat lebih dekat. Putar maket untuk membandingkan bentuknya.':
-      b?'Denah B mencakup tiga lantai. Titik D ada di barat laut, sekitar 118 m jika ditarik lurus.':
-        'Denah D mencakup empat lantai. Titik B ada di tenggara, sekitar 118 m jika ditarik lurus.';
+      'Pilih FT B atau FT D untuk melihat lebih dekat. Area berkisi belum dipetakan.':
+      b?'Tiga lantai dengan lorong tengah. Titik D sekitar '+separation+' m di barat laut jika ditarik lurus.':
+        'Empat lantai dengan selasar di tepi. Titik B sekitar '+separation+' m di tenggara jika ditarik lurus.';
     if(roofView)$('copy').textContent=b?'Skema lantai 1. Garis hijau menandai lorong di tengah dua deret ruang.':'Skema lantai 1. Garis hijau menandai selasar di tepi deret ruang.';
     $('primary').textContent=active?(step===2?'Selesai':'Lanjut'):'Mulai tur';
     $('previous').hidden=step<=0;
@@ -86,7 +92,7 @@
   }
   function focusView(id,angle,pitch){
     const m=models.find(m=>m.id===id);
-    const {w,h,scale}=measure();
+    const {w,h,scale}=measure(false);
     const k=Math.min(4,(w-(narrow()?24:365))/(94*scale),(h-115)/((pitch>.85?68:52)*scale));
     const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,pitch>.85?0:8);
     return {x:-x,y:-y,k,angle,pitch,focus:id};
@@ -185,6 +191,10 @@
     draw();$('backScene').focus();
   }
   $('openAtlas').onclick=()=>atlas();
+  $('compare').onclick=()=>{
+    atlas();
+    $('example').click();
+  };
   $('backScene').onclick=()=>{
     $('atlas').hidden=true;$('backScene').hidden=true;
     $('explore').hidden=false;$('openAtlas').hidden=false;

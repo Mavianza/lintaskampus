@@ -27,12 +27,29 @@ with sync_playwright() as p:
         assert page.is_visible('#ft-b') and page.is_visible('#ft-d')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         initial=camera()
+        if width<500:
+            for _ in range(8):
+                click('#turn')
+                assert page.evaluate("""() => ['ft-b','ft-d'].every(id=>{
+                  const el=document.getElementById(id);
+                  const b=el.getBoundingClientRect();
+                  return !el.hidden && b.left>=0 && b.right<=innerWidth &&
+                    document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===el;
+                })""")
+            snap("putar")
+            click('#home')
         page.locator('#scene').press('ArrowLeft')
         page.locator('#scene').press('+')
         click('#turn')
         saved=camera()
         assert saved!=initial
+        page.locator('#compare').press('Enter')
+        assert page.input_value('#start')=='ft-b' and page.input_value('#end')=='ft-d'
+        assert '118 m' in page.inner_text('#measure')
+        page.keyboard.press('Escape')
+        assert page.is_visible('#scene') and camera()==saved
         click('#primary')
+        assert page.is_hidden('#compare')
         click('#primary')
         assert page.inner_text('#title')=='Gedung B'
         snap('barat')
