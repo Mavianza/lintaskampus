@@ -113,7 +113,7 @@ dialog a{color:#09634f}
 dialog::backdrop{background:#0e282661}
 @media(max-width:1099px){#hint{display:none}}
 @media(max-width:900px){
-  #info{position:relative;inset:auto;border-radius:0;border:0;width:100%;padding:16px 18px;min-height:192px}
+  #info{position:relative;flex:none;inset:auto;border-radius:0;border:0;width:100%;padding:16px 18px;min-height:192px}
   #finder{top:14px;left:14px;width:min(330px,calc(100% - 94px))}
   #compass{top:14px;right:14px;width:50px;height:50px}
   #nav{right:13px;bottom:13px;flex-direction:row}
@@ -136,6 +136,62 @@ dialog::backdrop{background:#0e282661}
 #cut{position:absolute;top:24px;left:50%;transform:translateX(-50%);padding:12px 17px;background:white;border:1px solid #89aba5;border-radius:24px;font-size:14px;font-weight:600}
 #cut:hover,#cut[aria-pressed=true]{color:white;background:#184d45}
 @media(max-width:900px){#cut{top:78px;font-size:13px;padding:10px 14px;white-space:nowrap}}
+
+#browse{display:flex;gap:9px;align-items:center;min-height:42px;margin:-7px 0 7px;color:#146453;font-weight:600;font-size:14px;padding:0}
+#browse:hover{text-decoration:underline;text-underline-offset:4px}
+#hits button{gap:10px}
+#hits span{white-space:nowrap}
+#explore.inside :is(#scene,.tag,#nav,#compass,#hint){visibility:hidden}
+#inside{position:absolute;inset:0;--side:360px;--label:172px}
+#wings,#key{position:absolute;display:flex;align-items:center;justify-content:center}
+#wings{top:23px;left:50%;transform:translateX(-50%);padding:4px;background:#fffefa;box-shadow:0 2px 9px #224c3f14;border:1px solid #18483925;border-radius:14px}
+#wings button{min-width:75px;height:41px;border-radius:10px;font-size:15px;font-weight:bold}
+#wings button:hover{background:#e1f1dc}
+#wings button[aria-pressed=true]{color:#fff;background:#113d39}
+.inside #cut{left:auto;right:26px;transform:none;min-height:44px}
+#stack{position:absolute;inset:87px 4% 60px var(--side);display:grid;grid-auto-rows:minmax(0,1fr);align-content:center;max-width:980px;margin:auto}
+#stack button{display:grid;grid-template-columns:minmax(0,1fr) var(--label);gap:8px;align-items:center;min-height:0;text-align:left;padding:0;border-radius:14px}
+#stack canvas{min-width:0;width:100%;height:100%;min-height:0;opacity:.77;filter:drop-shadow(0 4px 3px #254d441a)}
+#stack button>span{position:relative;font-weight:bold;font-size:16px;padding:10px 11px;border-radius:10px;color:#36534d}
+#stack span span{display:block;margin-top:5px;font-size:14px;font-weight:500;line-height:1.3}
+#stack button[aria-pressed=true] canvas{opacity:1;filter:drop-shadow(0 8px 6px #254d4429)}
+#stack button[aria-pressed=true]>span{color:#fff;background:#113d39;box-shadow:0 4px 12px #10353118}
+#stack button[aria-pressed=true]>span:before{content:"";position:absolute;top:50%;left:-4px;transform:translateY(-50%) rotate(45deg);width:10px;height:10px;background:inherit}
+#stack button[aria-pressed=true]>span:after{content:"✓";color:var(--lime);margin-left:6px;position:absolute;top:10px;right:10px}
+#key{bottom:20px;left:var(--side);right:4%;font-size:13px;color:#374f47;gap:8px}
+#key i{display:block;width:23px;height:8px;background:#0d806d;border-radius:2px}
+@media(hover:hover){
+  #stack button:hover canvas{opacity:1;transform:translateY(-3px)}
+  #stack button:hover:not([aria-pressed=true])>span{background:#fffefa}
+}
+@media(prefers-reduced-motion:no-preference){
+  #stack canvas{transition:opacity .18s ease,transform .18s ease}
+}
+@media(min-width:901px) and (max-width:1080px){
+  #wings{left:55%}
+  #inside{--label:134px}
+  #stack{right:2%}
+}
+@media(max-width:900px){
+  #inside{--side:12px;--label:73px}
+  #stack{inset:133px 12px 40px}
+  .inside #board{min-height:378px}
+  #stack button{gap:3px}
+  #stack span span{display:none}
+  #stack button>span{font-size:14px;min-height:44px;line-height:24px;padding:10px}
+  #stack button[aria-pressed=true]>span:after{right:8px}
+  #key{bottom:11px;right:12px;font-size:12px}
+  #wings{left:14px;transform:none;top:75px}
+  #wings button{min-width:clamp(57px,18vw,76px);font-size:14px}
+  .inside #cut{right:14px;top:78px}
+  .inside #finder{width:calc(100% - 28px)}
+  #cut{min-height:42px}
+  #browse{margin:-5px 0 5px}
+}
+@media(max-width:375px){
+  .inside #cut{padding-inline:11px}
+  #wings button{min-width:53px}
+}
 </style>
 </head>
 <body>
@@ -152,13 +208,18 @@ dialog::backdrop{background:#0e282661}
     <button class="tag" id="ft-b">FT B</button><button class="tag" id="ft-d">FT D</button>
     <div id="finder">
       <div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" id="find" aria-label="Cari gedung di UNRAM" autocomplete="off" placeholder="Cari gedung di UNRAM"></div>
+      <input type="search" id="find" aria-label="Cari gedung atau ruang" autocomplete="off" placeholder="Cari gedung atau ruang"></div>
       <div id="hits" hidden></div>
     </div>
     <button id="compass" aria-label="Arahkan utara ke atas" title="Utara ke atas">
       <svg viewBox="0 0 60 60"><text x="30" y="14" text-anchor="middle" font-size="11" font-weight="bold">U</text><path d="M30 18L22 35L30 32L38 35Z" fill="#db522f"/><path d="M30 46L22 35L30 32L38 35Z" fill="#174337"/></svg>
     </button>
-    <button id="cut" aria-pressed="false" hidden>Lihat pola lantai 1</button>
+    <div id="inside" hidden>
+      <div id="wings" role="group" aria-label="Pilih gedung"></div>
+      <div id="stack" role="group" aria-label="Pilih lantai"></div>
+      <div id="key"><i></i>Lorong atau selasar <span>·</span> Skema tanpa skala</div>
+    </div>
+    <button id="cut" aria-controls="inside" aria-pressed="false" hidden>Jelajah lantai</button>
     <div id="nav">
       <button id="home" aria-label="Tampilkan kedua gedung" title="Tampilkan kedua gedung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button id="turn" aria-label="Putar 45 derajat" title="Putar 45°"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
@@ -171,6 +232,7 @@ dialog::backdrop{background:#0e282661}
       <small id="eyebrow"></small>
       <h1 id="title"></h1><p id="copy"></p>
     </div>
+    <button id="browse" aria-controls="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Jelajah lantai A, B, D</button>
     <div class="actions">
       <button id="previous" hidden>←</button>
       <button id="primary">Mulai tur</button>
@@ -184,6 +246,7 @@ dialog::backdrop{background:#0e282661}
   <h2 id="aboutTitle">Tentang peta ini</h2>
   <p>LintasKampus adalah proyek independen untuk mengenal Kampus Baru Universitas Mataram. Dua maket mewakili titik FT B dan FT D dari <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">arsip UTBK 2026</a>. Untuk ujian, cek kartu dan pengumuman terbaru.</p>
   <p>Perbandingan bentuk dan lantai mengacu pada <a href="https://madewithwisnu.github.io/SINAPUS/" target="_blank" rel="noopener">denah SINAPUS</a>. Fasad, warna, atap, orientasi, dimensi dan pepohonan bersifat ilustratif. Kisi di antara maket menandai area yang belum dipetakan.</p>
+  <p>Skema lantai merangkum pola ruang pada denah, tanpa arah mata angin atau posisi pintu. Belum ada pin terverifikasi untuk A. Rujukan lantai lain mencakup <a href="https://if.unram.ac.id/id/" target="_blank" rel="noopener">Informatika</a>, <a href="https://ars.ft.unram.ac.id/id/penelitian/fasilitas-penelitian/" target="_blank" rel="noopener">Arsitektur</a> dan <a href="https://ft.unram.ac.id/sinergi-pengelolaan-fasilitas-ft-unram-gelar-rapat-koordinasi-gedung-ormawa-2026/" target="_blank" rel="noopener">ruang sidang Morisco</a>. Periksa papan gedung untuk kondisi terkini.</p>
   <p>Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
   <form method="dialog"><button>Tutup</button></form>
 </dialog>
@@ -458,6 +521,197 @@ function zoomAt(view,multiplier,dx,dy){
 }
 
 const specs=[{"id":"ft-b","floors":3,"width":56,"depth":30,"bays":12,"roof":6,"facade":"projecting","status":"illustration","source":"B1"},{"id":"ft-d","floors":4,"width":62,"depth":16,"bays":14,"roof":4,"facade":"gallery","status":"illustration","source":"D1"}];
+// Bobot dalam tiap baris berjumlah 100. Nilai negatif menandai void pada denah B2.
+function validateLevels(wings,models){
+  const validRow=row=>Array.isArray(row)&&row.length>0&&row.every(n=>Number.isInteger(n)&&n!==0)
+    &&row.reduce((sum,n)=>sum+Math.abs(n),0)===100;
+  const text=s=>typeof s==='string'&&s.trim();
+  if(!Array.isArray(wings)||wings.map(w=>w.code).join(',')!=='A,B,D')
+    throw Error('Butuh skema A, B, D');
+  for(const {code,depth,floors} of wings){
+    const count=code==='A'?3:models.find(m=>m.id==='ft-'+code.toLowerCase())?.floors;
+    if(!Array.isArray(floors)||floors.length!==count||!Number.isFinite(depth)||depth<20||depth>65)
+      throw Error('Jumlah lantai atau proporsi tidak sesuai untuk FT '+code);
+    for(const {label,note,aliases,back,front,cross} of floors){
+      if(!text(label)||!text(note)||!Array.isArray(aliases)||!aliases.every(text)||
+        !validRow(back)||!Array.isArray(front)||(code==='D'?front.length!==0:!validRow(front)))
+        throw Error('Skema lantai tidak lengkap untuk FT '+code);
+      if(cross!==undefined&&(!Array.isArray(cross)||cross.length!==2||!cross.every(Number.isFinite)
+        ||cross[0]<0||cross[0]>=cross[1]||cross[1]>100||!front.length))
+        throw Error('Batas ruang lintas lorong tidak valid');
+    }
+  }
+  return wings;
+}
+
+function floorKey(s){
+  return s.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^fakultasteknik/,'ft');
+}
+
+function floorRequest(wings,input){
+  const parts=floorKey(input).match(/^(?:ft|gedung|teknik|ftgedung)?([abd])(?:lantai|lt)?([0-9]{1,2})$/);
+  if(!parts)return null;
+  const wing=wings.find(w=>w.code===parts[1].toUpperCase());
+  return {wing,level:Number(parts[2])};
+}
+
+function floorMatches(wings,input){
+  const q=floorKey(input);
+  const request=floorRequest(wings,input);
+  if(request){
+    const {wing,level}=request;
+    const floor=wing.floors[level-1];
+    return floor?[{code:wing.code,level,label:floor.label}]:[];
+  }
+  // FT B dan FT D tetap membuka maket. A belum memiliki koordinat.
+  if(['fta','gedunga','teknika','ftgedunga','ft','gedung','teknik'].includes(q))
+    return [{code:'A',level:1,label:'Teknik · Gedung A'}];
+  if(q.length<2||/^(ft|gedung|teknik)[bd]$/.test(q))return [];
+  const hits=[];
+  const term=q.replace(/^ft(b2[0-9]{2})$/,'$1');
+  for(const {code,floors} of wings){
+    floors.forEach(({label,aliases},i)=>{
+      const level=i+1;
+      const terms=[label,...aliases,'lantai '+level];
+      if(terms.some(t=>floorKey(t).includes(term)))hits.push({code,level,label});
+    });
+  }
+  return hits;
+}
+
+const wings=[{"code":"A","depth":56,"floors":[{"label":"Administrasi","aliases":["ruang dekan","dekanat","resepsionis"],"note":"Di denah SINAPUS, area administrasi dan ruang dekan berada di sisi berbeda dari lorong tengah.","back":[14,49,21,16],"front":[14,13,13,13,13,13,21]},{"label":"Teknik Informatika","aliases":["informatika","prodi IF","PSTI"],"note":"Prodi Informatika mencantumkan lantai ini sebagai alamat kontak. Denah menunjukkan area luas di satu sisi lorong.","back":[86,14],"front":[14,36,13,12,12,13]},{"label":"Ruang sidang","aliases":["Prof. Morisco","ruang sidang Prof. Morisco","lab komputer"],"note":"FT menyebut ruang sidang Prof. Morisco di lantai ini. Pada denah, blok ruang sidang memotong deret ruang.","back":[18,16,16,32,18],"front":[18,16,16,32,18],"cross":[50,82]}]},{"code":"B","depth":50,"floors":[{"label":"Bengkel dan lab","aliases":["lab CNC","lab produksi","lab material"],"note":"Denah menempatkan bengkel bersebelahan dengan lab produksi, berseberangan dengan deretan lab lainnya.","back":[16,9,18,21,22,14],"front":[29,43,14,14]},{"label":"Ruang kuliah B2","aliases":["B2-01","B2-02","B2-03","B2-04","ruang rapat elektro"],"note":"Denah memuat B2-01 sampai B2-04. Arsiran menunjukkan bagian kosong antarlantai di kedua sisi lorong.","back":[8,9,13,-55,15],"front":[9,21,21,-34,15]},{"label":"Lab Elektro","aliases":["lab jaringan komputer","lab telekomunikasi","elektronika digital","listrik dasar","teknik kendali"],"note":"Pada denah, lab jaringan komputer dan lab telekomunikasi berada di sisi berbeda dari lorong tengah.","back":[9,28,8,22,7,26],"front":[9,21,7,30,7,17,9]}]},{"code":"D","depth":26,"floors":[{"label":"Arsitektur","aliases":["prodi arsitektur","ruang seminar","ruang tunggu"],"note":"Prodi Arsitektur mencantumkan lantai ini sebagai alamat kontak. Denah memuat ruang seminar dan ruang tunggu.","back":[11,25,12,13,25,8,6],"front":[]},{"label":"Tiga ruang kuliah","aliases":["ruang kuliah","gudang peralatan"],"note":"Pada denah, tiga ruang kuliah berjajar di satu sisi selasar. Ada gudang peralatan di ujung deret.","back":[11,24,24,25,9,7],"front":[]},{"label":"Empat ruang kuliah","aliases":["ruang kuliah"],"note":"Denah menunjukkan empat ruang kuliah di tepi selasar. Susunannya mirip lantai 4. Cek nomor lantai di gedung.","back":[11,21,20,21,20,7],"front":[]},{"label":"Empat ruang kuliah","aliases":["ruang kuliah"],"note":"Lantai teratas pada denah. Empat ruang kuliah berjajar seperti di lantai 3. Cek nomor lantai di gedung.","back":[11,21,20,21,20,7],"front":[]}]}];
+// Ruang proyeksi terpisah dari peta. Satu lantai tidak mempunyai koordinat WGS84.
+function paintFloor(canvas,wing,floor,active){
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  if(!width||!height)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(width*dpr);
+  canvas.height=Math.round(height*dpr);
+  const ctx=canvas.getContext('2d');
+  const d=wing.depth, gallery=wing.code==='D';
+  const tilt=gallery?.46:.40, rise=.106, slant=.63;
+  const extent=100+d*slant, tall=d*tilt+100*rise+10;
+  const scale=Math.min((width-8)/extent,(height-6)/tall);
+  if(scale<=0)return;
+  ctx.setTransform(dpr,0,0,dpr,(width-extent*scale)*dpr/2,(height-tall*scale)*dpr/2);
+  ctx.scale(scale,scale);
+  const at=(x,y,z)=>[x+slant*y,100*rise+6-x*rise+y*tilt-z];
+  const shape=(points,fill,stroke=null,line=.25)=>{
+    ctx.beginPath();
+    for(const pt of points)ctx.lineTo(...at(...pt));
+    if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+    if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke()}
+  };
+  const flat=(l,t,r,b,z,color)=>shape([[l,t,z],[r,t,z],[r,b,z],[l,b,z]],color);
+  const faces=(l,t,r,b,low,high,front,side)=>{
+    shape([[l,t,low],[l,b,low],[l,b,high],[l,t,high]],side);
+    shape([[l,b,low],[r,b,low],[r,b,high],[l,b,high]],front);
+  };
+  const wall=(l,t,r,b,high=4.6)=>{
+    faces(l,t,r,b,0,high,'#bbaf99','#8b9489');
+    flat(l,t,r,b,high,'#fffdf4');
+  };
+  const pine=active?'#105348':'#667f77',aqua=active?'#0d806d':'#639589';
+  const rim=active?'#bcf86a':'#e6ebe1';
+  const pathTop=gallery?d-6:d*.39, pathBottom=gallery?d:d*.61;
+  faces(0,0,100,d,-3,0,pine,'#274b47');
+  faces(0,0,100,d,-1,0,rim,rim);
+  flat(0,0,100,d,0,'#efe8da');
+  flat(0,pathTop,100,pathBottom,.03,aqua);
+  const voidZone=(l,t,r,b)=>{
+    flat(l,t,r,b,0,'#8ba6a2');
+    for(let x=l+1;x<r+b-t;x+=2.6){
+      const a=Math.min(x,r),z=Math.max(l,x-b+t);
+      shape([[a,t+x-a,.1],[z,t+x-z,.1]],null,'#edf7ef',.39);
+    }
+  };
+  function blocks(row,top,bottom){
+    let edge=100;
+    for(const weight of [...row].reverse()){
+      const start=edge-Math.abs(weight);
+      const bridge=floor.cross&&start===floor.cross[0];
+      if(bridge&&top>0){edge=start;continue}
+      const l=start+.25,r=edge-.25,t=top+.22,b=(bridge?d:bottom)-.22;
+      if(weight<0)voidZone(l,t+.5,r,b-.5);
+      else{
+        flat(l,t,r,b,0,active?'#f4d299':'#e2d5bf');
+        wall(l,t,r,t+.8,top?1.35:4.6);
+        wall(r-.7,t+(top?1:0),r,b);
+        flat(l+.7,t+1,r-.7,t+2.7,.08,'#6b4d3a26');
+        flat(r-1.9,t+1,r-.7,b,.08,'#6b4d3a26');
+        wall(l,t+(top?1:0),l+.7,b);
+        wall(l,b-.8,r,b,2.65);
+        if(b>=d-1){
+          for(let i=l+.8;i<r-2;i+=3.6)
+            shape([[i,b,.52],[i+2.35,b,.52],[i+2.35,b,2.35],[i,b,2.35]],'#446064');
+        }
+      }
+      edge=start;
+    }
+  }
+  blocks(floor.back,0,pathTop);
+  if(gallery){
+    for(let k=0;k<=12;k++){
+      const x=k*8.26;
+      wall(x,d-.9,x+.8,d,4.25);
+    }
+    shape([[0,d,1.1],[100,d,1.1]],null,'#405d51',.38);
+  }else blocks(floor.front,pathBottom,d);
+}
+
+function floorControls(wings,onSelect){
+  const list=$('stack'),group=$('wings');
+  for(const {code} of wings){
+    const button=document.createElement('button');
+    button.textContent='FT '+code;
+    button.dataset.wing=code;
+    button.onclick=()=>onSelect(code,1);
+    group.append(button);
+  }
+  function redraw(){
+    if($('inside').hidden)return;
+    const wing=wings.find(w=>w.code===list.dataset.wing);
+    if(!wing)return;
+    for(const button of list.children){
+      const level=Number(button.dataset.level);
+      paintFloor(button.firstElementChild,wing,wing.floors[level-1],button.ariaPressed==='true');
+    }
+  }
+  new ResizeObserver(redraw).observe(list);
+  return function present({code,level}){
+    const wing=wings.find(w=>w.code===code);
+    for(const b of group.children)b.ariaPressed=String(code===b.dataset.wing);
+    if(list.dataset.wing!==code){
+      list.dataset.wing=code;
+      list.replaceChildren();
+      for(let n=wing.floors.length;n>0;n--){
+        const b=document.createElement('button');
+        const canvas=document.createElement('canvas'),label=document.createElement('span');
+        canvas.setAttribute('aria-hidden','true');
+        const name=wing.floors[n-1].label;
+        label.textContent='Lt. '+n;
+        const detail=document.createElement('span');
+        detail.textContent=name;
+        label.append(detail);
+        b.append(canvas,label);
+        b.dataset.level=n;
+        b.ariaLabel='Gedung '+code+', lantai '+n+', '+name;
+        b.onclick=()=>onSelect(code,n);
+        b.onkeydown=e=>{
+          if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+          e.preventDefault();
+          const next=e.key==='ArrowUp'?b.previousElementSibling:b.nextElementSibling;
+          if(next){next.focus({preventScroll:true});next.click()}
+        };
+        list.append(b);
+      }
+    }
+    for(const b of list.children)b.ariaPressed=String(Number(b.dataset.level)===level);
+    redraw();
+    return wing.floors[level-1];
+  };
+}
+
 function drawBase(ctx,cam,outline){
   const vertices=outline.map(([x,y])=>cameraPoint(cam,x,y));
   const depth=2.8*cam.scale*Math.sqrt(1-cam.pitch**2);
@@ -542,7 +796,7 @@ function drawModel(ctx,cam,m){
       oval(x,y,.01,.2+rnd(),.18,rnd()<.5?'#89b47f80':'#e0eeb280');
   }
   rect(-w/2-3,-d/2-3,w/2+3,d/2+3,0,'#eee5cd');
-  if(!cam.cut){
+  {
     const x=w/2+1,y=d/2+1;
     poly([[-x,-y],[x,-y],[x,y],[x-6,y+5],[-x-6,y+5],[-x-6,-y+5]],'#20473742');
     for(const {x,y,height:t} of trees){
@@ -552,7 +806,6 @@ function drawModel(ctx,cam,m){
   }
   ctx.restore();
   function tree({x,y,height:t,palm}){
-    if(cam.cut)return;
     const r=t*.31;
     const line=(a,b,color,k)=>poly([a,b],null,color,k*cam.scale);
     line([x,y,0],[x,y,t],'#745f45',.43);
@@ -586,14 +839,6 @@ function drawModel(ctx,cam,m){
   const back=t=>t.x*s+t.y*c>0;
   trees.filter(back).forEach(tree);
   box(w/2+1,d/2+1,0,.65,'#f8f3da','#c2b899','#989786');
-  if(cam.cut){
-    // Skema abstrak dua pola koridor, tanpa membagi atau menamai ruang.
-    const corridor=m.id==='ft-b'?-2:-d/2;
-    rect(-w/2,-d/2,w/2,d/2,.7,'#335d58');
-    rect(1-w/2,1-d/2,w/2-1,d/2-1,.72,'#ffe2b1');
-    rect(-w/2,corridor,w/2,corridor+4,.75,'#098565');
-    return [at(0,d/2,1),at(0,0,0)];
-  }
   function facade(side){
     const dir=(side?s:c)>0?-1:1;
     const length=side?d:w,n=side?Math.round(d/4):bays,step=length/n;
@@ -681,11 +926,12 @@ function drawModel(ctx,cam,m){
   const canvas=$('scene'),ctx=canvas.getContext('2d');
   const narrow=()=>canvas.clientWidth<=900;
   const home=()=>homeView(narrow());
-  let roofView=null;
-  let view=home(),saved=null,step=-1,frame=0,hotspots=[];
+  let layer=null,returnTo=null;
+  const presentFloor=floorControls(wings,(code,level)=>openFloor(code,level));
+  let view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
   const tour=[
     ['','Dua titik di Teknik','FT D berada di barat laut FT B. Coba perhatikan kompas saat sudut pandang berubah.'],
-    ['ft-b','Gedung B','Dilihat dari barat. Denah B lebih lebar dari depan ke belakang dan memiliki lorong tengah.'],
+    ['ft-b','Gedung B','Tampak dari barat. Studi 2023 menyebut parkir motor di barat B dan area dekat pos satpam di timur. Kondisi kini belum diperiksa.'],
     ['ft-d','Gedung D','Dilihat dari utara. Perhatikan bentuk memanjang dan selasar di salah satu sisi denah D.']
   ];
   function measure(overview=!view.focus){
@@ -704,7 +950,7 @@ function drawModel(ctx,cam,m){
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-    const cam={...view,cut:!!roofView,x:x+view.x*scale,y:y+view.y*scale,scale:scale*view.k};
+    const cam={...view,x:x+view.x*scale,y:y+view.y*scale,scale:scale*view.k};
     const depth=m=>cameraPoint(cam,m.x,m.y)[1];
     drawBase(ctx,cam,outlines.get(view.focus));
     hotspots=[];
@@ -723,6 +969,7 @@ function drawModel(ctx,cam,m){
   }
   function move(next,animate=false){
     cancelAnimationFrame(frame);
+    movingTo=next;
     const from=view,t0=performance.now();
     const ms=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?520:0;
     function tick(t){
@@ -741,7 +988,7 @@ function drawModel(ctx,cam,m){
           view.y+=a[1]+(b[1]-a[1])*ratio-p[1];
         }
         frame=requestAnimationFrame(tick);
-      }
+      }else movingTo=null;
       render();
     }
     tick(t0);
@@ -749,10 +996,28 @@ function drawModel(ctx,cam,m){
   function describe(){
     const b=view.focus==='ft-b';
     const active=step>=0;
-    $('compare').hidden=active||!!view.focus;
-    $('cut').hidden=active||!view.focus;
-    $('cut').setAttribute('aria-pressed',!!roofView);
-    $('cut').textContent=roofView?'Tampilkan atap':'Lihat pola lantai 1';
+    $('explore').classList.toggle('inside',!!layer);
+    $('inside').hidden=!layer;
+    $('compare').hidden=$('browse').hidden=active||!!view.focus||!!layer;
+    $('cut').hidden=!layer&&(active||!view.focus);
+    $('cut').setAttribute('aria-pressed',!!layer);
+    $('cut').textContent=layer?'Tutup':'Jelajah lantai';
+    $('primary').textContent=active?(step===2?'Selesai':'Lanjut'):'Mulai tur';
+    $('previous').hidden=step<=0;
+    $('leave').hidden=!active&&!view.focus;
+    $('leave').textContent=active?'Keluar':'Ikhtisar';
+    $('notice').textContent='Maket perkiraan · Nonresmi';
+    if(layer){
+      const {code,level}=layer;
+      const floor=presentFloor(layer);
+      $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level;
+      $('title').textContent=floor.label;
+      $('copy').textContent='Skema · '+floor.note;
+      $('leave').hidden=code==='A';
+      $('leave').textContent='Lihat FT '+code;
+      $('notice').textContent=code==='A'?'Nonresmi · Posisi A belum dipastikan':'Nonresmi · Cek lagi di gedung';
+      return;
+    }
     $('eyebrow').textContent=active?'Tur Teknik   /   0'+(step+1)+' dari 03':
       view.focus?'Fakultas Teknik   /   '+(b?'FT B':'FT D'):'Universitas Mataram';
     $('title').textContent=active?tour[step][1]:view.focus?'Gedung '+(b?'B':'D'):'Fakultas Teknik';
@@ -760,17 +1025,27 @@ function drawModel(ctx,cam,m){
       'Pilih FT B atau FT D untuk melihat lebih dekat. Area berkisi belum dipetakan.':
       b?'Tiga lantai dengan lorong tengah. Titik D sekitar '+separation+' m di barat laut jika ditarik lurus.':
         'Empat lantai dengan selasar di tepi. Titik B sekitar '+separation+' m di tenggara jika ditarik lurus.';
-    if(roofView)$('copy').textContent=b?'Skema lantai 1. Garis hijau menandai lorong di tengah dua deret ruang.':'Skema lantai 1. Garis hijau menandai selasar di tepi deret ruang.';
-    $('primary').textContent=active?(step===2?'Selesai':'Lanjut'):'Mulai tur';
-    $('previous').hidden=step<=0;
-    $('leave').hidden=!active&&!view.focus;
-    $('leave').textContent=active?'Keluar':'Ikhtisar';
+  }
+  function openFloor(code,level,trigger){
+    if(!layer){
+      if(movingTo)move(movingTo);
+      returnTo=trigger||$('find');
+    }
+    step=-1;saved=null;
+    layer={code,level};
+    describe();
+    if(trigger)$('stack').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }
+  function closeFloor(){
+    layer=null;describe();render();
+    (returnTo&&!returnTo.hidden?returnTo:$('scene')).focus({preventScroll:true});
+    $('hits').hidden=true;
   }
   function focusView(id,angle,pitch){
     const m=models.find(m=>m.id===id);
     const {w,h,scale}=measure(false);
-    const k=Math.min(4,(w-(narrow()?24:365))/(94*scale),(h-115)/((pitch>.85?68:52)*scale));
-    const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,pitch>.85?0:8);
+    const k=Math.min(4,(w-(narrow()?24:365))/(94*scale),(h-115)/(52*scale));
+    const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,8);
     return {x:-x,y:-y,k,angle,pitch,focus:id};
   }
   function show(target){
@@ -778,28 +1053,31 @@ function drawModel(ctx,cam,m){
   }
   function selectModel(id){
     saved=null;step=-1;
-    roofView=null;
+    layer=null;
     show(id?focusView(id,.42,.37):home());
   }
   function exitTour(){
-    const target=saved||home();
-    roofView=saved?.cutFrom||null;delete target.cutFrom;
-    step=-1;saved=null;show(target);$('primary').focus({preventScroll:true});
+    const target=saved?.camera||home();
+    layer=saved?.layer||null;
+    step=-1;saved=null;
+    move(target,!layer);describe();
+    $('primary').focus({preventScroll:true});
   }
   function visit(i){
     if(i>=tour.length)return exitTour();
-    if(!saved)saved={...view,cutFrom:roofView};
-    roofView=null;
+    if(!saved)saved={camera:{...view},layer};
+    layer=null;
     step=i;
     show(i===0?home():focusView(tour[i][0],i===1?Math.PI/2:Math.PI,.28));
   }
-  $('cut').onclick=()=>{
-    const target=roofView||focusView(view.focus,0,.93);
-    roofView=roofView?null:{...view};
-    show(target);
-  };
+  $('browse').onclick=()=>openFloor('A',1,$('browse'));
+  $('cut').onclick=()=>layer?closeFloor():openFloor(view.focus==='ft-b'?'B':'D',1,$('cut'));
   $('primary').onclick=()=>visit(step+1);
-  $('leave').onclick=exitTour;
+  $('leave').onclick=()=>{
+    if(!layer)return exitTour();
+    selectModel('ft-'+layer.code.toLowerCase());
+    canvas.focus({preventScroll:true});
+  };
   $('previous').ariaLabel='Langkah sebelumnya';
   $('previous').onclick=()=>visit(step-1);
   $('home').onclick=()=>selectModel('');
@@ -874,14 +1152,20 @@ function drawModel(ctx,cam,m){
   $('backScene').onclick=()=>{
     $('atlas').hidden=true;$('backScene').hidden=true;
     $('explore').hidden=false;$('openAtlas').hidden=false;
-    render();canvas.focus();
+    render();(layer?$('cut'):canvas).focus();
   };
   function results(){
     hits.replaceChildren();hits.hidden=false;
     const matching=search(ordered,finder.value);
-    if(!matching.length){
+    const floors=floorMatches(wings,finder.value);
+    if(!matching.length&&!floors.length){
       const empty=document.createElement('p');
-      empty.setAttribute('role','status');empty.textContent='Belum ada hasil. Coba FT B atau FT D.';hits.append(empty);
+      const request=floorRequest(wings,finder.value);
+      empty.setAttribute('role','status');
+      empty.textContent=request?
+        'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
+        'Belum ada hasil. Coba FT B, Informatika atau Morisco.';
+      hits.append(empty);
     }
     for(const m of matching){
       const btn=document.createElement('button'),txt=document.createElement('span');
@@ -893,6 +1177,17 @@ function drawModel(ctx,cam,m){
         if(model){selectModel(m.id);canvas.focus()}else atlas(m.id);
       };
     }
+    for(const {code,level,label} of floors){
+      const btn=document.createElement('button'),txt=document.createElement('span');
+      btn.textContent=label;
+      txt.textContent='FT '+code+' · Lt. '+level;
+      btn.append(txt);
+      btn.onclick=()=>{
+        finder.value='';hits.hidden=true;
+        openFloor(code,level,finder);
+      };
+      hits.append(btn);
+    }
   }
   finder.onfocus=finder.oninput=finder.onclick=results;
   finder.onkeydown=e=>{
@@ -901,9 +1196,9 @@ function drawModel(ctx,cam,m){
   };
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape'||$('evidence').open)return;
-    if(!hits.hidden){hits.hidden=true;canvas.focus()}
+    if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
     else if(!$('atlas').hidden)$('backScene').click();
-    else if(roofView)$('cut').click();else if(step>=0||view.focus)exitTour();
+    else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();
   });
   for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
     if(!$('finder').contains(e.target))hits.hidden=true;

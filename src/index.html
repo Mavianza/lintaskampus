@@ -20,13 +20,18 @@
     <button class="tag" id="ft-b">FT B</button><button class="tag" id="ft-d">FT D</button>
     <div id="finder">
       <div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" id="find" aria-label="Cari gedung di UNRAM" autocomplete="off" placeholder="Cari gedung di UNRAM"></div>
+      <input type="search" id="find" aria-label="Cari gedung atau ruang" autocomplete="off" placeholder="Cari gedung atau ruang"></div>
       <div id="hits" hidden></div>
     </div>
     <button id="compass" aria-label="Arahkan utara ke atas" title="Utara ke atas">
       <svg viewBox="0 0 60 60"><text x="30" y="14" text-anchor="middle" font-size="11" font-weight="bold">U</text><path d="M30 18L22 35L30 32L38 35Z" fill="#db522f"/><path d="M30 46L22 35L30 32L38 35Z" fill="#174337"/></svg>
     </button>
-    <button id="cut" aria-pressed="false" hidden>Lihat pola lantai 1</button>
+    <div id="inside" hidden>
+      <div id="wings" role="group" aria-label="Pilih gedung"></div>
+      <div id="stack" role="group" aria-label="Pilih lantai"></div>
+      <div id="key"><i></i>Lorong atau selasar <span>·</span> Skema tanpa skala</div>
+    </div>
+    <button id="cut" aria-controls="inside" aria-pressed="false" hidden>Jelajah lantai</button>
     <div id="nav">
       <button id="home" aria-label="Tampilkan kedua gedung" title="Tampilkan kedua gedung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button id="turn" aria-label="Putar 45 derajat" title="Putar 45°"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
@@ -39,6 +44,7 @@
       <small id="eyebrow"></small>
       <h1 id="title"></h1><p id="copy"></p>
     </div>
+    <button id="browse" aria-controls="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Jelajah lantai A, B, D</button>
     <div class="actions">
       <button id="previous" hidden>←</button>
       <button id="primary">Mulai tur</button>
@@ -52,6 +58,7 @@
   <h2 id="aboutTitle">Tentang peta ini</h2>
   <p>LintasKampus adalah proyek independen untuk mengenal Kampus Baru Universitas Mataram. Dua maket mewakili titik FT B dan FT D dari <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">arsip UTBK 2026</a>. Untuk ujian, cek kartu dan pengumuman terbaru.</p>
   <p>Perbandingan bentuk dan lantai mengacu pada <a href="https://madewithwisnu.github.io/SINAPUS/" target="_blank" rel="noopener">denah SINAPUS</a>. Fasad, warna, atap, orientasi, dimensi dan pepohonan bersifat ilustratif. Kisi di antara maket menandai area yang belum dipetakan.</p>
+  <p>Skema lantai merangkum pola ruang pada denah, tanpa arah mata angin atau posisi pintu. Belum ada pin terverifikasi untuk A. Rujukan lantai lain mencakup <a href="https://if.unram.ac.id/id/" target="_blank" rel="noopener">Informatika</a>, <a href="https://ars.ft.unram.ac.id/id/penelitian/fasilitas-penelitian/" target="_blank" rel="noopener">Arsitektur</a> dan <a href="https://ft.unram.ac.id/sinergi-pengelolaan-fasilitas-ft-unram-gelar-rapat-koordinasi-gedung-ormawa-2026/" target="_blank" rel="noopener">ruang sidang Morisco</a>. Periksa papan gedung untuk kondisi terkini.</p>
   <p>Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
   <form method="dialog"><button>Tutup</button></form>
 </dialog>
@@ -91,6 +98,9 @@ const catalog = @@DATA@@;
 @@APP@@
 @@SCENE@@
 const specs=@@MODELS@@;
+@@LEVELS@@
+const wings=@@WINGS@@;
+@@STACK@@
 @@RENDER@@
 @@EXPLORE@@
 </script>

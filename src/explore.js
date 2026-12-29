@@ -5,11 +5,12 @@
   const canvas=$('scene'),ctx=canvas.getContext('2d');
   const narrow=()=>canvas.clientWidth<=900;
   const home=()=>homeView(narrow());
-  let roofView=null;
-  let view=home(),saved=null,step=-1,frame=0,hotspots=[];
+  let layer=null,returnTo=null;
+  const presentFloor=floorControls(wings,(code,level)=>openFloor(code,level));
+  let view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
   const tour=[
     ['','Dua titik di Teknik','FT D berada di barat laut FT B. Coba perhatikan kompas saat sudut pandang berubah.'],
-    ['ft-b','Gedung B','Dilihat dari barat. Denah B lebih lebar dari depan ke belakang dan memiliki lorong tengah.'],
+    ['ft-b','Gedung B','Tampak dari barat. Studi 2023 menyebut parkir motor di barat B dan area dekat pos satpam di timur. Kondisi kini belum diperiksa.'],
     ['ft-d','Gedung D','Dilihat dari utara. Perhatikan bentuk memanjang dan selasar di salah satu sisi denah D.']
   ];
   function measure(overview=!view.focus){
@@ -28,7 +29,7 @@
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-    const cam={...view,cut:!!roofView,x:x+view.x*scale,y:y+view.y*scale,scale:scale*view.k};
+    const cam={...view,x:x+view.x*scale,y:y+view.y*scale,scale:scale*view.k};
     const depth=m=>cameraPoint(cam,m.x,m.y)[1];
     drawBase(ctx,cam,outlines.get(view.focus));
     hotspots=[];
@@ -47,6 +48,7 @@
   }
   function move(next,animate=false){
     cancelAnimationFrame(frame);
+    movingTo=next;
     const from=view,t0=performance.now();
     const ms=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?520:0;
     function tick(t){
@@ -65,7 +67,7 @@
           view.y+=a[1]+(b[1]-a[1])*ratio-p[1];
         }
         frame=requestAnimationFrame(tick);
-      }
+      }else movingTo=null;
       render();
     }
     tick(t0);
@@ -73,10 +75,28 @@
   function describe(){
     const b=view.focus==='ft-b';
     const active=step>=0;
-    $('compare').hidden=active||!!view.focus;
-    $('cut').hidden=active||!view.focus;
-    $('cut').setAttribute('aria-pressed',!!roofView);
-    $('cut').textContent=roofView?'Tampilkan atap':'Lihat pola lantai 1';
+    $('explore').classList.toggle('inside',!!layer);
+    $('inside').hidden=!layer;
+    $('compare').hidden=$('browse').hidden=active||!!view.focus||!!layer;
+    $('cut').hidden=!layer&&(active||!view.focus);
+    $('cut').setAttribute('aria-pressed',!!layer);
+    $('cut').textContent=layer?'Tutup':'Jelajah lantai';
+    $('primary').textContent=active?(step===2?'Selesai':'Lanjut'):'Mulai tur';
+    $('previous').hidden=step<=0;
+    $('leave').hidden=!active&&!view.focus;
+    $('leave').textContent=active?'Keluar':'Ikhtisar';
+    $('notice').textContent='Maket perkiraan · Nonresmi';
+    if(layer){
+      const {code,level}=layer;
+      const floor=presentFloor(layer);
+      $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level;
+      $('title').textContent=floor.label;
+      $('copy').textContent='Skema · '+floor.note;
+      $('leave').hidden=code==='A';
+      $('leave').textContent='Lihat FT '+code;
+      $('notice').textContent=code==='A'?'Nonresmi · Posisi A belum dipastikan':'Nonresmi · Cek lagi di gedung';
+      return;
+    }
     $('eyebrow').textContent=active?'Tur Teknik   /   0'+(step+1)+' dari 03':
       view.focus?'Fakultas Teknik   /   '+(b?'FT B':'FT D'):'Universitas Mataram';
     $('title').textContent=active?tour[step][1]:view.focus?'Gedung '+(b?'B':'D'):'Fakultas Teknik';
@@ -84,17 +104,27 @@
       'Pilih FT B atau FT D untuk melihat lebih dekat. Area berkisi belum dipetakan.':
       b?'Tiga lantai dengan lorong tengah. Titik D sekitar '+separation+' m di barat laut jika ditarik lurus.':
         'Empat lantai dengan selasar di tepi. Titik B sekitar '+separation+' m di tenggara jika ditarik lurus.';
-    if(roofView)$('copy').textContent=b?'Skema lantai 1. Garis hijau menandai lorong di tengah dua deret ruang.':'Skema lantai 1. Garis hijau menandai selasar di tepi deret ruang.';
-    $('primary').textContent=active?(step===2?'Selesai':'Lanjut'):'Mulai tur';
-    $('previous').hidden=step<=0;
-    $('leave').hidden=!active&&!view.focus;
-    $('leave').textContent=active?'Keluar':'Ikhtisar';
+  }
+  function openFloor(code,level,trigger){
+    if(!layer){
+      if(movingTo)move(movingTo);
+      returnTo=trigger||$('find');
+    }
+    step=-1;saved=null;
+    layer={code,level};
+    describe();
+    if(trigger)$('stack').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }
+  function closeFloor(){
+    layer=null;describe();render();
+    (returnTo&&!returnTo.hidden?returnTo:$('scene')).focus({preventScroll:true});
+    $('hits').hidden=true;
   }
   function focusView(id,angle,pitch){
     const m=models.find(m=>m.id===id);
     const {w,h,scale}=measure(false);
-    const k=Math.min(4,(w-(narrow()?24:365))/(94*scale),(h-115)/((pitch>.85?68:52)*scale));
-    const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,pitch>.85?0:8);
+    const k=Math.min(4,(w-(narrow()?24:365))/(94*scale),(h-115)/(52*scale));
+    const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,8);
     return {x:-x,y:-y,k,angle,pitch,focus:id};
   }
   function show(target){
@@ -102,28 +132,31 @@
   }
   function selectModel(id){
     saved=null;step=-1;
-    roofView=null;
+    layer=null;
     show(id?focusView(id,.42,.37):home());
   }
   function exitTour(){
-    const target=saved||home();
-    roofView=saved?.cutFrom||null;delete target.cutFrom;
-    step=-1;saved=null;show(target);$('primary').focus({preventScroll:true});
+    const target=saved?.camera||home();
+    layer=saved?.layer||null;
+    step=-1;saved=null;
+    move(target,!layer);describe();
+    $('primary').focus({preventScroll:true});
   }
   function visit(i){
     if(i>=tour.length)return exitTour();
-    if(!saved)saved={...view,cutFrom:roofView};
-    roofView=null;
+    if(!saved)saved={camera:{...view},layer};
+    layer=null;
     step=i;
     show(i===0?home():focusView(tour[i][0],i===1?Math.PI/2:Math.PI,.28));
   }
-  $('cut').onclick=()=>{
-    const target=roofView||focusView(view.focus,0,.93);
-    roofView=roofView?null:{...view};
-    show(target);
-  };
+  $('browse').onclick=()=>openFloor('A',1,$('browse'));
+  $('cut').onclick=()=>layer?closeFloor():openFloor(view.focus==='ft-b'?'B':'D',1,$('cut'));
   $('primary').onclick=()=>visit(step+1);
-  $('leave').onclick=exitTour;
+  $('leave').onclick=()=>{
+    if(!layer)return exitTour();
+    selectModel('ft-'+layer.code.toLowerCase());
+    canvas.focus({preventScroll:true});
+  };
   $('previous').ariaLabel='Langkah sebelumnya';
   $('previous').onclick=()=>visit(step-1);
   $('home').onclick=()=>selectModel('');
@@ -198,14 +231,20 @@
   $('backScene').onclick=()=>{
     $('atlas').hidden=true;$('backScene').hidden=true;
     $('explore').hidden=false;$('openAtlas').hidden=false;
-    render();canvas.focus();
+    render();(layer?$('cut'):canvas).focus();
   };
   function results(){
     hits.replaceChildren();hits.hidden=false;
     const matching=search(ordered,finder.value);
-    if(!matching.length){
+    const floors=floorMatches(wings,finder.value);
+    if(!matching.length&&!floors.length){
       const empty=document.createElement('p');
-      empty.setAttribute('role','status');empty.textContent='Belum ada hasil. Coba FT B atau FT D.';hits.append(empty);
+      const request=floorRequest(wings,finder.value);
+      empty.setAttribute('role','status');
+      empty.textContent=request?
+        'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
+        'Belum ada hasil. Coba FT B, Informatika atau Morisco.';
+      hits.append(empty);
     }
     for(const m of matching){
       const btn=document.createElement('button'),txt=document.createElement('span');
@@ -217,6 +256,17 @@
         if(model){selectModel(m.id);canvas.focus()}else atlas(m.id);
       };
     }
+    for(const {code,level,label} of floors){
+      const btn=document.createElement('button'),txt=document.createElement('span');
+      btn.textContent=label;
+      txt.textContent='FT '+code+' · Lt. '+level;
+      btn.append(txt);
+      btn.onclick=()=>{
+        finder.value='';hits.hidden=true;
+        openFloor(code,level,finder);
+      };
+      hits.append(btn);
+    }
   }
   finder.onfocus=finder.oninput=finder.onclick=results;
   finder.onkeydown=e=>{
@@ -225,9 +275,9 @@
   };
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape'||$('evidence').open)return;
-    if(!hits.hidden){hits.hidden=true;canvas.focus()}
+    if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
     else if(!$('atlas').hidden)$('backScene').click();
-    else if(roofView)$('cut').click();else if(step>=0||view.focus)exitTour();
+    else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();
   });
   for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
     if(!$('finder').contains(e.target))hits.hidden=true;

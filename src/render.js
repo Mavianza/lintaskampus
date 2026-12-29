@@ -82,7 +82,7 @@ function drawModel(ctx,cam,m){
       oval(x,y,.01,.2+rnd(),.18,rnd()<.5?'#89b47f80':'#e0eeb280');
   }
   rect(-w/2-3,-d/2-3,w/2+3,d/2+3,0,'#eee5cd');
-  if(!cam.cut){
+  {
     const x=w/2+1,y=d/2+1;
     poly([[-x,-y],[x,-y],[x,y],[x-6,y+5],[-x-6,y+5],[-x-6,-y+5]],'#20473742');
     for(const {x,y,height:t} of trees){
@@ -92,7 +92,6 @@ function drawModel(ctx,cam,m){
   }
   ctx.restore();
   function tree({x,y,height:t,palm}){
-    if(cam.cut)return;
     const r=t*.31;
     const line=(a,b,color,k)=>poly([a,b],null,color,k*cam.scale);
     line([x,y,0],[x,y,t],'#745f45',.43);
@@ -126,14 +125,6 @@ function drawModel(ctx,cam,m){
   const back=t=>t.x*s+t.y*c>0;
   trees.filter(back).forEach(tree);
   box(w/2+1,d/2+1,0,.65,'#f8f3da','#c2b899','#989786');
-  if(cam.cut){
-    // Skema abstrak dua pola koridor, tanpa membagi atau menamai ruang.
-    const corridor=m.id==='ft-b'?-2:-d/2;
-    rect(-w/2,-d/2,w/2,d/2,.7,'#335d58');
-    rect(1-w/2,1-d/2,w/2-1,d/2-1,.72,'#ffe2b1');
-    rect(-w/2,corridor,w/2,corridor+4,.75,'#098565');
-    return [at(0,d/2,1),at(0,0,0)];
-  }
   function facade(side){
     const dir=(side?s:c)>0?-1:1;
     const length=side?d:w,n=side?Math.round(d/4):bays,step=length/n;

@@ -1,0 +1,67 @@
+[
+  {
+    "code": "A", "depth": 56,
+    "floors": [
+      {
+        "label": "Administrasi", "aliases": ["ruang dekan","dekanat","resepsionis"],
+        "note": "Di denah SINAPUS, area administrasi dan ruang dekan berada di sisi berbeda dari lorong tengah.",
+        "back": [14,49,21,16], "front": [14,13,13,13,13,13,21]
+      },
+      {
+        "label": "Teknik Informatika", "aliases": ["informatika","prodi IF","PSTI"],
+        "note": "Prodi Informatika mencantumkan lantai ini sebagai alamat kontak. Denah menunjukkan area luas di satu sisi lorong.",
+        "back": [86,14], "front": [14,36,13,12,12,13]
+      },
+      {
+        "label": "Ruang sidang", "aliases": ["Prof. Morisco","ruang sidang Prof. Morisco","lab komputer"],
+        "note": "FT menyebut ruang sidang Prof. Morisco di lantai ini. Pada denah, blok ruang sidang memotong deret ruang.",
+        "back": [18,16,16,32,18], "front": [18,16,16,32,18], "cross": [50,82]
+      }
+    ]
+  },
+  {
+    "code": "B", "depth": 50,
+    "floors": [
+      {
+        "label": "Bengkel dan lab", "aliases": ["lab CNC","lab produksi","lab material"],
+        "note": "Denah menempatkan bengkel bersebelahan dengan lab produksi, berseberangan dengan deretan lab lainnya.",
+        "back": [16,9,18,21,22,14], "front": [29,43,14,14]
+      },
+      {
+        "label": "Ruang kuliah B2", "aliases": ["B2-01","B2-02","B2-03","B2-04","ruang rapat elektro"],
+        "note": "Denah memuat B2-01 sampai B2-04. Arsiran menunjukkan bagian kosong antarlantai di kedua sisi lorong.",
+        "back": [8,9,13,-55,15], "front": [9,21,21,-34,15]
+      },
+      {
+        "label": "Lab Elektro", "aliases": ["lab jaringan komputer","lab telekomunikasi","elektronika digital","listrik dasar","teknik kendali"],
+        "note": "Pada denah, lab jaringan komputer dan lab telekomunikasi berada di sisi berbeda dari lorong tengah.",
+        "back": [9,28,8,22,7,26], "front": [9,21,7,30,7,17,9]
+      }
+    ]
+  },
+  {
+    "code": "D", "depth": 26,
+    "floors": [
+      {
+        "label": "Arsitektur", "aliases": ["prodi arsitektur","ruang seminar","ruang tunggu"],
+        "note": "Prodi Arsitektur mencantumkan lantai ini sebagai alamat kontak. Denah memuat ruang seminar dan ruang tunggu.",
+        "back": [11,25,12,13,25,8,6], "front": []
+      },
+      {
+        "label": "Tiga ruang kuliah", "aliases": ["ruang kuliah","gudang peralatan"],
+        "note": "Pada denah, tiga ruang kuliah berjajar di satu sisi selasar. Ada gudang peralatan di ujung deret.",
+        "back": [11,24,24,25,9,7], "front": []
+      },
+      {
+        "label": "Empat ruang kuliah", "aliases": ["ruang kuliah"],
+        "note": "Denah menunjukkan empat ruang kuliah di tepi selasar. Susunannya mirip lantai 4. Cek nomor lantai di gedung.",
+        "back": [11,21,20,21,20,7], "front": []
+      },
+      {
+        "label": "Empat ruang kuliah", "aliases": ["ruang kuliah"],
+        "note": "Lantai teratas pada denah. Empat ruang kuliah berjajar seperti di lantai 3. Cek nomor lantai di gedung.",
+        "back": [11,21,20,21,20,7], "front": []
+      }
+    ]
+  }
+]

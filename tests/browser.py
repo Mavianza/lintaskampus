@@ -60,6 +60,84 @@ with sync_playwright() as p:
         assert saved==camera()
         click('#home')
         assert camera()==initial
+        def selected(code,n):
+            return (page.get_attribute('#stack','data-wing')==code and
+                    page.locator('#stack [aria-pressed=true]').count()==1 and
+                    page.get_attribute('#stack [aria-pressed=true]','data-level')==str(n))
+        page.locator('#browse').press('Enter')
+        assert selected('A',1) and page.is_hidden('#leave')
+        page.keyboard.press('ArrowUp')
+        assert selected('A',2) and 'Informatika' in page.inner_text('#title')
+        assert 'belum dipastikan' in page.inner_text('#notice')
+        page.keyboard.press('ArrowUp')
+        assert selected('A',3) and 'Morisco' in page.inner_text('#copy')
+        page.keyboard.press('ArrowDown')
+        assert selected('A',2)
+        page.keyboard.press('Escape')
+        assert page.is_hidden('#inside') and camera()==initial
+        page.fill('#find','Informatika')
+        page.keyboard.press('Enter')
+        assert selected('A',2)
+        page.mouse.move(3,3)
+        page.locator('#stack [data-level="1"]').click()
+        page.locator('#stack [data-level="2"]').click()
+        page.mouse.move(3,3)
+        page.wait_for_timeout(230)
+        snap('informatika')
+        page.fill('#find','FT A lantai 4')
+        assert not page.locator('#hits button').count()
+        page.keyboard.press('Enter')
+        assert selected('A',2) and 'lantai 1 sampai 3' in page.inner_text('#hits')
+        snap('lantai-gagal')
+        page.keyboard.press('Escape')
+        assert selected('A',2) and page.is_hidden('#hits')
+        page.fill('#find','Morisco')
+        page.keyboard.press('Enter')
+        assert selected('A',3)
+        click('#primary')
+        click('#primary')
+        click('#leave')
+        assert selected('A',3) and camera()==initial
+        page.click('#openAtlas')
+        assert page.locator('#start option').count()==11
+        page.click('#backScene')
+        assert selected('A',3)
+        page.keyboard.press('Escape')
+        assert page.is_hidden('#inside') and page.is_hidden('#hits')
+        assert camera()==initial
+        page.click('#browse')
+        if width<500:
+            assert page.locator('#stack canvas').first.evaluate("el=>getComputedStyle(el).transitionDuration")=='0s'
+        for code,count in [('A',3),('B',3),('D',4)]:
+            page.click(f'#wings [data-wing="{code}"]')
+            assert page.locator('#stack button').count()==count
+            for n in range(1,count+1):
+                page.click(f'#stack [data-level="{n}"]')
+                assert selected(code,n)
+                assert page.evaluate("""() => {
+                  const buttons=document.querySelectorAll('#stack button,#wings button,#cut')
+                  return document.documentElement.scrollWidth<=innerWidth &&
+                    [...buttons].every(el=>{
+                      const box=el.getBoundingClientRect()
+                      return box.left>=0 && box.right<=innerWidth && box.height>=40 &&
+                        el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
+                    }) && [...document.querySelectorAll('#stack canvas')].every(c=>c.width>0 && c.height>0)
+                }""")
+                if (code,n) in [('B',2),('D',4)]:
+                    page.mouse.move(3,3)
+                    page.wait_for_timeout(220)
+                    snap('lantai-'+code)
+        page.fill('#find','B2-03')
+        page.keyboard.press('Enter')
+        assert selected('B',2)
+        page.fill('#find','Arsitektur')
+        page.keyboard.press('Enter')
+        assert selected('D',1)
+        click('#leave')
+        assert page.is_hidden('#inside') and page.inner_text('#title')=='Gedung D'
+        click('#home')
+        assert camera()==initial
+        print(f"{width}×{height} · 10 lantai, alias, pencarian gagal, panah, tur dan diagram OK")
         page.fill('#find','xyz')
         assert 'Belum ada hasil' in page.inner_text('#hits')
         snap('gagal')
