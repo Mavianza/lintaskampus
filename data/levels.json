@@ -40,6 +40,58 @@
     ]
   },
   {
+    "code": "C", "depth": 53,
+    "floors": [
+      {
+        "label": "Lab Teknik Sipil",
+        "blocks": [
+          {
+            "id": "C1", "label": "Lab Struktur dan Kayu",
+            "aliases": ["lab struktur","lab kayu","laboratorium struktur","laboratorium kayu"],
+            "note": "Pada denah, Lab Struktur dan Lab Kayu ada di blok yang menjorok ke bawah pada gambar.",
+            "back": [29,21,21,29], "front": [23,54,13,10]
+          },
+          {
+            "id": "C2", "label": "Lab Transportasi",
+            "aliases": ["lab transport","laboratorium transportasi"],
+            "note": "Lab Transportasi ditandai di blok kanan pada denah. C2 di sini adalah nama blok.",
+            "back": [21,49,30], "front": [28,17,27,13,15]
+          },
+          {
+            "id": "C3", "label": "Lab Hidrolika",
+            "aliases": ["laboratorium hidrolika"], "rooms": ["C1-01","C1-02"],
+            "note": "Di blok kiri pada denah ada Lab Hidrolika serta ruang C1-01 dan C1-02.",
+            "back": [17,69,14], "front": [19,64,17]
+          }
+        ]
+      },
+      {
+        "label": "Prodi dan ruang kuliah",
+        "blocks": [
+          {
+            "id": "C1", "label": "Magister Teknik Sipil",
+            "aliases": ["mts","s2 teknik sipil","s2 sipil","common room","jurusan teknik sipil"],
+            "rooms": ["C2-14"],
+            "note": "Prodi mencantumkan Gedung C lantai 2. Denah menempatkan ruang magister dan C2-14 di blok C1.",
+            "back": [23,31,23,23], "front": [15,70,15]
+          },
+          {
+            "id": "C2", "label": "Ruang C2-08 s.d. C2-13",
+            "aliases": [], "rooms": ["C2-08","C2-09","C2-10","C2-11","C2-12","C2-13"],
+            "note": "Di blok kanan, dua ruang memakai label C2-10 pada denah. Cek nomor di gedung.",
+            "back": [15,70,15], "front": [23,27,15,12,23]
+          },
+          {
+            "id": "C3", "label": "Ruang C2-01 s.d. C2-07",
+            "aliases": [], "rooms": ["C2-01","C2-02","C2-03","C2-04","C2-05","C2-06","C2-07"],
+            "note": "Ruang C2-01 hingga C2-07 ada di blok kiri pada denah. Angka 2 pada kode ruang menunjukkan lantai.",
+            "back": [15,70,15], "front": [23,23,17,13,24]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "code": "D", "depth": 26,
     "floors": [
       {

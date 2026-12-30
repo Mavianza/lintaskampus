@@ -96,7 +96,7 @@ dialog::backdrop{background:#0e282661}
   #stack canvas{transition:opacity .18s ease,transform .18s ease}
 }
 @media(min-width:901px) and (max-width:1080px){
-  #wings{left:55%}
+  #wings{left:60%}
   #inside{--label:134px}
   #stack{right:2%}
 }
@@ -110,7 +110,7 @@ dialog::backdrop{background:#0e282661}
   #stack button[aria-pressed=true]>span:after{right:8px}
   #key{bottom:11px;right:12px;font-size:12px}
   #wings{left:14px;transform:none;top:75px}
-  #wings button{min-width:clamp(57px,18vw,76px);font-size:14px}
+  #wings button{width:clamp(46px,calc((100vw - 126px)/4),76px);min-width:0;padding-inline:0;font-size:14px;white-space:nowrap}
   .inside #cut{right:14px;top:78px}
   .inside #finder{width:calc(100% - 28px)}
   #cut{min-height:42px}
@@ -118,7 +118,7 @@ dialog::backdrop{background:#0e282661}
 }
 @media(max-width:375px){
   .inside #cut{padding-inline:11px}
-  #wings button{min-width:53px}
+  #wings button{font-size:13px}
 }
 
 #credit{display:inline-block;font-size:11px;color:#365f54;margin-top:5px;text-underline-offset:2px}
@@ -186,4 +186,25 @@ dialog::backdrop{background:#0e282661}
   #locator{left:380px;top:16px;width:102px}
   #locator button{width:29px;height:24px;font-size:13px}
   #explore:not(.inside) #cut{left:63%}
+}
+
+#hits .tip{font-size:13px;line-height:1.4;color:#3d6456;padding-bottom:9px;border-bottom:1px solid var(--line)}
+#blocks{display:flex;align-items:center;gap:5px;margin:0 0 12px}
+#blocks span{font-size:14px;font-weight:600;color:#42675c;margin-right:8px}
+#blocks button{flex:1;border-radius:9px;font-size:15px;font-weight:600;min-height:42px;color:#184d45;background:#edf2ed}
+#blocks button:hover{background:#d4e9df}
+#blocks button[aria-pressed=true]{background:#103531;color:#c8f875;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px){
+  #blocks{margin-bottom:8px}
+  #info:has(#blocks:not([hidden])) #copy{margin-bottom:8px}
+}
+
+#info.isC{display:flex;flex-direction:column}
+#info.isC #notice{order:-1;margin:0 0 11px;color:#7c411e;line-height:1.45}
+@media(max-width:900px){
+  #info.isC #notice{font-size:12px;margin-bottom:6px}
+}
+@media(max-width:900px) and (max-height:690px){
+  .inside #board:has(#stack[data-wing="C"]){min-height:333px}
+  #info.isC #title{font-size:20px}
 }

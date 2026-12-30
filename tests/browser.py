@@ -24,6 +24,16 @@ with sync_playwright() as p:
         def click(selector):
             page.click(selector)
             page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        def selected(code,n):
+            return (page.get_attribute('#stack','data-wing')==code and
+                    page.locator('#stack [aria-pressed=true]').count()==1 and
+                    page.get_attribute('#stack [aria-pressed=true]','data-level')==str(n))
+
+        def block(n,code):
+            return (selected('C',n) and page.is_hidden('#leave') and page.is_hidden('#locator')
+                    and page.locator('#blocks [aria-pressed=true]').inner_text()==code
+                    and f'BLOK {code}' in page.inner_text('#eyebrow').upper()
+                    and 'Posisi C belum pasti' in page.inner_text('#notice'))
         snap("jelajah")
         assert all(page.is_visible('#ft-'+code) for code in 'abd')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -58,10 +68,14 @@ with sync_playwright() as p:
         assert 'menandai C' in page.inner_text('#copy')
         current=camera()
         page.fill('#find','FT C')
+        assert page.locator('#hits button').count()==2 and 'belum punya pin' in page.inner_text('#hits')
+        snap('cari-c')
         page.keyboard.press('Enter')
-        assert page.locator('#hits button').count()==0 and 'FT C belum dipetakan' in page.inner_text('#hits')
-        assert camera()==current
+        assert block(1,'C1') and camera()==current
+        page.keyboard.press('ArrowUp')
+        assert block(2,'C1')
         page.keyboard.press('Escape')
+        assert camera()==current and page.inner_text('#title')=='Gedung D'
         page.keyboard.press('Escape')
         page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
         assert saved==camera(), (saved,camera())
@@ -85,10 +99,6 @@ with sync_playwright() as p:
         assert saved==camera()
         click('#home')
         assert camera()==initial
-        def selected(code,n):
-            return (page.get_attribute('#stack','data-wing')==code and
-                    page.locator('#stack [aria-pressed=true]').count()==1 and
-                    page.get_attribute('#stack [aria-pressed=true]','data-level')==str(n))
         page.locator('#browse').press('Enter')
         assert selected('A',1) and page.is_visible('#leave')
         page.keyboard.press('ArrowUp')
@@ -133,7 +143,7 @@ with sync_playwright() as p:
         page.click('#browse')
         if width<500:
             assert page.locator('#stack canvas').first.evaluate("el=>getComputedStyle(el).transitionDuration")=='0s'
-        for code,count in [('A',3),('B',3),('D',4)]:
+        for code,count in [('A',3),('B',3),('C',2),('D',4)]:
             page.click(f'#wings [data-wing="{code}"]')
             assert page.locator('#stack button').count()==count
             for n in range(1,count+1):
@@ -152,6 +162,53 @@ with sync_playwright() as p:
                     page.mouse.move(3,3)
                     page.wait_for_timeout(220)
                     snap('lantai-'+code)
+        page.fill('#find','Magister Teknik Sipil')
+        assert page.locator('#hits button').count()==1
+        snap('cari-mts')
+        page.keyboard.press('Enter')
+        assert block(2,'C1') and page.inner_text('#title')=='Magister Teknik Sipil'
+        page.mouse.move(1,1)
+        snap('lantai-C')
+        for q in ['FT C lantai 3','C2-99']:
+            page.fill('#find',q)
+            page.keyboard.press('Enter')
+            assert block(2,'C1') and page.locator('#hits button').count()==0
+            assert 'Belum ada hasil' in page.inner_text('#hits')
+            if '3' in q:
+                assert 'lantai 1 sampai 2' in page.inner_text('#hits')
+                snap('gagal-C')
+            page.keyboard.press('Escape')
+        page.fill('#find','C2-01')
+        page.keyboard.press('Enter')
+        assert block(2,'C3') and page.inner_text('#title')=='Ruang C2-01'
+        snap('c201')
+        page.keyboard.press('ArrowDown')
+        assert block(1,'C3') and 'Hidrolika' in page.inner_text('#title')
+        snap('hidrolika')
+        page.click('#blocks button[data-block="C2"]')
+        assert block(1,'C2') and 'Transportasi' in page.inner_text('#title')
+        page.fill('#find','C2-10')
+        page.keyboard.press('Enter')
+        assert block(2,'C2') and 'dua ruang' in page.inner_text('#copy')
+        snap('c210')
+        click('#primary')
+        click('#primary')
+        click('#leave')
+        assert block(2,'C2') and page.inner_text('#title')=='Ruang C2-10'
+        click('#openAtlas')
+        assert page.locator('#start option').count()==11 and not page.locator('#start [value=ft-c]').count()
+        click('#backScene')
+        assert block(2,'C2')
+        for n in [1,2]:
+            surface=page.locator(f'#stack [data-level="{n}"] canvas')
+            for u,v,key in [(.22,.37,'C3'),(.76,.27,'C2'),(.61,.75,'C1')]:
+                page.mouse.move(2,2)
+                page.wait_for_timeout(210)
+                box=surface.bounding_box()
+                page.mouse.click(box['x']+u*box['width'],box['y']+v*box['height'])
+                assert block(n,key), (width,n,key,page.inner_text('#eyebrow'))
+        click('#cut')
+        assert camera()==initial and page.is_hidden('#blocks')
         page.fill('#find','B2-03')
         page.keyboard.press('Enter')
         assert selected('B',2)
@@ -162,7 +219,7 @@ with sync_playwright() as p:
         assert page.is_hidden('#inside') and page.inner_text('#title')=='Gedung D'
         click('#home')
         assert camera()==initial
-        print(f"{width}×{height} · 10 lantai, alias, pencarian gagal, panah, tur dan diagram OK")
+        print(f"{width}×{height} · 12 lantai, 3 blok C, ketuk gambar, kode ruang, alias, pencarian gagal, panah, tur dan diagram OK")
         page.fill('#find','xyz')
         assert 'Belum ada hasil' in page.inner_text('#hits')
         snap('gagal')
@@ -256,7 +313,7 @@ with sync_playwright() as p:
         }""")
         print(f"{width}×{height} OK · pencarian, gagal, keyboard, pembanding, 110 pasangan × 4 zoom")
         page.close()
-    for width,height in [(320,640),(360,740),(1024,768),(1366,768)]:
+    for width,height in [(320,640),(360,740),(901,681),(1024,768),(1366,768)]:
         page=browser.new_page(viewport={"width":width,"height":height},offline=True,reduced_motion='reduce')
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto((root / 'index.html').as_uri())
@@ -268,6 +325,25 @@ with sync_playwright() as p:
             })"""), (width,angle)
             page.click('#turn')
         print(f"{width}×{height} · tiga label aktif di delapan sudut")
+        page.fill('#find','C2-01')
+        page.keyboard.press('Enter')
+        assert page.evaluate('''() => {
+            const rect=s=>document.querySelector(s).getBoundingClientRect()
+            const a=rect('#wings'),f=rect('#finder'),c=rect('#cut'),n=rect('#notice')
+            const buttons=[...document.querySelectorAll('#wings button,#blocks button,#stack button,#cut')]
+            return document.documentElement.scrollWidth<=innerWidth && n.bottom<=innerHeight &&
+                (f.bottom<=a.top||f.right<a.left) && a.right<c.left &&
+                buttons.every(el=>{
+                  const r=el.getBoundingClientRect()
+                  return r.width>=40 && r.height>=40 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+                })
+        }'''),width
+        snap('cek-c')
+        for u,v,key in [(.22,.385,'C3'),(.76,.33,'C2'),(.61,.68,'C1')]:
+            box=page.locator('#stack [data-level="2"] canvas').bounding_box()
+            page.mouse.click(box['x']+u*box['width'],box['y']+v*box['height'])
+            assert block(2,key), (width,key)
+        print(f'{width}×{height} · kontrol, blok dan pemberitahuan C OK')
         page.close()
     browser.close()
 assert not errors, errors

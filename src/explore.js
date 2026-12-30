@@ -7,7 +7,7 @@
   const narrow=()=>canvas.clientWidth<=900;
   const home=()=>homeView(narrow());
   let layer=null,returnTo=null;
-  const presentFloor=floorControls(wings,(code,level)=>openFloor(code,level));
+  const presentFloor=floorControls(wings,(code,level,block)=>openFloor(code,level,null,block));
   let view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
   let overview=null;
   const directions=['selatan','barat','utara','timur'];
@@ -154,6 +154,8 @@
       button.setAttribute('aria-pressed',Number(button.dataset.side)===side);
     $('explore').classList.toggle('inside',!!layer);
     $('inside').hidden=!layer;
+    $('info').classList.toggle('isC',layer?.code==='C');
+    $('blocks').hidden=layer?.code!=='C';
     $('compare').hidden=$('browse').hidden=active||!!target.focus||!!layer;
     $('cut').hidden=!layer&&(active||!target.focus);
     $('cut').setAttribute('aria-pressed',!!layer);
@@ -164,12 +166,17 @@
     $('leave').textContent=active?'Keluar':'Ikhtisar';
     $('notice').textContent='Maket perkiraan · Nonresmi';
     if(layer){
-      const {code,level}=layer;
+      const {code,level,block,room}=layer;
       const floor=presentFloor(layer);
-      $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level;
-      $('title').textContent=floor.label;
-      $('copy').textContent='Skema · '+floor.note;
-      $('leave').hidden=false;
+      $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level+(block?'   /   Blok '+block:'');
+      $('title').textContent=room?'Ruang '+room:floor.label;
+      $('copy').textContent=block?floor.note:'Skema · '+floor.note;
+      $('leave').hidden=!models.some(m=>m.id==='ft-'+code.toLowerCase());
+      if(code==='C'){
+        $('primary').textContent='Tur A, B, D';
+        $('notice').textContent='Nonresmi · Posisi C belum pasti. Abaikan pin D.';
+        return;
+      }
       $('leave').textContent='Lihat FT '+code;
       $('notice').textContent=code==='A'?'Nonresmi · Posisi A perkiraan':'Nonresmi · Cek lagi di gedung';
       return;
@@ -188,14 +195,14 @@
       side>=0?cues[target.focus][side]:descriptions[code];
     if(code==='A')$('notice').textContent='Nonresmi · Bentuk dan posisi A perkiraan';
   }
-  function openFloor(code,level,trigger){
+  function openFloor(code,level,trigger,block,room){
     if(!layer){
       if(movingTo)move(movingTo);
       returnTo=trigger||$('find');
     }
     if(saved&&!saved.camera.focus)overview=saved.camera;
     step=-1;saved=null;
-    layer={code,level};
+    layer={code,level,block:code==='C'?(block||'C1'):undefined,room};
     describe();
     if(trigger)$('stack').querySelector('[aria-pressed=true]').focus({preventScroll:true});
   }
@@ -251,6 +258,7 @@
   $('primary').onclick=()=>visit(step+1);
   $('leave').onclick=()=>{
     if(!layer)return exitTour();
+    if($('leave').hidden)return;
     selectModel('ft-'+layer.code.toLowerCase());
     canvas.focus({preventScroll:true});
   };
@@ -348,8 +356,7 @@
       const empty=document.createElement('p');
       const request=floorRequest(wings,finder.value);
       empty.setAttribute('role','status');
-      const asksForC=/^(ft|teknik|gedung|ftgedung)c$/.test(floorKey(finder.value));
-      empty.textContent=asksForC?'FT C belum dipetakan. '+conflict:request?
+      empty.textContent=request?
         'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
         'Belum ada hasil. Coba FT B, Informatika atau Morisco.';
       hits.append(empty);
@@ -364,14 +371,20 @@
         if(model){selectModel(m.id);canvas.focus()}else atlas(m.id);
       };
     }
-    for(const {code,level,label} of floors){
+    if(floors.some(f=>f.code==='C')){
+      const tip=document.createElement('p');
+      tip.className='tip';
+      tip.textContent='C1, C2 dan C3 adalah blok di kedua lantai. Skema C belum punya pin lokasi.';
+      hits.append(tip);
+    }
+    for(const {code,level,label,block,room} of floors){
       const btn=document.createElement('button'),txt=document.createElement('span');
       btn.textContent=label;
       txt.textContent='FT '+code+' · Lt. '+level;
       btn.append(txt);
       btn.onclick=()=>{
         finder.value='';hits.hidden=true;
-        openFloor(code,level,finder);
+        openFloor(code,level,finder,block,room);
       };
       hits.append(btn);
     }

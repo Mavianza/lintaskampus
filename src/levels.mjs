@@ -3,19 +3,32 @@ export function validateLevels(wings,models){
   const validRow=row=>Array.isArray(row)&&row.length>0&&row.every(n=>Number.isInteger(n)&&n!==0)
     &&row.reduce((sum,n)=>sum+Math.abs(n),0)===100;
   const text=s=>typeof s==='string'&&s.trim();
-  if(!Array.isArray(wings)||wings.map(w=>w.code).join(',')!=='A,B,D')
-    throw Error('Butuh skema A, B, D');
+  if(!Array.isArray(wings)||wings.map(w=>w.code).join(',')!=='A,B,C,D')
+    throw Error('Butuh skema A, B, C, D');
+  const codes=new Set();
   for(const {code,depth,floors} of wings){
-    const count=models.find(m=>m.id==='ft-'+code.toLowerCase())?.floors;
+    const count=code==='C'?2:models.find(m=>m.id==='ft-'+code.toLowerCase())?.floors;
     if(!Array.isArray(floors)||floors.length!==count||!Number.isFinite(depth)||depth<20||depth>65)
       throw Error('Jumlah lantai atau proporsi tidak sesuai untuk FT '+code);
-    for(const {label,note,aliases,back,front,cross} of floors){
-      if(!text(label)||!text(note)||!Array.isArray(aliases)||!aliases.every(text)||
-        !validRow(back)||!Array.isArray(front)||(code==='D'?front.length!==0:!validRow(front)))
-        throw Error('Skema lantai tidak lengkap untuk FT '+code);
-      if(cross!==undefined&&(!Array.isArray(cross)||cross.length!==2||!cross.every(Number.isFinite)
-        ||cross[0]<0||cross[0]>=cross[1]||cross[1]>100||!front.length))
-        throw Error('Batas ruang lintas lorong tidak valid');
+    for(const [i,floor] of floors.entries()){
+      if(!text(floor.label))throw Error('Label lantai tidak lengkap');
+      const parts=code==='C'?floor.blocks:[floor];
+      if(code==='C'&&(!Array.isArray(parts)||parts.map(b=>b.id).join(',')!=='C1,C2,C3'))
+        throw Error('Blok Gedung C tidak lengkap');
+      for(const {label,note,aliases,back,front,cross,rooms=[]} of parts){
+        if(!text(label)||!text(note)||!Array.isArray(aliases)||!aliases.every(text)||
+          !validRow(back)||!Array.isArray(front)||(code==='D'?front.length!==0:!validRow(front)))
+          throw Error('Skema lantai tidak lengkap untuk FT '+code);
+        if(cross!==undefined&&(!Array.isArray(cross)||cross.length!==2||!cross.every(Number.isFinite)
+          ||cross[0]<0||cross[0]>=cross[1]||cross[1]>100||!front.length))
+          throw Error('Batas ruang lintas lorong tidak valid');
+        if(!Array.isArray(rooms))throw Error('Daftar kode ruang tidak sah');
+        for(const room of rooms){
+          if(!/^C[12]-[0-9]{2}$/.test(room)||Number(room[1])!==i+1||codes.has(room))
+            throw Error('Kode ruang salah lantai atau ganda');
+          codes.add(room);
+        }
+      }
     }
   }
   return wings;
@@ -26,7 +39,10 @@ function floorKey(s){
 }
 
 export function floorRequest(wings,input){
-  const parts=floorKey(input).match(/^(?:ft|gedung|teknik|ftgedung)?([abd])(?:lantai|lt)?([0-9]{1,2})$/);
+  const key=floorKey(input);
+  // C1, C2 dan C3 menamai blok pada kedua lembar. "C lt 2" memilih lantai.
+  if(/^(?:ft|gedung|teknik|ftgedung)?c[123]$/.test(key))return null;
+  const parts=key.match(/^(?:ft|gedung|teknik|ftgedung)?([abcd])(?:lantai|lt)?([0-9]{1,2})$/);
   if(!parts)return null;
   const wing=wings.find(w=>w.code===parts[1].toUpperCase());
   return {wing,level:Number(parts[2])};
@@ -40,15 +56,30 @@ export function floorMatches(wings,input){
     const floor=wing.floors[level-1];
     return floor?[{code:wing.code,level,label:floor.label}]:[];
   }
-  // Pencarian gedung tanpa nomor lantai membuka maket.
-  if(q.length<2||/^(ft|gedung|teknik|ftgedung)[abd]?$/.test(q))return [];
+  const asksC=/^(?:ft|gedung|teknik|ftgedung)?c$/.test(q);
+  if(!asksC&&(q.length<2||/^(ft|gedung|teknik|ftgedung)[abd]?$/.test(q)))return [];
   const hits=[];
-  const term=q.replace(/^ft(b2[0-9]{2})$/,'$1');
+  const term=q.replace(/^(?:ft|ruang|r|ftruang)([bc][0-9]{3})$/,'$1');
+  const namedBlock=q.match(/^(?:ft|gedung|teknik|ftgedung)?(?:blok)?(c[123])(?:(?:lantai|lt)([12]))?$/);
   for(const {code,floors} of wings){
-    floors.forEach(({label,aliases},i)=>{
+    floors.forEach(({label,aliases=[],blocks=[]},i)=>{
       const level=i+1;
-      const terms=[label,...aliases,'lantai '+level];
-      if(terms.some(t=>floorKey(t).includes(term)))hits.push({code,level,label});
+      if(asksC){
+        if(code==='C')hits.push({code,level,label});
+        return;
+      }
+      const matches=t=>floorKey(t).includes(term);
+      if(!namedBlock&&[label,...aliases,'lantai '+level].some(matches)){
+        hits.push({code,level,label});
+        return;
+      }
+      for(const block of blocks){
+        const room=block.rooms?.find(s=>floorKey(s)===term);
+        if(namedBlock?namedBlock[1]===block.id.toLowerCase()&&(!namedBlock[2]||Number(namedBlock[2])===level):
+          room||[block.label,...block.aliases].some(matches)){
+          hits.push({code,level,block:block.id,room,label:(room||block.label)+' · Blok '+block.id});
+        }
+      }
     });
   }
   return hits;
