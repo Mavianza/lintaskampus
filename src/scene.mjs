@@ -20,7 +20,7 @@ export function modelsFor(spec,places,toXY){
     const point=places.find(p=>p.id===m.id);
     if(!point||!['ft-a','ft-b','ft-d'].includes(m.id)||m.status!=='illustration'||
       ![m.floors,m.bays,m.width,m.depth,m.roof].every(n=>Number.isInteger(n)&&n>0&&n<100)||
-      m.depth>=m.width||m.floors>6||m.facade!==({'ft-a':'portico','ft-b':'projecting','ft-d':'gallery'})[m.id])
+      m.depth>=m.width||m.floors>6||m.roof<2||m.facade!==({'ft-a':'portico','ft-b':'projecting','ft-d':'gallery'})[m.id])
       throw Error('Periksa dimensi, fasad dan ID model FT');
     const [x,y]=toXY(point);
     return {...m,x,y,label:point.properties.label};
@@ -52,6 +52,39 @@ export function cameraPoint(cam,x,y,z=0){
   return [(x*c-y*s)*cam.scale+cam.x,
     (-(x*s+y*c)*cam.pitch-z*Math.sqrt(1-cam.pitch**2))*cam.scale+cam.y];
 }
+// Sudut nol melihat ke utara, sudut positif menempatkan kamera di barat.
+export function lookFrom([east,north],[x,y]){
+  const dx=east-x,dy=north-y;
+  if(!Number.isFinite(dx)||!Number.isFinite(dy)||!Math.hypot(dx,dy))
+    throw Error('Arah pandang memerlukan dua titik berbeda');
+  return Math.atan2(-dx,-dy);
+}
+
+function roofExtent(m){
+  const margin=m.id==='ft-d'?.7:1.6;
+  return [m.width/2+margin,m.depth/2+margin];
+}
+
+// Balik rotasi kamera agar seluruh bidang atap bisa disentuh dari atas.
+export function roofContains(cam,m,x,y){
+  const [cx,cy]=cameraPoint(cam,m.x,m.y);
+  const dx=(x-cx)/cam.scale,dy=(cy-y)/cam.scale;
+  const c=Math.cos(cam.angle),s=Math.sin(cam.angle);
+  const [a,b]=roofExtent(m);
+  return Math.abs(dx*c+dy*s)<=a && Math.abs(dy*c-dx*s)<=b;
+}
+
+// Interpretasi Gambar 3 JEITECH. Pusat tiap atap dalam koordinat lokal maket.
+export function roofLayout(m){
+  const flat=m.id==='ft-d',n=m.id==='ft-b'?2:1;
+  const [a,b]=roofExtent(m);
+  const u=a/n,v=b/n;
+  const peak=m.floors*4+m.roof;
+  const patches=[];
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)
+    patches.push({x:(2*i+1-n)*u,y:(2*j+1-n)*v,u,v,flat,peak});
+  return patches;
+}
 // Sisakan ruang untuk pencarian di atas dan tombol kamera di bawah layar ponsel.
 export function fitOverview(view,models,outline,{w,h,x,y,scale}){
   const cam={angle:view.angle,pitch:view.pitch,x:0,y:0,scale:1};
@@ -79,6 +112,29 @@ export function zoomAt(view,multiplier,dx,dy){
   return {...view,k,x:dx+(view.x-dx)*ratio,y:dy+(view.y-dy)*ratio};
 }
 
+function overlapsTag(rect,obstacles){
+  return obstacles.some(r=>r.left<rect.right+5&&r.right>rect.left-5&&
+    r.top<rect.bottom+5&&r.bottom>rect.top-5);
+}
+
+// Di tampak atas, dahulukan sisi kosong di luar atap. Garis berhenti di tepi maket.
+export function roofTag(cam,m,w,h,width,height,obstacles){
+  const [x,y]=cameraPoint(cam,m.x,m.y);
+  if(x<0||x>w||y<0||y>h)return null;
+  const c=Math.abs(Math.cos(cam.angle)),s=Math.abs(Math.sin(cam.angle));
+  const [a,b]=roofExtent(m);
+  const extent=(a*c+b*s)*cam.scale;
+  const edge=Math.min(a/c,b/s)*cam.scale;
+  const sign=x<w/2?1:-1;
+  for(const dir of [sign,-sign]){
+    const u=x+dir*(extent+16+width/2);
+    const rect={left:u-width/2,right:u+width/2,top:y-height/2,bottom:y+height/2};
+    if(rect.left<5||rect.right>w-5||rect.top<5||rect.bottom>h-5||overlapsTag(rect,obstacles))continue;
+    return {u,v:rect.bottom,rect,linked:true,anchor:[x+dir*edge,y]};
+  }
+  return null;
+}
+
 // Setiap label punya ruang sentuh sendiri. Geser yang bertabrakan dengan kontrol.
 export function tagPosition(x,y,w,h,width,height,obstacles){
   if(x<0||x>w||y<0||y>h)return null;
@@ -88,8 +144,7 @@ export function tagPosition(x,y,w,h,width,height,obstacles){
       const u=left+dx,v=y-16+dy;
       const rect={left:u-width/2,right:u+width/2,top:v-height,bottom:v+9};
       if(rect.left<4||rect.right>w-4||rect.top<4||rect.bottom>h-4)continue;
-      if(!obstacles.some(r=>r.left<rect.right+5&&r.right>rect.left-5&&
-          r.top<rect.bottom+5&&r.bottom>rect.top-5))
+      if(!overlapsTag(rect,obstacles))
         return {u,v,rect,linked:Math.abs(u-x)>2||dy!==0};
     }
   }
@@ -105,7 +160,8 @@ export function focusCamera(m,angle,pitch,port){
   const small=port.w<=900;
   const areaWidth=small?port.w-28:port.w-440;
   const areaHeight=port.h-(small?195:145);
-  const scale=Math.min(4*port.scale,areaWidth/across,areaHeight/(deep*pitch+high+2));
+  const projectedHeight=deep*pitch+high*Math.sqrt(1-pitch**2);
+  const scale=Math.min(4*port.scale,areaWidth/across,areaHeight/(projectedHeight+2));
   const k=Math.max(.65,scale/port.scale);
   const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,high/2);
   return {x:-x+(small?0:50/port.scale),y:-y+(small?19:0)/port.scale,k,angle,pitch,focus:m.id};

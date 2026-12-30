@@ -1,6 +1,9 @@
 const rad = Math.PI / 180;
 const radius = 6371008.8;
 export const origin = [116.09415, -8.58510];
+// Titik pengukuran halaman depan dalam JEITECH Maret 2024, hlm. 10.
+// Hanya untuk arah pandang. Tetap terpisah dari katalog dan titik akses.
+export const ftYard = [116.097621, -8.588053];
 
 export function project([lon, lat]) {
   return [(lon-origin[0])*rad*radius*Math.cos(origin[1]*rad), (lat-origin[1])*rad*radius];

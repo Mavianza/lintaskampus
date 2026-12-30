@@ -38,11 +38,15 @@
         <text x="20" y="162" font-size="16" font-weight="bold" text-anchor="middle" fill="#163e34">U</text>
         <g id="sight">
           <path d="M0 35L-19 3H19Z" fill="#e88e44" opacity=".65"/>
-          <circle cy="31" r="6" fill="#bd4726" stroke="#fff" stroke-width="2"/>
+          <circle cy="34" r="5.5" fill="#bd4726" stroke="#fff" stroke-width="2"/>
         </g>
       </svg>
     </div>
     <button id="cut" aria-controls="inside" aria-pressed="false" hidden>Jelajah lantai</button>
+    <button id="sky" aria-controls="scene" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 8h10v8H7zM7 8l5 4 5-4M7 16l5-4 5 4"/></svg>
+      <span>Tampak atas</span>
+    </button>
     <div id="nav">
       <button id="home" aria-label="Tampilkan semua gedung" title="Tampilkan semua gedung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button id="turn" aria-label="Putar 45 derajat" title="Putar 45°"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
@@ -61,6 +65,7 @@
       <button data-side="1">Barat</button>
       <button data-side="2">Utara</button>
       <button data-side="3">Timur</button>
+      <button data-side="4" title="Tampak atas, utara di atas">Atas</button>
     </div>
     <button id="browse" aria-controls="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Jelajah lantai A, B, C, D</button>
     <div class="actions">
@@ -77,10 +82,11 @@
   <h2 id="aboutTitle">Tentang peta ini</h2>
   <p>LintasKampus adalah proyek independen untuk mengenal Kampus Baru Universitas Mataram. Titik FT B dan FT D berasal dari <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">arsip UTBK 2026</a>. Untuk ujian, cek kartu dan pengumuman terbaru.</p>
   <p>Perbandingan bentuk dan lantai mengacu pada <a href="https://madewithwisnu.github.io/SINAPUS/" target="_blank" rel="noopener">denah SINAPUS</a>. Fasad, warna, atap, orientasi, dimensi dan pepohonan bersifat ilustratif. Kisi di antara maket menandai area yang belum dipetakan.</p>
+  <p><a href="https://unram.sgp1.digitaloceanspaces.com/simlitabmas/kinerja/penelitian/jurnal/e9d3a715-302a-4e69-900a-092c27df531a-4133-Article%20Text-12922-1-10-20240330_240612_090556.pdf#page=4" target="_blank" rel="noopener">Studi FT tahun 2024</a> menyebut atap D datar. Pola atap A dan B merupakan perkiraan dari peta studi itu. Saat B dibuka dari pencarian atau ikhtisar, arah kamera mengikuti titik pengukuran di halaman depan. Tinggi kamera dan jarak pandang disesuaikan dengan layar.</p>
   <p>Skema lantai merangkum pola ruang pada denah, tanpa arah mata angin atau posisi pintu. Posisi perkiraan A berasal dari <a href="https://mapcarta.com/id/W177273023" target="_blank" rel="noopener">OSM melalui Mapcarta</a> (ODbL). Rujukan lantai lain mencakup <a href="https://if.unram.ac.id/id/" target="_blank" rel="noopener">Informatika</a>, <a href="https://ars.ft.unram.ac.id/id/penelitian/fasilitas-penelitian/" target="_blank" rel="noopener">Arsitektur</a> dan <a href="https://ft.unram.ac.id/sinergi-pengelolaan-fasilitas-ft-unram-gelar-rapat-koordinasi-gedung-ormawa-2026/" target="_blank" rel="noopener">ruang sidang Morisco</a>. Periksa papan gedung untuk kondisi terkini.</p>
   <p>Di Gedung C, kedua lembar denah memuat blok C1, C2 dan C3. <a href="https://mts.ft.unram.ac.id/sarana/" target="_blank" rel="noopener">Magister Teknik Sipil</a> mencantumkan lantai 2 sebagai alamat. Sorotan menandai blok pada denah. Letak ruang saat ini perlu dicek.</p>
   <p>Nama D mengikuti arsip UNRAM. Di sekitar titik ini <a href="https://mapcarta.com/id/W1452799303" target="_blank" rel="noopener">OpenStreetMap melalui Mapcarta</a> memberi label C. Cek papan nama setempat. Keterangan parkir dan pos merujuk <a href="https://jurnal.unram.ac.id/index.php/pepadu/en/article/download/3653/1856#page=6" target="_blank" rel="noopener">PEPADU 2023</a>. Kondisi saat ini bisa berbeda.</p>
-  <p>Utara selalu di atas pada peta kecil. Titik jingga menunjukkan arah pandang kamera. Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
+  <p>Utara selalu di atas pada peta kecil. Titik jingga menunjukkan sisi kamera dan menghilang saat dilihat dari atas. Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
   <form method="dialog"><button>Tutup</button></form>
 </dialog>
 <div id="atlas" hidden>
