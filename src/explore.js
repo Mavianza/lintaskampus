@@ -1,5 +1,6 @@
 (function explore(){
-  const models=modelsFor(specs,locations,xy);
+  const destinations=withLandmarks(ordered,landmarks);
+  const models=modelsFor(specs,destinations,xy);
   const separation=Math.round(distance(get('ft-b').geometry.coordinates,get('ft-d').geometry.coordinates));
   const outlines=new Map([['',baseOutline(models)],...models.map(m=>[m.id,baseOutline([m])])]);
   const canvas=$('scene'),ctx=canvas.getContext('2d');
@@ -8,11 +9,53 @@
   let layer=null,returnTo=null;
   const presentFloor=floorControls(wings,(code,level)=>openFloor(code,level));
   let view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
+  let overview=null;
+  const directions=['selatan','barat','utara','timur'];
+  const conflict='Arsip UNRAM menyebut D. Di dekat titik ini OSM menandai C. Cek papan nama di lokasi.';
+  const cues={
+    'ft-a':[
+      'B berada di belakangmu. Perhatikan sisi panjang A dengan tiga tingkat dan lorong tengah.',
+      'D berada di barat laut A. Di sisi pendek, warna dan bentuk kolom masih perkiraan.',
+      'Dari sini B berada di balik A. Alamat kontak Informatika ada di A lantai 2.',
+      'Studi 2023 mencatat parkir mobil di timur A. Letak akses saat ini perlu dicek.'
+    ],
+    'ft-b':[
+      'Tiga tonjolan berulang pada sisi panjang B. Gedung A berada di balik B.',
+      'Studi 2023 mencatat parkir motor di sisi barat B. A berada di sebelah kirimu.',
+      'A berada di belakangmu. Bukaan pada model mengikuti sumbu panjang timur–barat.',
+      'Studi 2023 menyebut area dekat pos satpam di timur B. A berada di sebelah kananmu.'
+    ],
+    'ft-d':[conflict,conflict,conflict,conflict]
+  };
   const tour=[
-    ['','Dua titik di Teknik','FT D berada di barat laut FT B. Coba perhatikan kompas saat sudut pandang berubah.'],
-    ['ft-b','Gedung B','Tampak dari barat. Studi 2023 menyebut parkir motor di barat B dan area dekat pos satpam di timur. Kondisi kini belum diperiksa.'],
-    ['ft-d','Gedung D','Dilihat dari utara. Perhatikan bentuk memanjang dan selasar di salah satu sisi denah D.']
+    ['','Tiga gedung di Teknik','A berada di utara B. Titik D ada di barat laut keduanya. Perhatikan arah jarum kompas saat kamera berputar.'],
+    ['ft-b','Gedung B','Dari barat. '+cues['ft-b'][1],1],
+    ['ft-d','Gedung D','Dari utara. '+conflict,2],
+    ['ft-a','Gedung A','Dari timur. '+cues['ft-a'][3],3]
   ];
+  // Peta kecil berorientasi utara. Titik jingga hanya menandai sisi kamera.
+  function placeLocator(){
+    const el=$('locator');
+    if(narrow())$('info').insertBefore(el,$('blurb'));
+    else $('board').insertBefore(el,$('cut'));
+  }
+  placeLocator();
+  function locate(m){return [80+m.x,90-m.y]}
+  const items=models.map(m=>{
+    const button=document.createElement('button');
+    const [x,y]=locate(m);
+    button.style.left=x/1.6+'%';
+    button.style.top=y/1.8+'%';
+    button.textContent=m.label.slice(-1);
+    button.title='Lihat '+m.label;
+    button.setAttribute('aria-label',button.title);
+    button.onclick=()=>{
+      const angle=(movingTo||view).angle,pitch=(movingTo||view).pitch;
+      show(focusView(m.id,angle,pitch));
+    };
+    $('locator').append(button);
+    return {button,m};
+  });
   function measure(overview=!view.focus){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const small=narrow();
@@ -33,18 +76,43 @@
     const depth=m=>cameraPoint(cam,m.x,m.y)[1];
     drawBase(ctx,cam,outlines.get(view.focus));
     hotspots=[];
+    const origin=canvas.getBoundingClientRect();
+    const blocked=['finder','compass','nav','cut','info'].filter(id=>!$(id).hidden).map(id=>{
+      const r=$(id).getBoundingClientRect();
+      return {left:r.left-origin.x,top:r.top-origin.y,right:r.right-origin.x,bottom:r.bottom-origin.y};
+    });
+    if(view.focus){
+      const m=models.find(m=>m.id===view.focus);
+      const [u,v]=locate(m);
+      $('sight').setAttribute('transform','translate('+u+' '+v+') rotate('+view.angle*180/Math.PI+')');
+    }
+    const pins=[];
     for(const m of [...models].sort((a,b)=>depth(a)-depth(b))){
-      if(view.focus && view.focus!==m.id){$(m.id).hidden=true;continue}
+      const tag=$(m.id);
+      tag.hidden=!!view.focus;
+      if(view.focus&&view.focus!==m.id)continue;
       const [[u,v],[px,py]]=drawModel(ctx,cam,m);
-      const tag=$(m.id),top=v-16;
-      tag.hidden=u<38||u>w-38||top<43||top>h-7;
-      tag.style.left=u+'px';tag.style.top=top+'px';
-      tag.setAttribute('aria-pressed',m.id===view.focus);
+      if(!view.focus)pins.push({tag,u,v});
       hotspots.push({id:m.id,x:px,y:(py+v)/2,r:cam.scale*m.width*.47});
+    }
+    for(const {tag,u,v} of pins){
+      const pos=tagPosition(u,v,w,h,tag.offsetWidth,tag.offsetHeight,blocked);
+      tag.hidden=!pos;
+      if(!pos)continue;
+      blocked.push(pos.rect);
+      tag.classList.toggle('linked',pos.linked);
+      if(pos.linked){
+        ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(pos.u,pos.v-tag.offsetHeight/2);
+        ctx.lineWidth=4;ctx.strokeStyle='#fffdf4';ctx.stroke();
+        ctx.lineWidth=1.8;ctx.strokeStyle='#103531';ctx.stroke();
+        ctx.beginPath();ctx.arc(u,v,3,0,Math.PI*2);ctx.fillStyle='#103531';ctx.fill();
+      }
+      tag.style.left=pos.u+'px';tag.style.top=pos.v+'px';
     }
     $('compass').firstElementChild.style.transform='rotate('+northAngle(cam)+'deg)';
     $('near').disabled=view.k>=4;$('far').disabled=view.k<=.65;
     canvas.dataset.camera=JSON.stringify(view);
+    canvas.dataset.moving=movingTo?'yes':'no';
   }
   function move(next,animate=false){
     cancelAnimationFrame(frame);
@@ -59,9 +127,11 @@
         for(const key of ['angle','pitch','k','x','y'])
           view[key]=from[key]+(next[key]-from[key])*ratio;
         // Pertahankan pusat maket saat pengguna memutar kamera.
-        if(from.focus&&from.focus===next.focus){
-          const m=models.find(m=>m.id===from.focus);
-          const point=v=>cameraPoint({...v,scale:v.k},m.x,m.y);
+        if(from.focus&&next.focus){
+          const point=v=>{
+            const m=models.find(m=>m.id===v.focus);
+            return cameraPoint({...v,scale:v.k},m.x,m.y);
+          };
           const a=point(from),b=point(next),p=point(view);
           view.x+=a[0]+(b[0]-a[0])*ratio-p[0];
           view.y+=a[1]+(b[1]-a[1])*ratio-p[1];
@@ -72,18 +142,25 @@
     }
     tick(t0);
   }
-  function describe(){
-    const b=view.focus==='ft-b';
+  function describe(target=movingTo||view){
+    const code=target.focus.slice(-1).toUpperCase();
+    const angle=target.angle/(Math.PI/2);
+    const side=Math.abs(Math.round(angle)-angle)<.001?(Math.round(angle)%4+4)%4:-1;
     const active=step>=0;
+    $('locator').hidden=$('sides').hidden=!!layer||active||!target.focus;
+    $('hint').hidden=!!target.focus;
+    for(const {button,m} of items)button.setAttribute('aria-pressed',m.id===target.focus);
+    for(const button of $('sides').children)
+      button.setAttribute('aria-pressed',Number(button.dataset.side)===side);
     $('explore').classList.toggle('inside',!!layer);
     $('inside').hidden=!layer;
-    $('compare').hidden=$('browse').hidden=active||!!view.focus||!!layer;
-    $('cut').hidden=!layer&&(active||!view.focus);
+    $('compare').hidden=$('browse').hidden=active||!!target.focus||!!layer;
+    $('cut').hidden=!layer&&(active||!target.focus);
     $('cut').setAttribute('aria-pressed',!!layer);
     $('cut').textContent=layer?'Tutup':'Jelajah lantai';
-    $('primary').textContent=active?(step===2?'Selesai':'Lanjut'):'Mulai tur';
+    $('primary').textContent=active?(step===tour.length-1?'Selesai':'Lanjut'):'Mulai tur';
     $('previous').hidden=step<=0;
-    $('leave').hidden=!active&&!view.focus;
+    $('leave').hidden=!active&&!target.focus;
     $('leave').textContent=active?'Keluar':'Ikhtisar';
     $('notice').textContent='Maket perkiraan · Nonresmi';
     if(layer){
@@ -92,24 +169,31 @@
       $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level;
       $('title').textContent=floor.label;
       $('copy').textContent='Skema · '+floor.note;
-      $('leave').hidden=code==='A';
+      $('leave').hidden=false;
       $('leave').textContent='Lihat FT '+code;
-      $('notice').textContent=code==='A'?'Nonresmi · Posisi A belum dipastikan':'Nonresmi · Cek lagi di gedung';
+      $('notice').textContent=code==='A'?'Nonresmi · Posisi A perkiraan':'Nonresmi · Cek lagi di gedung';
       return;
     }
-    $('eyebrow').textContent=active?'Tur Teknik   /   0'+(step+1)+' dari 03':
-      view.focus?'Fakultas Teknik   /   '+(b?'FT B':'FT D'):'Universitas Mataram';
-    $('title').textContent=active?tour[step][1]:view.focus?'Gedung '+(b?'B':'D'):'Fakultas Teknik';
-    $('copy').textContent=active?tour[step][2]:!view.focus?
-      'Pilih FT B atau FT D untuk melihat lebih dekat. Area berkisi belum dipetakan.':
-      b?'Tiga lantai dengan lorong tengah. Titik D sekitar '+separation+' m di barat laut jika ditarik lurus.':
-        'Empat lantai dengan selasar di tepi. Titik B sekitar '+separation+' m di tenggara jika ditarik lurus.';
+    const from=side>=0?'Dari '+directions[side]:'Tampak serong';
+    $('eyebrow').textContent=active?'Tur Teknik   /   0'+(step+1)+' dari 0'+tour.length:
+      code?'FT   /   '+from:'Universitas Mataram';
+    $('title').textContent=active?tour[step][1]:code?'Gedung '+code:'Fakultas Teknik';
+    const descriptions={
+      A:'A berada di utara B. Cari Informatika di lantai 2 dan Morisco di lantai 3.',
+      B:'Tiga lantai dengan lorong tengah. Titik D sekitar '+separation+' m di barat laut jika ditarik lurus.',
+      D:'Empat lantai, selasar di tepi. '+conflict
+    };
+    $('copy').textContent=active?tour[step][2]:!code?
+      'Pilih FT A, B atau D untuk melihatnya dari dekat. Area berkisi belum dipetakan.':
+      side>=0?cues[target.focus][side]:descriptions[code];
+    if(code==='A')$('notice').textContent='Nonresmi · Bentuk dan posisi A perkiraan';
   }
   function openFloor(code,level,trigger){
     if(!layer){
       if(movingTo)move(movingTo);
       returnTo=trigger||$('find');
     }
+    if(saved&&!saved.camera.focus)overview=saved.camera;
     step=-1;saved=null;
     layer={code,level};
     describe();
@@ -121,36 +205,49 @@
     $('hits').hidden=true;
   }
   function focusView(id,angle,pitch){
-    const m=models.find(m=>m.id===id);
-    const {w,h,scale}=measure(false);
-    const k=Math.min(4,(w-(narrow()?24:365))/(94*scale),(h-115)/(52*scale));
-    const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,8);
-    return {x:-x,y:-y,k,angle,pitch,focus:id};
+    // Tinggi panel berubah di ponsel. Ukur bidang gambar setelah mengisi panel.
+    describe({focus:id,angle});
+    return focusCamera(models.find(m=>m.id===id),angle,pitch,measure(false));
   }
   function show(target){
-    move(target,true);describe();
+    // Panel tampak dekat sudah disiapkan saat mengukur kamera.
+    if(!target.focus)describe(target);
+    move(target,true);
   }
   function selectModel(id){
+    if(id){
+      const previous=saved?.camera||movingTo||view;
+      if(!previous.focus)overview={...previous};
+    }else overview=null;
     saved=null;step=-1;
     layer=null;
     show(id?focusView(id,.42,.37):home());
   }
   function exitTour(){
-    const target=saved?.camera||home();
+    const target=saved?.camera||overview||home();
     layer=saved?.layer||null;
+    if(!target.focus)overview=null;
     step=-1;saved=null;
-    move(target,!layer);describe();
+    describe(target);move(target,!layer);
     $('primary').focus({preventScroll:true});
   }
   function visit(i){
     if(i>=tour.length)return exitTour();
-    if(!saved)saved={camera:{...view},layer};
+    if(!saved)saved={camera:{...(movingTo||view)},layer};
     layer=null;
     step=i;
-    show(i===0?home():focusView(tour[i][0],i===1?Math.PI/2:Math.PI,.28));
+    show(i===0?home():focusView(tour[i][0],tour[i][3]*Math.PI/2,.28));
+  }
+  for(const button of $('sides').children){
+    button.onclick=()=>{
+      const quarter=Math.PI/2;
+      const angle=Number(button.dataset.side)*quarter;
+      const turns=Math.round((view.angle-angle)/(4*quarter));
+      show(focusView(view.focus,angle+turns*4*quarter,.16));
+    };
   }
   $('browse').onclick=()=>openFloor('A',1,$('browse'));
-  $('cut').onclick=()=>layer?closeFloor():openFloor(view.focus==='ft-b'?'B':'D',1,$('cut'));
+  $('cut').onclick=()=>layer?closeFloor():openFloor(view.focus.slice(-1).toUpperCase(),1,$('cut'));
   $('primary').onclick=()=>visit(step+1);
   $('leave').onclick=()=>{
     if(!layer)return exitTour();
@@ -162,19 +259,29 @@
   $('home').onclick=()=>selectModel('');
   for(const m of models)$(m.id).onclick=()=>selectModel(m.id);
   function rotate(angle){
-    if(view.focus)show(focusView(view.focus,angle,view.pitch));
+    if(view.focus){
+      if(step>=0){
+        if(!saved?.camera.focus)overview=saved?.camera;
+        saved=null;step=-1;
+      }
+      show(focusView(view.focus,angle,view.pitch));
+    }
     else move({...view,angle,x:0,y:0},true);
   }
-  $('turn').onclick=()=>rotate(view.angle+Math.PI/4);
+  $('turn').onclick=()=>rotate((movingTo||view).angle+Math.PI/4);
   $('compass').onclick=()=>rotate(0);
-  $('near').onclick=()=>move(zoomAt(view,1.3,0,0));
-  $('far').onclick=()=>move(zoomAt(view,1/1.3,0,0));
+  function settle(){
+    if(movingTo)move(movingTo);
+  }
+  $('near').onclick=()=>{settle();move(zoomAt(view,1.3,0,0))};
+  $('far').onclick=()=>{settle();move(zoomAt(view,1/1.3,0,0))};
   canvas.onwheel=e=>{
-    e.preventDefault();
+    e.preventDefault();settle();
     const {x,y,scale}=measure();
     move(zoomAt(view,Math.exp(-Math.sign(e.deltaY)*.15),(e.offsetX-x)/scale,(e.offsetY-y)/scale));
   };
   function pan(dx,dy){
+    settle();
     const {scale}=measure(),limit=98*view.k;
     const bound=v=>Math.max(-limit,Math.min(limit,v));
     move({...view,x:bound(view.x+dx/scale),y:bound(view.y+dy/scale)});
@@ -192,7 +299,7 @@
   let dragged=false;
   const span=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
   canvas.onpointerdown=e=>{
-    canvas.setPointerCapture(e.pointerId);
+    settle();canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     dragged=pointers.size>1;
   };
@@ -212,7 +319,7 @@
     pointers.delete(e.pointerId);
     if(!dragged){
       const hit=[...hotspots].reverse().find(p=>Math.hypot(p.x-e.offsetX,(p.y-e.offsetY)*1.65)<p.r);
-      if(hit)selectModel(hit.id);
+      if(hit&&!view.focus)selectModel(hit.id);
     }
   };
   const finder=$('find'),hits=$('hits');
@@ -235,13 +342,14 @@
   };
   function results(){
     hits.replaceChildren();hits.hidden=false;
-    const matching=search(ordered,finder.value);
+    const matching=search(destinations,finder.value);
     const floors=floorMatches(wings,finder.value);
     if(!matching.length&&!floors.length){
       const empty=document.createElement('p');
       const request=floorRequest(wings,finder.value);
       empty.setAttribute('role','status');
-      empty.textContent=request?
+      const asksForC=/^(ft|teknik|gedung|ftgedung)c$/.test(floorKey(finder.value));
+      empty.textContent=asksForC?'FT C belum dipetakan. '+conflict:request?
         'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
         'Belum ada hasil. Coba FT B, Informatika atau Morisco.';
       hits.append(empty);
@@ -249,7 +357,7 @@
     for(const m of matching){
       const btn=document.createElement('button'),txt=document.createElement('span');
       const model=models.some(f=>f.id===m.id);
-      btn.textContent=m.properties.name;txt.textContent=model?'Maket':'Diagram';
+      btn.textContent=m.properties.name;txt.textContent=m.id==='ft-a'?'Perkiraan':model?'Maket':'Diagram';
       btn.append(txt);hits.append(btn);
       btn.onclick=()=>{
         finder.value='';hits.hidden=true;
@@ -286,7 +394,11 @@
   let lastNarrow=narrow();
   new ResizeObserver(()=>{
     if(!canvas.clientWidth)return;
-    if(narrow()!==lastNarrow){lastNarrow=narrow();move(view.focus?focusView(view.focus,view.angle,view.pitch):home())}
+    if(narrow()!==lastNarrow){
+      lastNarrow=narrow();overview=null;placeLocator();
+      move(view.focus?focusView(view.focus,view.angle,view.pitch):home());
+      describe();
+    }
     else render();
   }).observe(canvas);
   describe();render();

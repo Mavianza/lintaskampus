@@ -1,17 +1,32 @@
-// Dimensi hanya untuk ilustrasi. Titik tengah diambil dari katalog.
+// Tambahan ini hanya untuk jelajah, terpisah dari katalog titik resmi.
+export function withLandmarks(places,data){
+  const f=data?.features?.[0],p=f?.properties,c=f?.geometry?.coordinates;
+  if(data?.type!=='FeatureCollection'||!Array.isArray(data.features)||data.features.length!==1||
+      data.attribution!=='© OpenStreetMap contributors'||data.license!=='https://opendatacommons.org/licenses/odbl/1-0/'||
+      f?.type!=='Feature'||f.id!=='ft-a'||places.some(a=>a.id===f.id)||
+      p?.kind!=='estimate'||p.source!=='https://www.openstreetmap.org/way/177273023'||
+      ![p.name,p.label,p.aliases].every(s=>typeof s==='string'&&s.trim())||
+      f.geometry?.type!=='Point'||!Array.isArray(c)||c.length!==2||!c.every(Number.isFinite)||
+      Math.abs(c[0]-116.09728)>.0005||Math.abs(c[1]+8.58716)>.0004)
+    throw Error('Periksa titik perkiraan A, sumber dan atribusi');
+  return [...places,f];
+}
+
+// Dimensi hanya untuk ilustrasi. Pertahankan pusat kamera pembanding B–D.
 export function modelsFor(spec,places,toXY){
-  if(!Array.isArray(spec)||spec.length!==2||new Set(spec.map(m=>m.id)).size!==2)
-    throw Error('Perlu dua model berbeda');
+  if(!Array.isArray(spec)||spec.length!==3||new Set(spec.map(m=>m.id)).size!==3)
+    throw Error('Perlu tiga model berbeda');
   const models=spec.map(m=>{
     const point=places.find(p=>p.id===m.id);
-    if(!point||!['ft-b','ft-d'].includes(m.id)||m.status!=='illustration'||
+    if(!point||!['ft-a','ft-b','ft-d'].includes(m.id)||m.status!=='illustration'||
       ![m.floors,m.bays,m.width,m.depth,m.roof].every(n=>Number.isInteger(n)&&n>0&&n<100)||
-      m.depth>=m.width||m.floors>6||!['projecting','gallery'].includes(m.facade))
+      m.depth>=m.width||m.floors>6||m.facade!==({'ft-a':'portico','ft-b':'projecting','ft-d':'gallery'})[m.id])
       throw Error('Periksa dimensi, fasad dan ID model FT');
     const [x,y]=toXY(point);
     return {...m,x,y,label:point.properties.label};
   });
-  const cx=(models[0].x+models[1].x)/2,cy=(models[0].y+models[1].y)/2;
+  const b=models.find(m=>m.id==='ft-b'),d=models.find(m=>m.id==='ft-d');
+  const cx=(b.x+d.x)/2,cy=(b.y+d.y)/2;
   return models.map(m=>({...m,x:m.x-cx,y:m.y-cy}));
 }
 // Selubung cembung alas maket. Tepi alas tidak mewakili batas lahan kampus.
@@ -62,4 +77,36 @@ export function homeView(narrow){
 export function zoomAt(view,multiplier,dx,dy){
   const k=Math.max(.65,Math.min(4,view.k*multiplier)),ratio=k/view.k;
   return {...view,k,x:dx+(view.x-dx)*ratio,y:dy+(view.y-dy)*ratio};
+}
+
+// Setiap label punya ruang sentuh sendiri. Geser yang bertabrakan dengan kontrol.
+export function tagPosition(x,y,w,h,width,height,obstacles){
+  if(x<0||x>w||y<0||y>h)return null;
+  const left=Math.max(width/2+5,Math.min(w-width/2-5,x));
+  for(const dy of [0,-28,-54,28,58,88,-84,118]){
+    for(const dx of [0,-width-9,width+9,-width*1.6,width*1.6]){
+      const u=left+dx,v=y-16+dy;
+      const rect={left:u-width/2,right:u+width/2,top:v-height,bottom:v+9};
+      if(rect.left<4||rect.right>w-4||rect.top<4||rect.bottom>h-4)continue;
+      if(!obstacles.some(r=>r.left<rect.right+5&&r.right>rect.left-5&&
+          r.top<rect.bottom+5&&r.bottom>rect.top-5))
+        return {u,v,rect,linked:Math.abs(u-x)>2||dy!==0};
+    }
+  }
+  return null;
+}
+
+// Sesuaikan skala terhadap lebar dan tinggi proyeksi dinding serta atap.
+export function focusCamera(m,angle,pitch,port){
+  const c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+  const across=m.width*c+m.depth*s+8;
+  const deep=m.width*s+m.depth*c+8;
+  const high=m.floors*4+m.roof;
+  const small=port.w<=900;
+  const areaWidth=small?port.w-28:port.w-440;
+  const areaHeight=port.h-(small?195:145);
+  const scale=Math.min(4*port.scale,areaWidth/across,areaHeight/(deep*pitch+high+2));
+  const k=Math.max(.65,scale/port.scale);
+  const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,high/2);
+  return {x:-x+(small?0:50/port.scale),y:-y+(small?19:0)/port.scale,k,angle,pitch,focus:m.id};
 }

@@ -114,7 +114,8 @@ function update(){
   $('name').textContent=b?shortName(a)+' ↔ '+shortName(b):a.properties.name;
   $('mode').textContent=b?'Jarak lurus · estimasi':'Titik acuan · UNRAM';
   $('measure').textContent=b?'≈ '+Math.round(distance(a.geometry.coordinates,b.geometry.coordinates))+' m':'';
-  $('note').textContent=b?'Garis putus-putus menghubungkan dua titik. Jarak berjalan bisa berbeda.':'Pilih titik pembanding untuk mengukur jarak lurus.';
+  const conflict=[a,b].some(p=>p?.id==='ft-d');
+  $('note').textContent=conflict?'D mengikuti arsip UNRAM. Peta OSM memberi label C di dekatnya. Cek papan gedung.':b?'Garis putus-putus menghubungkan dua titik. Jarak berjalan bisa berbeda.':'Pilih titik pembanding untuk mengukur jarak lurus.';
   zoom=1;
   list();draw();
 }

@@ -1,5 +1,6 @@
 """Uji berkas hasil build tanpa server atau layanan peta."""
 import os
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -16,21 +17,21 @@ with sync_playwright() as p:
             page.wait_for_timeout(120)
             if shots:
                 page.screenshot(path=str(Path(shots) / f"{width}-{name}.png"))
-        page.set_default_timeout(3500)
+        page.set_default_timeout(5500)
         page.emulate_media(reduced_motion="reduce" if width<500 else "no-preference")
         def camera():
             return page.locator('#scene').get_attribute('data-camera')
         def click(selector):
             page.click(selector)
-            page.wait_for_timeout(590 if width>500 else 20)
+            page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
         snap("jelajah")
-        assert page.is_visible('#ft-b') and page.is_visible('#ft-d')
+        assert all(page.is_visible('#ft-'+code) for code in 'abd')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         initial=camera()
         if width<500:
             for _ in range(8):
                 click('#turn')
-                assert page.evaluate("""() => ['ft-b','ft-d'].every(id=>{
+                assert page.evaluate("""() => ['ft-a','ft-b','ft-d'].every(id=>{
                   const el=document.getElementById(id);
                   const b=el.getBoundingClientRect();
                   return !el.hidden && b.left>=0 && b.right<=innerWidth &&
@@ -43,6 +44,27 @@ with sync_playwright() as p:
         click('#turn')
         saved=camera()
         assert saved!=initial
+        page.fill('#find','FT A')
+        page.keyboard.press('Enter')
+        page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        assert page.inner_text('#title')=='Gedung A'
+        click('#sides [data-side="3"]')
+        assert 'parkir mobil' in page.inner_text('#copy')
+        click('#locator button:has-text("B")')
+        assert 'pos satpam' in page.inner_text('#copy')
+        click('#sides [data-side="1"]')
+        assert 'parkir motor' in page.inner_text('#copy')
+        click('#locator button:has-text("D")')
+        assert 'menandai C' in page.inner_text('#copy')
+        current=camera()
+        page.fill('#find','FT C')
+        page.keyboard.press('Enter')
+        assert page.locator('#hits button').count()==0 and 'FT C belum dipetakan' in page.inner_text('#hits')
+        assert camera()==current
+        page.keyboard.press('Escape')
+        page.keyboard.press('Escape')
+        page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        assert saved==camera(), (saved,camera())
         page.locator('#compare').press('Enter')
         assert page.input_value('#start')=='ft-b' and page.input_value('#end')=='ft-d'
         assert '118 m' in page.inner_text('#measure')
@@ -57,6 +79,9 @@ with sync_playwright() as p:
         assert page.inner_text('#title')=='Gedung D'
         snap('utara')
         click('#primary')
+        assert page.inner_text('#title')=='Gedung A'
+        snap('timur')
+        click('#primary')
         assert saved==camera()
         click('#home')
         assert camera()==initial
@@ -65,10 +90,10 @@ with sync_playwright() as p:
                     page.locator('#stack [aria-pressed=true]').count()==1 and
                     page.get_attribute('#stack [aria-pressed=true]','data-level')==str(n))
         page.locator('#browse').press('Enter')
-        assert selected('A',1) and page.is_hidden('#leave')
+        assert selected('A',1) and page.is_visible('#leave')
         page.keyboard.press('ArrowUp')
         assert selected('A',2) and 'Informatika' in page.inner_text('#title')
-        assert 'belum dipastikan' in page.inner_text('#notice')
+        assert 'perkiraan' in page.inner_text('#notice')
         page.keyboard.press('ArrowUp')
         assert selected('A',3) and 'Morisco' in page.inner_text('#copy')
         page.keyboard.press('ArrowDown')
@@ -143,13 +168,25 @@ with sync_playwright() as p:
         snap('gagal')
         page.keyboard.press('Escape')
         assert camera()==initial
-        for letter in ['B','D']:
+        for letter in ['A','B','D']:
             page.fill('#find','FT '+letter)
             assert page.locator('#hits button').count()==1
             page.keyboard.press('Enter')
-            page.wait_for_timeout(600 if width>500 else 30)
+            page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
             assert page.inner_text('#title')=='Gedung '+letter
             snap('ft-'+letter)
+            for side,name in enumerate(['selatan','barat','utara','timur']):
+                click(f'#sides [data-side="{side}"]')
+                assert json.loads(camera())['focus']=='ft-'+letter.lower()
+                assert name in page.inner_text('#eyebrow').lower()
+                assert page.locator('#locator [aria-pressed=true]').inner_text()==letter
+                assert page.locator('#sides [aria-pressed=true]').inner_text().lower()==name
+                assert page.evaluate('''() => [...document.querySelectorAll('#sides button,#locator button,#cut,#nav button')]
+                      .every(el=>{const r=el.getBoundingClientRect();
+                        return r.width>=24 && r.height>=24 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})''')
+                if (letter,side) in [('A',3),('B',1),('B',3),('D',0)]:
+                    page.mouse.move(2,2)
+                    snap(letter+'-'+name)
             before=camera()
             click('#cut')
             snap('pola-'+letter)
@@ -160,6 +197,16 @@ with sync_playwright() as p:
             assert camera()==cut and page.get_attribute('#cut','aria-pressed')=='true'
             click('#cut')
             assert before==camera()
+            if letter=='A':
+                click('#leave')
+                assert camera()==initial
+                page.fill('#find','Informatika')
+                page.keyboard.press('Enter')
+                assert selected('A',2)
+                click('#leave')
+                assert page.inner_text('#title')=='Gedung A' and page.is_visible('#sides')
+                click('#leave')
+                assert camera()==initial
         click('#about')
         assert page.is_visible('#evidence')
         page.keyboard.press('Escape')
@@ -179,6 +226,7 @@ with sync_playwright() as p:
         assert page.locator("#list button").count() == 1
         page.locator("#list button").press("Enter")
         assert page.input_value("#start") == "ft-d"
+        assert "label C" in page.inner_text("#note")
         page.click("#example")
         assert "118 m" in page.inner_text("#measure")
         snap("contoh")
@@ -207,6 +255,19 @@ with sync_playwright() as p:
           return true;
         }""")
         print(f"{width}×{height} OK · pencarian, gagal, keyboard, pembanding, 110 pasangan × 4 zoom")
+        page.close()
+    for width,height in [(320,640),(360,740),(1024,768),(1366,768)]:
+        page=browser.new_page(viewport={"width":width,"height":height},offline=True,reduced_motion='reduce')
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto((root / 'index.html').as_uri())
+        for angle in range(8):
+            assert page.evaluate("""() => [...document.querySelectorAll('.tag')].every(el=>{
+              const r=el.getBoundingClientRect()
+              return !el.hidden && r.left>=0 && r.right<=innerWidth &&
+                document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el
+            })"""), (width,angle)
+            page.click('#turn')
+        print(f"{width}×{height} · tiga label aktif di delapan sudut")
         page.close()
     browser.close()
 assert not errors, errors

@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {project,validate} from '../src/geo.mjs';
-import {modelsFor,cameraPoint,northAngle,zoomAt,homeView,baseOutline,fitOverview} from '../src/scene.mjs';
+import {project,validate,search} from '../src/geo.mjs';
+import {focusCamera,tagPosition,withLandmarks,modelsFor,cameraPoint,northAngle,zoomAt,homeView,baseOutline,fitOverview} from '../src/scene.mjs';
 const load=file=>JSON.parse(readFileSync(new URL('../data/'+file,import.meta.url)));
-const places=validate(load('places.geojson'));
+const catalog=validate(load('places.geojson'));
+const estimates=load('landmarks.geojson');
+const places=withLandmarks(catalog,estimates);
 const build=spec=>modelsFor(spec,places,p=>project(p.geometry.coordinates));
 const spec=load('ft.json');
 test('Model mewarisi posisi pin tanpa koreksi visual',()=>{
@@ -14,9 +16,9 @@ test('Model mewarisi posisi pin tanpa koreksi visual',()=>{
 });
 test('Tolak model tanpa titik, berulang, terlalu tinggi atau tanpa label perkiraan',()=>{
   for(const change of [{id:'invalid'},{id:'ft-d'},{floors:120},{status:'verified'},{facade:'unknown'}])
-    assert.throws(()=>build([{...spec[0],...change},spec[1]]));
+    assert.throws(()=>build([{...spec[0],...change},...spec.slice(1)]));
 });
-test('Satu alas memuat kedua tapak terlepas dari urutan masukan',()=>{
+test('Satu alas memuat ketiga tapak terlepas dari urutan masukan',()=>{
   const models=build(spec),shape=baseOutline(models);
   assert.deepEqual(shape,baseOutline([...models].reverse()));
   for(const [i,[x,y]] of shape.entries()){
@@ -25,7 +27,7 @@ test('Satu alas memuat kedua tapak terlepas dari urutan masukan',()=>{
       assert.ok((u-x)*(b-y)-(v-y)*(a-x)>=-1e-7);
   }
 });
-test('Ikhtisar memuat kedua maket di delapan arah dalam batas viewport',()=>{
+test('Ikhtisar memuat ketiga maket di delapan arah dalam batas viewport',()=>{
   const models=build(spec),outline=baseOutline(models);
   for(const [w,h] of [[320,360],[360,470],[390,580],[1024,704],[1366,704]]){
     for(let i=0;i<8;i++){
@@ -62,4 +64,59 @@ test('Zoom berpusat pada kursor dan memiliki batas',()=>{
   assert.equal(next.x+13*next.k,13);
   assert.equal(next.y+24*next.k,24);
   assert.equal(zoomAt(next,.01,0,0).k,.65);
+});
+
+test('A di utara B hanya di jelajah, pusat pembanding B–D tidak berpindah',()=>{
+  const models=build(spec);
+  const [b,d,a]=models;
+  assert.ok(a.y>b.y&&Math.abs(a.x-b.x)<3&&a.x>d.x&&a.y<d.y);
+  assert.equal(catalog.length,11);
+  assert.equal(places.length,12);
+  for(const id of ['ft-a','ft-b','ft-d']){
+    assert.deepEqual(build([...spec].reverse()).find(m=>m.id===id),models.find(m=>m.id===id));
+    assert.deepEqual(search(places,id.replace('-',' ')).map(p=>p.id),[id]);
+  }
+  assert.equal(b.x+d.x,0);
+  assert.equal(b.y+d.y,0);
+});
+
+test('Tolak perkiraan A yang menyerupai pin resmi, tertukar atau tanpa sumber',()=>{
+  for(const change of [d=>delete d.license,d=>delete d.attribution,d=>d.features.push(d.features[0]),
+    d=>d.features[0].properties.kind='reference',d=>delete d.features[0].properties.source,
+    d=>d.features[0].geometry.coordinates.reverse(),d=>d.features[0].geometry.coordinates[1]=-8.59]){
+    const altered=structuredClone(estimates);
+    change(altered);
+    assert.throws(()=>withLandmarks(catalog,altered));
+  }
+  assert.throws(()=>withLandmarks(places,estimates));
+  assert.throws(()=>modelsFor(spec,catalog,p=>project(p.geometry.coordinates)));
+});
+
+test('Label yang berhimpit tetap terpisah dan punya garis penunjuk',()=>{
+  const obstacles=[{left:0,top:0,right:320,bottom:65}];
+  for(let i=0;i<3;i++){
+    const pos=tagPosition(160,140,320,350,62,38,obstacles);
+    assert.ok(pos);
+    assert.equal(pos.linked,i>0);
+    for(const r of obstacles){
+      assert.ok(pos.rect.left>=r.right||pos.rect.right<=r.left||pos.rect.top>=r.bottom||pos.rect.bottom<=r.top);
+    }
+    obstacles.push(pos.rect);
+  }
+  assert.equal(tagPosition(800,120,320,350,62,38,[]),null);
+});
+
+test('Empat sisi setiap maket masuk bidang kamera, termasuk atap',()=>{
+  for(const [w,h] of [[320,310],[390,475],[1024,704],[1366,704]]){
+    const port={w,h,scale:w<=900?2.1:4,x:w/2+(w<=900?0:104),y:h/2+18};
+    for(const m of build(spec))for(let k=0;k<4;k++){
+      const v=focusCamera(m,k*Math.PI/2,.16,port);
+      const cam={...v,scale:v.k*port.scale,x:port.x+v.x*port.scale,y:port.y+v.y*port.scale};
+      for(const dx of [-1,1])for(const dy of [-1,1])for(const dz of [0,m.floors*4+m.roof]){
+        const [x,y]=cameraPoint(cam,m.x+dx*(m.width/2+2),m.y+dy*(m.depth/2+2),dz);
+        assert.ok(x>(w<=900?0:358)&&x<w-(w<=900?0:66));
+        assert.ok(y>(w<=900?120:65)&&y<h-48);
+      }
+    }
+  }
 });

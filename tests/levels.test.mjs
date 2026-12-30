@@ -15,11 +15,11 @@ test('Tiga skema terpisah dengan sepuluh lantai, tanpa menambah pin A',()=>{
 });
 
 test('Nama ruang dan alias menuju lantai yang tercatat, bukan pin lain',()=>{
-  for(const [q,id] of [['FT A','A1'],['informatika','A2'],['Morisco','A3'],['Lab CNC','B1'],
+  for(const [q,id] of [['informatika','A2'],['Morisco','A3'],['Lab CNC','B1'],
     ['B2-03','B2'],['FT B2-01','B2'],['A2','A2'],['Gedung D lt. 04','D4'],['FT B lt. 3','B3'],['Arsitektur','D1'],['FT D lantai 4','D4']])
     assert.deepEqual(find(q),[id],q);
   assert.deepEqual(find('Empat ruang kuliah'),['D3','D4']);
-  for(const q of ['FT B','gedung b','FT D','FT A lantai 4','B2-99','D0','FT B lantai 12','xyz','!!!'])assert.deepEqual(find(q),[],q);
+  for(const q of ['FT A','gedung a','FT B','gedung b','FT D','FT A lantai 4','B2-99','D0','FT B lantai 12','xyz','!!!'])assert.deepEqual(find(q),[],q);
 });
 
 test('Tolak gedung hilang, data kosong, bobot rusak, jumlah lantai keliru dan batas terbalik',()=>{

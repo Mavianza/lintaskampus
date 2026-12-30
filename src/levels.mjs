@@ -6,7 +6,7 @@ export function validateLevels(wings,models){
   if(!Array.isArray(wings)||wings.map(w=>w.code).join(',')!=='A,B,D')
     throw Error('Butuh skema A, B, D');
   for(const {code,depth,floors} of wings){
-    const count=code==='A'?3:models.find(m=>m.id==='ft-'+code.toLowerCase())?.floors;
+    const count=models.find(m=>m.id==='ft-'+code.toLowerCase())?.floors;
     if(!Array.isArray(floors)||floors.length!==count||!Number.isFinite(depth)||depth<20||depth>65)
       throw Error('Jumlah lantai atau proporsi tidak sesuai untuk FT '+code);
     for(const {label,note,aliases,back,front,cross} of floors){
@@ -40,10 +40,8 @@ export function floorMatches(wings,input){
     const floor=wing.floors[level-1];
     return floor?[{code:wing.code,level,label:floor.label}]:[];
   }
-  // FT B dan FT D tetap membuka maket. A belum memiliki koordinat.
-  if(['fta','gedunga','teknika','ftgedunga','ft','gedung','teknik'].includes(q))
-    return [{code:'A',level:1,label:'Teknik · Gedung A'}];
-  if(q.length<2||/^(ft|gedung|teknik)[bd]$/.test(q))return [];
+  // Pencarian gedung tanpa nomor lantai membuka maket.
+  if(q.length<2||/^(ft|gedung|teknik|ftgedung)[abd]?$/.test(q))return [];
   const hits=[];
   const term=q.replace(/^ft(b2[0-9]{2})$/,'$1');
   for(const {code,floors} of wings){

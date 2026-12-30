@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "checked": "2026-12-30",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "ft-a",
+      "properties": {
+        "name": "Teknik · Gedung A",
+        "label": "FT A",
+        "aliases": "ft a fta teknik a gedung a ft gedung a",
+        "kind": "estimate",
+        "source": "https://www.openstreetmap.org/way/177273023",
+        "via": "https://mapcarta.com/id/W177273023"
+      },
+      "geometry": {"type":"Point","coordinates":[116.09728,-8.58716]}
+    }
+  ]
+}
