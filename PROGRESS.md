@@ -46,3 +46,9 @@ Paket pembuka menggunakan slot 28 Desember. Versi 0.1.0 menyediakan titik refere
 - [Catatan sumber](docs/sumber.md) membedakan alamat resmi Magister Teknik Sipil dari interpretasi tiga blok pada SINAPUS. Pencarian 16 kode unik menyorot blok. Label ganda C2-10 diberi peringatan. Titik C belum cukup jelas. Tetap tiga maket, 11 pin arsip, tanpa pengalihan ke D. Belum meminta dokumentasi pribadi.
 - Node 24 lulus 21/21 tes dan pemeriksaan HTML. Chromium 158 offline lulus untuk alur utama, kegagalan pencarian, tur, pemulihan pilihan, navigasi keyboard dan 110 pasangan × 4 skala di 1366×768 dan 390×844. Uji awal menemukan sentuhan tepi C1 tidak terbaca di layar kecil. Perhitungan sekarang memperhitungkan muka alas dan tinggi dinding. Pengujian ulang termasuk titik yang semula gagal lulus. Kontrol dan label juga lolos pada 320×640, 360×740, 901×681 dan 1024×768. Belum diuji di lapangan atau perangkat fisik.
 - Hari 4 lanjutkan verifikasi C/D terhadap musala dan patokan timur B. Prioritaskan bukti letak dari luar sebelum menarik jalur atau menambahkan maket C. Gunakan main terbaru dan pertahankan penanda penerbit.
+
+## 30 Desember 2026 WITA · fondasi kolaborasi
+
+- Agent ChatGPT menambahkan AGENTS.md dan PROJECT.md sebagai aturan serta visi bersama, tautan kolaborasi di README, dan CI untuk tes Node, konsistensi HTML serta marker publisher. PROGRESS.md tetap menjadi satu-satunya catatan handoff. Tidak ada perubahan fitur, data kampus, versi produk atau marker.
+- Pengujian aplikasi belum dijalankan ulang oleh sesi ini; hasil CI harus diperiksa di PR/Actions. Hasil 21/21 sebelumnya tetap hasil versi 0.4.1, bukan klaim pengujian baru.
+- Berikutnya lanjutkan prioritas v0.4.1: verifikasi C/D dan patokan timur B dari bukti publik; atau pilih peningkatan lain yang lebih berdampak sesuai PROJECT.md. Sinkronkan main sebelum mulai.
