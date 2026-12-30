@@ -54,6 +54,59 @@ with sync_playwright() as p:
         click('#turn')
         saved=camera()
         assert saved!=initial
+        page.locator('#sky').press('Enter')
+        page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        sky=camera()
+        assert json.loads(sky)['pitch']==1 and json.loads(sky)['angle']==0
+        assert page.get_attribute('#sky','aria-pressed')=='true'
+        assert all(page.is_visible('#ft-'+c) for c in 'abd')
+        page.mouse.move(2,2)
+        snap("atas")
+        # Sentuh dekat sudut kanan bawah atap D dan cek pemulihan saat kembali.
+        x,y=(787,260) if width>900 else (198,234)
+        page.mouse.click(x,y)
+        page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        assert json.loads(camera())['focus']=='ft-d' and json.loads(camera())['pitch']==1
+        click('#leave')
+        assert sky==camera()
+        page.locator('#ft-b').press('Enter')
+        page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        assert page.locator('#scene').evaluate("el=>el===document.activeElement")
+        assert page.is_hidden('#sky') and json.loads(camera())['pitch']==1
+        assert 'Empat' in page.inner_text('#copy')
+        snap('atas-B')
+        click('#turn')
+        rotated=json.loads(camera())
+        assert rotated['pitch']==1 and .78<rotated['angle']<.79
+        click('#locator button:has-text("D")')
+        assert json.loads(camera())['angle']==rotated['angle']
+        click('#compass')
+        assert json.loads(camera())['angle']==0 and json.loads(camera())['pitch']==1
+        assert 'menandai C' in page.inner_text('#copy') and 'datar' in page.inner_text('#copy')
+        assert page.get_attribute('#sight','visibility')=='hidden'
+        snap('atas-D')
+        look=camera()
+        page.fill('#find','FT C lantai 3')
+        page.keyboard.press('Enter')
+        assert 'lantai 1 sampai 2' in page.inner_text('#hits') and camera()==look
+        page.keyboard.press('Escape')
+        click('#cut')
+        assert selected('D',1)
+        click('#cut')
+        assert look==camera()
+        click('#primary')
+        click('#leave')
+        assert look==camera() and page.get_attribute('#sight','visibility')=='hidden'
+        click('#locator button:has-text("A")')
+        assert 'Satu atap' in page.inner_text('#copy') and json.loads(camera())['pitch']==1
+        snap('atas-A')
+        click('#sides [data-side="1"]')
+        assert json.loads(camera())['pitch']==.16 and page.get_attribute('#sight','visibility')=='visible'
+        click('#leave')
+        assert sky==camera()
+        click('#sky')
+        assert saved==camera() and page.get_attribute('#sky','aria-pressed')=='false'
+        print(f"{width}×{height} · tampak atas, Putar, kompas, gagal cari lantai 3 di C, skema, tur dan dua pemulihan kamera OK")
         page.fill('#find','FT A')
         page.keyboard.press('Enter')
         page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
@@ -231,8 +284,10 @@ with sync_playwright() as p:
             page.keyboard.press('Enter')
             page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
             assert page.inner_text('#title')=='Gedung '+letter
+            if letter=='B':
+                assert 'tenggara' in page.inner_text('#copy') and -.76<json.loads(camera())['angle']<-.74
             snap('ft-'+letter)
-            for side,name in enumerate(['selatan','barat','utara','timur']):
+            for side,name in enumerate(['selatan','barat','utara','timur','atas']):
                 click(f'#sides [data-side="{side}"]')
                 assert json.loads(camera())['focus']=='ft-'+letter.lower()
                 assert name in page.inner_text('#eyebrow').lower()
@@ -324,7 +379,33 @@ with sync_playwright() as p:
                 document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el
             })"""), (width,angle)
             page.click('#turn')
-        print(f"{width}×{height} · tiga label aktif di delapan sudut")
+        click('#sky')
+        for angle in range(8):
+            assert page.evaluate("""() => [...document.querySelectorAll('.tag,#sky,#nav button')].every(el=>{
+              const r=el.getBoundingClientRect()
+              return !el.hidden && r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+                el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+            })"""), (width,angle)
+            click('#turn')
+        click('#ft-d')
+        assert page.evaluate("""() => {
+            const r=id=>document.getElementById(id).getBoundingClientRect()
+            const l=r('locator'),i=r('info'),c=r('cut'),f=r('finder')
+            return (innerWidth<=900 || (l.right<i.left || l.bottom<i.top || l.left>i.right)) &&
+              (l.bottom<c.top||l.top>c.bottom||l.right<c.left||l.left>c.right) &&
+              (l.top>f.bottom||l.left>f.right) &&
+              [...document.querySelectorAll('#sides button,#locator button,#cut')].every(el=>{
+                const b=el.getBoundingClientRect()
+                return b.width>=24&&b.height>=24&&b.bottom<=innerHeight&&el.scrollWidth<=b.width+1&&
+                  el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+              })
+        }"""),width
+        snap('cek-atas')
+        click('#home')
+        click('#ft-b')
+        assert 'tenggara' in page.inner_text('#copy')
+        click('#home')
+        print(f"{width}×{height} · 3 label di 8 sudut miring dan atas, peta kecil, kamera B OK")
         page.fill('#find','C2-01')
         page.keyboard.press('Enter')
         assert page.evaluate('''() => {

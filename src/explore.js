@@ -9,7 +9,7 @@
   let layer=null,returnTo=null;
   const presentFloor=floorControls(wings,(code,level,block)=>openFloor(code,level,null,block));
   let view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
-  let overview=null;
+  let overview=null,beforeSky=null;
   const directions=['selatan','barat','utara','timur'];
   const conflict='Arsip UNRAM menyebut D. Di dekat titik ini OSM menandai C. Cek papan nama di lokasi.';
   const cues={
@@ -27,6 +27,12 @@
     ],
     'ft-d':[conflict,conflict,conflict,conflict]
   };
+  const yardAngle=lookFrom(project(ftYard),xy(get('ft-b')));
+  const rooftops={
+    A:'Satu atap memanjang. Pilih B di peta kecil untuk membandingkan bentuknya.',
+    B:'Empat bagian atap diperkirakan dari peta 2024. Pilih Timur untuk melihat sisi dekat pos.',
+    D:'Studi 2024 mencatat atap D datar. Di dekat pin D, OSM menandai C. Cek papan nama.'
+  };
   const tour=[
     ['','Tiga gedung di Teknik','A berada di utara B. Titik D ada di barat laut keduanya. Perhatikan arah jarum kompas saat kamera berputar.'],
     ['ft-b','Gedung B','Dari barat. '+cues['ft-b'][1],1],
@@ -40,7 +46,7 @@
     else $('board').insertBefore(el,$('cut'));
   }
   placeLocator();
-  function locate(m){return [80+m.x,90-m.y]}
+  function locate(m){return [80+m.x*.95,90-m.y*.95]}
   const items=models.map(m=>{
     const button=document.createElement('button');
     const [x,y]=locate(m);
@@ -77,13 +83,14 @@
     drawBase(ctx,cam,outlines.get(view.focus));
     hotspots=[];
     const origin=canvas.getBoundingClientRect();
-    const blocked=['finder','compass','nav','cut','info'].filter(id=>!$(id).hidden).map(id=>{
+    const blocked=['finder','compass','nav','cut','sky','info'].filter(id=>!$(id).hidden).map(id=>{
       const r=$(id).getBoundingClientRect();
       return {left:r.left-origin.x,top:r.top-origin.y,right:r.right-origin.x,bottom:r.bottom-origin.y};
     });
     if(view.focus){
       const m=models.find(m=>m.id===view.focus);
       const [u,v]=locate(m);
+      $('sight').setAttribute('visibility',view.pitch===1?'hidden':'visible');
       $('sight').setAttribute('transform','translate('+u+' '+v+') rotate('+view.angle*180/Math.PI+')');
     }
     const pins=[];
@@ -92,20 +99,34 @@
       tag.hidden=!!view.focus;
       if(view.focus&&view.focus!==m.id)continue;
       const [[u,v],[px,py]]=drawModel(ctx,cam,m);
-      if(!view.focus)pins.push({tag,u,v});
-      hotspots.push({id:m.id,x:px,y:(py+v)/2,r:cam.scale*m.width*.47});
+      if(!view.focus)pins.push({tag,u,v,m});
+      if(!view.focus){
+        const r=cam.scale*m.width*.47;
+        hotspots.push({id:m.id,contains:cam.pitch===1?
+          (x,y)=>roofContains(cam,m,x,y):
+          (x,y)=>Math.hypot(px-x,((py+v)/2-y)*1.65)<r});
+      }
     }
-    for(const {tag,u,v} of pins){
-      const pos=tagPosition(u,v,w,h,tag.offsetWidth,tag.offsetHeight,blocked);
+    const roofs=view.pitch===1?pins.map(({u,v,m})=>{
+      const c=Math.abs(Math.cos(cam.angle)),s=Math.abs(Math.sin(cam.angle));
+      const a=(m.width*c+m.depth*s+4)*cam.scale/2;
+      const b=(m.depth*c+m.width*s+4)*cam.scale/2;
+      return {left:u-a,right:u+a,top:v-b,bottom:v+b};
+    }):[];
+    for(const {tag,u,v,m} of pins){
+      const size=[w,h,tag.offsetWidth,tag.offsetHeight];
+      const beside=roofs.length&&roofTag(cam,m,...size,blocked.concat(roofs));
+      const pos=beside||tagPosition(u,v,...size,blocked);
       tag.hidden=!pos;
       if(!pos)continue;
       blocked.push(pos.rect);
       tag.classList.toggle('linked',pos.linked);
       if(pos.linked){
-        ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(pos.u,pos.v-tag.offsetHeight/2);
+        const [ax,ay]=pos.anchor||[u,v];
+        ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(pos.u,pos.v-tag.offsetHeight/2);
         ctx.lineWidth=4;ctx.strokeStyle='#fffdf4';ctx.stroke();
         ctx.lineWidth=1.8;ctx.strokeStyle='#103531';ctx.stroke();
-        ctx.beginPath();ctx.arc(u,v,3,0,Math.PI*2);ctx.fillStyle='#103531';ctx.fill();
+        ctx.beginPath();ctx.arc(ax,ay,3,0,Math.PI*2);ctx.fillStyle='#103531';ctx.fill();
       }
       tag.style.left=pos.u+'px';tag.style.top=pos.v+'px';
     }
@@ -145,10 +166,15 @@
   function describe(target=movingTo||view){
     const code=target.focus.slice(-1).toUpperCase();
     const angle=target.angle/(Math.PI/2);
-    const side=Math.abs(Math.round(angle)-angle)<.001?(Math.round(angle)%4+4)%4:-1;
+    const above=target.pitch===1;
+    const yard=code==='B'&&!above&&Math.cos(target.angle-yardAngle)>.999999;
+    const side=above?4:Math.abs(Math.round(angle)-angle)<.001?(Math.round(angle)%4+4)%4:-1;
     const active=step>=0;
     $('locator').hidden=$('sides').hidden=!!layer||active||!target.focus;
-    $('hint').hidden=!!target.focus;
+    $('hint').hidden=!!target.focus||above;
+    $('sky').hidden=!!layer||active||!!target.focus;
+    $('sky').setAttribute('aria-pressed',above);
+    $('sky').querySelector('span').textContent=above?'Sudut semula':'Tampak atas';
     for(const {button,m} of items)button.setAttribute('aria-pressed',m.id===target.focus);
     for(const button of $('sides').children)
       button.setAttribute('aria-pressed',Number(button.dataset.side)===side);
@@ -181,7 +207,7 @@
       $('notice').textContent=code==='A'?'Nonresmi · Posisi A perkiraan':'Nonresmi · Cek lagi di gedung';
       return;
     }
-    const from=side>=0?'Dari '+directions[side]:'Tampak serong';
+    const from=above?'Tampak atas':yard?'Dari arah halaman':side>=0?'Dari '+directions[side]:'Tampak serong';
     $('eyebrow').textContent=active?'Tur Teknik   /   0'+(step+1)+' dari 0'+tour.length:
       code?'FT   /   '+from:'Universitas Mataram';
     $('title').textContent=active?tour[step][1]:code?'Gedung '+code:'Fakultas Teknik';
@@ -190,9 +216,14 @@
       B:'Tiga lantai dengan lorong tengah. Titik D sekitar '+separation+' m di barat laut jika ditarik lurus.',
       D:'Empat lantai, selasar di tepi. '+conflict
     };
-    $('copy').textContent=active?tour[step][2]:!code?
-      'Pilih FT A, B atau D untuk melihatnya dari dekat. Area berkisi belum dipetakan.':
-      side>=0?cues[target.focus][side]:descriptions[code];
+    const copy=$('copy');
+    if(active)copy.textContent=tour[step][2];
+    else if(!code)copy.textContent=above?
+      'Ketuk atap atau label untuk mendekat. Perhatikan kompas saat memutar maket.':
+      'Pilih FT A, B atau D untuk melihatnya dari dekat. Area berkisi belum dipetakan.';
+    else if(above)copy.textContent=rooftops[code];
+    else if(yard)copy.textContent='Dari tenggara, searah titik ukur di halaman FT. Pilih Atas untuk melihat pola atap B.';
+    else copy.textContent=side>=0?cues[target.focus][side]:descriptions[code];
     if(code==='A')$('notice').textContent='Nonresmi · Bentuk dan posisi A perkiraan';
   }
   function openFloor(code,level,trigger,block,room){
@@ -213,7 +244,7 @@
   }
   function focusView(id,angle,pitch){
     // Tinggi panel berubah di ponsel. Ukur bidang gambar setelah mengisi panel.
-    describe({focus:id,angle});
+    describe({focus:id,angle,pitch});
     return focusCamera(models.find(m=>m.id===id),angle,pitch,measure(false));
   }
   function show(target){
@@ -221,14 +252,16 @@
     if(!target.focus)describe(target);
     move(target,true);
   }
-  function selectModel(id){
+  function selectModel(id,fromMap=false){
+    const previous=saved?.camera||movingTo||view;
     if(id){
-      const previous=saved?.camera||movingTo||view;
       if(!previous.focus)overview={...previous};
-    }else overview=null;
+    }else overview=beforeSky=null;
     saved=null;step=-1;
     layer=null;
-    show(id?focusView(id,.42,.37):home());
+    if(!id)return show(home());
+    if(fromMap&&previous.pitch===1)return show(focusView(id,previous.angle,1));
+    show(focusView(id,id==='ft-b'?yardAngle:.42,.37));
   }
   function exitTour(){
     const target=saved?.camera||overview||home();
@@ -248,9 +281,10 @@
   for(const button of $('sides').children){
     button.onclick=()=>{
       const quarter=Math.PI/2;
-      const angle=Number(button.dataset.side)*quarter;
+      const side=Number(button.dataset.side);
+      const angle=(side%4)*quarter;
       const turns=Math.round((view.angle-angle)/(4*quarter));
-      show(focusView(view.focus,angle+turns*4*quarter,.16));
+      show(focusView(view.focus,angle+turns*4*quarter,side===4?1:.16));
     };
   }
   $('browse').onclick=()=>openFloor('A',1,$('browse'));
@@ -265,16 +299,29 @@
   $('previous').ariaLabel='Langkah sebelumnya';
   $('previous').onclick=()=>visit(step-1);
   $('home').onclick=()=>selectModel('');
-  for(const m of models)$(m.id).onclick=()=>selectModel(m.id);
+  $('sky').onclick=()=>{
+    const current=movingTo||view;
+    if(current.pitch===1){
+      show(beforeSky||home());
+      beforeSky=null;
+    }else{
+      beforeSky={...current};
+      show({...home(),pitch:1,angle:0});
+    }
+  };
+  for(const m of models)$(m.id).onclick=()=>{
+    selectModel(m.id,true);
+    canvas.focus({preventScroll:true});
+  };
   function rotate(angle){
     if(view.focus){
       if(step>=0){
         if(!saved?.camera.focus)overview=saved?.camera;
         saved=null;step=-1;
       }
-      show(focusView(view.focus,angle,view.pitch));
+      show(focusView(view.focus,angle,(movingTo||view).pitch));
     }
-    else move({...view,angle,x:0,y:0},true);
+    else move({...(movingTo||view),angle,x:0,y:0},true);
   }
   $('turn').onclick=()=>rotate((movingTo||view).angle+Math.PI/4);
   $('compass').onclick=()=>rotate(0);
@@ -326,8 +373,8 @@
   canvas.onpointerup=e=>{
     pointers.delete(e.pointerId);
     if(!dragged){
-      const hit=[...hotspots].reverse().find(p=>Math.hypot(p.x-e.offsetX,(p.y-e.offsetY)*1.65)<p.r);
-      if(hit&&!view.focus)selectModel(hit.id);
+      const hit=[...hotspots].reverse().find(p=>p.contains(e.offsetX,e.offsetY));
+      if(hit&&!view.focus)selectModel(hit.id,true);
     }
   };
   const finder=$('find'),hits=$('hits');
@@ -408,8 +455,9 @@
   new ResizeObserver(()=>{
     if(!canvas.clientWidth)return;
     if(narrow()!==lastNarrow){
-      lastNarrow=narrow();overview=null;placeLocator();
-      move(view.focus?focusView(view.focus,view.angle,view.pitch):home());
+      lastNarrow=narrow();overview=beforeSky=null;placeLocator();
+      const target=movingTo||view;
+      move(target.focus?focusView(target.focus,target.angle,target.pitch):home());
       describe();
     }
     else render();

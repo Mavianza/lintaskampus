@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {project,validate,search} from '../src/geo.mjs';
-import {focusCamera,tagPosition,withLandmarks,modelsFor,cameraPoint,northAngle,zoomAt,homeView,baseOutline,fitOverview} from '../src/scene.mjs';
+import {ftYard,project,validate,search} from '../src/geo.mjs';
+import {lookFrom,roofLayout,roofContains,roofTag,focusCamera,tagPosition,withLandmarks,modelsFor,cameraPoint,northAngle,zoomAt,homeView,baseOutline,fitOverview} from '../src/scene.mjs';
 const load=file=>JSON.parse(readFileSync(new URL('../data/'+file,import.meta.url)));
 const catalog=validate(load('places.geojson'));
 const estimates=load('landmarks.geojson');
@@ -117,6 +117,78 @@ test('Empat sisi setiap maket masuk bidang kamera, termasuk atap',()=>{
         assert.ok(x>(w<=900?0:358)&&x<w-(w<=900?0:66));
         assert.ok(y>(w<=900?120:65)&&y<h-48);
       }
+    }
+  }
+});
+
+test('Arah halaman menatap pin B dari tenggara tanpa menambah titik di katalog',()=>{
+  const b=project(catalog.find(f=>f.id==='ft-b').geometry.coordinates);
+  const from=project(ftYard),angle=lookFrom(from,b);
+  assert.ok(angle>-.76&&angle<-.74);
+  const cam={x:0,y:0,pitch:.37,scale:1,angle};
+  const [u,v]=cameraPoint(cam,...from),[x,y]=cameraPoint(cam,...b);
+  assert.ok(Math.abs(u-x)<1e-7&&v>y);
+  assert.ok(!places.some(p=>String(p.geometry.coordinates)===String(ftYard)));
+  assert.throws(()=>lookFrom(b,b));
+  assert.throws(()=>lookFrom([NaN,0],b));
+});
+
+test('A satu limasan, B empat tanpa tumpang tindih, D datar',()=>{
+  for(const m of build(spec)){
+    const roofs=roofLayout(m);
+    assert.equal(roofs.length,m.id==='ft-b'?4:1);
+    const eaves=m.id==='ft-d'?.7:1.6;
+    for(const [i,r] of roofs.entries()){
+      assert.equal(r.flat,m.id==='ft-d');
+      assert.equal(r.peak,m.floors*4+m.roof);
+      assert.equal(Math.abs(r.x)+r.u,m.width/2+eaves);
+      assert.equal(Math.abs(r.y)+r.v,m.depth/2+eaves);
+      for(const t of roofs.slice(0,i))
+        assert.ok(Math.abs(r.x-t.x)>=r.u+t.u||Math.abs(r.y-t.y)>=r.v+t.v);
+    }
+  }
+  assert.throws(()=>build([{...spec[0],roof:1},...spec.slice(1)]));
+});
+
+test('Proyeksi atas menjaga ukuran tapak dan seluruh atap di delapan putaran',()=>{
+  for(const [w,h] of [[320,302],[390,481],[768,661],[901,617],[1366,704]]){
+    const small=w<=900;
+    const port={w,h,scale:small?Math.min((w-28)/132,(h-120)/135):Math.min((w-235)/220,(h-116)/118),
+      x:w/2+(small?0:Math.min(104,w*.09)),y:h/2+18};
+    for(const m of build(spec))for(let i=0;i<8;i++){
+      const v=focusCamera(m,i*Math.PI/4,1,port);
+      const cam={...v,scale:v.k*port.scale,x:port.x+v.x*port.scale,y:port.y+v.y*port.scale};
+      for(const r of roofLayout(m))for(const e of [-r.u,r.u])for(const n of [-r.v,r.v]){
+        const p=[m.x+r.x+e,m.y+r.y+n];
+        const [x,y]=cameraPoint(cam,...p,r.peak);
+        assert.deepEqual([x,y],cameraPoint(cam,...p,0));
+        assert.ok(x>(small?0:358)&&x<w-(small?0:76)&&y>(small?120:67)&&y<h-(small?57:0),
+          JSON.stringify({w,h,i,model:m.id,x,y}));
+      }
+    }
+  }
+});
+
+test('Label atap menghindari kontrol dan menyerahkan layar sempit ke tata letak biasa',()=>{
+  const model={x:0,y:0,width:56,depth:30};
+  const cam={x:225,y:120,pitch:1,angle:0,scale:2};
+  const a=roofTag(cam,model,500,300,70,38,[]);
+  assert.ok(a.rect.left>cam.x+58&&a.anchor[0]===cam.x+59.2);
+  const b=roofTag(cam,model,500,300,70,38,[a.rect]);
+  assert.ok(b.rect.right<cam.x-58&&b.anchor[0]===cam.x-59.2);
+  assert.equal(roofTag(cam,model,500,300,70,38,[a.rect,b.rect]),null);
+  assert.equal(roofTag({...cam,scale:5,x:160},model,320,300,70,38,[]),null);
+});
+
+test('Ketukan di sudut atap setelah rotasi dan zoom terpisah dari ketukan di halaman',()=>{
+  for(const m of build(spec))for(let i=0;i<8;i++)for(const scale of [.8,4]){
+    const cam={x:230,y:215,angle:i*Math.PI/4,scale,pitch:1};
+    for(const sign of [-1,1]){
+      const edge=m.x+sign*m.width/2;
+      const y=m.y+sign*m.depth/2;
+      assert.ok(roofContains(cam,m,...cameraPoint(cam,edge,y)));
+      assert.ok(!roofContains(cam,m,...cameraPoint(cam,edge+sign*2,y)));
+      assert.ok(!roofContains(cam,m,...cameraPoint(cam,m.x,y+sign*2)));
     }
   }
 });
