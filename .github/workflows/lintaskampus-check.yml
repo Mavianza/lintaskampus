@@ -1,0 +1,26 @@
+name: LintasKampus checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Preserve publisher marker
+        run: test "$(git hash-object .daily-app-publisher.json)" = 2eda1314e6dc755f6e8ae86dbdd7edb346b4e042
+      - name: Unit tests and generated HTML consistency
+        run: npm run check
