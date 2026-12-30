@@ -86,3 +86,7 @@ Keluar atau menyelesaikan tur lewat tombol pada ukuran layar yang sama memulihka
 
 1. Pengunjung baru dapat mengenali satu koridor FT dari jauh dan dekat. Cocokkan identitas fisik C dan D serta arah fasad A dan B dengan foto berizin atau denah kawasan terkini. Gunakan ulang ID, pemilih sisi dan kamera pembanding. Uji apakah orang baru benar-benar dapat mengenali perbedaan B dan D dari arah kedatangan.
 2. Peserta ujian dan panitia dapat menelusuri jalan dan membagikan titik pertemuan. Tambahkan graf jalan terverifikasi serta sketsa acara di atas koordinat yang sama. Periksa apakah patokan yang dipilih mudah dikenali dan apakah estimasi ukuran cukup untuk survei awal.
+
+## Kolaborasi cepat
+
+Baca [AGENTS.md](AGENTS.md), [PROJECT.md](PROJECT.md) dan [PROGRESS.md](PROGRESS.md). Ambil main terbaru, gunakan branch kerja unik, langsung implementasikan peningkatan, jalankan `npm run check`, catat hasil dan buka PR. Tidak ada pembagian tugas tetap. Lanjutkan dari hasil merge terakhir; jangan menimpa pekerjaan orang lain. Untuk perubahan UI, jalankan juga uji browser yang dijelaskan di atas.
