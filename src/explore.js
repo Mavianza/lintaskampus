@@ -28,6 +28,7 @@
     'ft-d':[conflict,conflict,conflict,conflict]
   };
   const yardAngle=lookFrom(project(ftYard),xy(get('ft-b')));
+  const bearings=ftBearings(yardAngle);
   const rooftops={
     A:'Satu atap memanjang. Pilih B di peta kecil untuk membandingkan bentuknya.',
     B:'Empat bagian atap diperkirakan dari peta 2024. Pilih Timur untuk melihat sisi dekat pos.',
@@ -163,7 +164,25 @@
     }
     tick(t0);
   }
+  function showNeighbour(target){
+    const button=$('across');
+    if(layer||step>=0||target.pitch===1||!['ft-a','ft-b'].includes(target.focus)){
+      button.hidden=true;
+      return;
+    }
+    const from=models.find(m=>m.id===target.focus);
+    const other=models.find(m=>m.id===(target.focus==='ft-b'?'ft-a':'ft-b'));
+    const side=relativeSide(from,other,target.angle);
+    button.hidden=!side;
+    if(!side)return;
+    button.dataset.side=side;
+    const label='Lihat '+other.label;
+    button.textContent=side==='kanan'?label+' →':'← '+label;
+    button.setAttribute('aria-label',label+' di '+side+' dengan arah kamera yang sama');
+    button.onclick=()=>show(focusView(other.id,target.angle,target.pitch));
+  }
   function describe(target=movingTo||view){
+    showNeighbour(target);
     const code=target.focus.slice(-1).toUpperCase();
     const angle=target.angle/(Math.PI/2);
     const above=target.pitch===1;
@@ -182,6 +201,8 @@
     $('inside').hidden=!layer;
     $('info').classList.toggle('isC',layer?.code==='C');
     $('blocks').hidden=layer?.code!=='C';
+    $('shortcuts').hidden=active||!!layer;
+    $('fromSide').hidden=!target.focus;
     $('compare').hidden=$('browse').hidden=active||!!target.focus||!!layer;
     $('cut').hidden=!layer&&(active||!target.focus);
     $('cut').setAttribute('aria-pressed',!!layer);
@@ -222,7 +243,7 @@
       'Ketuk atap atau label untuk mendekat. Perhatikan kompas saat memutar maket.':
       'Pilih FT A, B atau D untuk melihatnya dari dekat. Area berkisi belum dipetakan.';
     else if(above)copy.textContent=rooftops[code];
-    else if(yard)copy.textContent='Dari tenggara, searah titik ukur di halaman FT. Pilih Atas untuk melihat pola atap B.';
+    else if(yard)copy.textContent='Dari tenggara, searah titik ukur halaman depan FT dalam studi 2024. Pilih Atas untuk melihat atap B.';
     else copy.textContent=side>=0?cues[target.focus][side]:descriptions[code];
     if(code==='A')$('notice').textContent='Nonresmi · Bentuk dan posisi A perkiraan';
   }
@@ -252,7 +273,7 @@
     if(!target.focus)describe(target);
     move(target,true);
   }
-  function selectModel(id,fromMap=false){
+  function selectModel(id,fromMap=false,bearing=null){
     const previous=saved?.camera||movingTo||view;
     if(id){
       if(!previous.focus)overview={...previous};
@@ -260,9 +281,15 @@
     saved=null;step=-1;
     layer=null;
     if(!id)return show(home());
+    if(bearing)return show(focusView(id,nearbyAngle(view.angle,bearing.angle),bearing.pitch));
     if(fromMap&&previous.pitch===1)return show(focusView(id,previous.angle,1));
     show(focusView(id,id==='ft-b'?yardAngle:.42,.37));
   }
+  function visitBearing(bearing){
+    selectModel(bearing.id,false,bearing);
+    canvas.focus({preventScroll:true});
+  }
+  bearingGuide(models,bearings,()=>movingTo||view,visitBearing);
   function exitTour(){
     const target=saved?.camera||overview||home();
     layer=saved?.layer||null;
@@ -283,8 +310,7 @@
       const quarter=Math.PI/2;
       const side=Number(button.dataset.side);
       const angle=(side%4)*quarter;
-      const turns=Math.round((view.angle-angle)/(4*quarter));
-      show(focusView(view.focus,angle+turns*4*quarter,side===4?1:.16));
+      show(focusView(view.focus,nearbyAngle(view.angle,angle),side===4?1:.16));
     };
   }
   $('browse').onclick=()=>openFloor('A',1,$('browse'));
@@ -399,13 +425,16 @@
     hits.replaceChildren();hits.hidden=false;
     const matching=search(destinations,finder.value);
     const floors=floorMatches(wings,finder.value);
-    if(!matching.length&&!floors.length){
+    const sides=bearingMatches(bearings,finder.value);
+    if(!matching.length&&!floors.length&&!sides.length){
       const empty=document.createElement('p');
       const request=floorRequest(wings,finder.value);
       empty.setAttribute('role','status');
       empty.textContent=request?
         'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
-        'Belum ada hasil. Coba FT B, Informatika atau Morisco.';
+        /gerbang|musala|mushol|mushal|pintu masuk/i.test(finder.value)?
+        'Posisi akses belum dipastikan. Coba cari pos satpam untuk melihat B dari timur.':
+        'Belum ada hasil. Coba FT B, parkir atau Informatika.';
       hits.append(empty);
     }
     for(const m of matching){
@@ -416,6 +445,16 @@
       btn.onclick=()=>{
         finder.value='';hits.hidden=true;
         if(model){selectModel(m.id);canvas.focus()}else atlas(m.id);
+      };
+    }
+    for(const o of sides){
+      const button=document.createElement('button'),side=document.createElement('span');
+      button.textContent=o.label;
+      side.textContent='FT '+o.id.slice(-1).toUpperCase()+' dari '+o.side;
+      button.append(side);hits.append(button);
+      button.onclick=()=>{
+        finder.value='';hits.hidden=true;
+        visitBearing(o);
       };
     }
     if(floors.some(f=>f.code==='C')){
@@ -438,11 +477,23 @@
   }
   finder.onfocus=finder.oninput=finder.onclick=results;
   finder.onkeydown=e=>{
-    if(e.key==='Enter'){e.preventDefault();hits.querySelector('button')?.click()}
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(bearingMatches(bearings,finder.value).length>1)
+        hits.querySelector('button')?.focus();
+      else hits.querySelector('button')?.click();
+    }
     if(e.key==='ArrowDown'){e.preventDefault();hits.querySelector('button')?.focus()}
   };
+  hits.onkeydown=e=>{
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();
+    const list=[...hits.querySelectorAll('button')];
+    const next=list.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+    if(next<0)finder.focus();else list[next]?.focus();
+  };
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||$('evidence').open)return;
+    if(e.key!=='Escape'||$('evidence').open||$('guideDialog').open)return;
     if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
     else if(!$('atlas').hidden)$('backScene').click();
     else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();

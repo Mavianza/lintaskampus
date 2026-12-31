@@ -14,6 +14,8 @@ const parts = {
   WINGS: JSON.stringify(wings).replaceAll('<','\\u003c'),
   STACK: read('src/stack.js'),
   CSS: read('src/style.css')+'\n'+read('src/explore.css'),
+  BEARINGS: read('src/bearings.mjs').replace(/^export /gm,''),
+  GUIDE: read('src/guide.js'),
   SCENE: read('src/scene.mjs').replace(/^export /gm,''),
   LANDMARKS: JSON.stringify(landmarks).replaceAll('<','\\u003c'),
   MODELS: JSON.stringify(specs).replaceAll('<','\\u003c'),
@@ -23,7 +25,7 @@ const parts = {
   DATA: JSON.stringify(data).replaceAll('<','\\u003c'),
   APP: read('src/app.js')
 };
-const html = read('src/index.html').replace(/@@(CSS|GEO|DATA|APP|SCENE|LANDMARKS|MODELS|RENDER|EXPLORE|LEVELS|WINGS|STACK)@@/g, (_,key)=>parts[key]);
+const html = read('src/index.html').replace(/@@(CSS|GEO|DATA|APP|BEARINGS|GUIDE|SCENE|LANDMARKS|MODELS|RENDER|EXPLORE|LEVELS|WINGS|STACK)@@/g, (_,key)=>parts[key]);
 if(process.argv.includes('--check')){
   if(read('index.html')!==html) throw Error('index.html perlu dibangun ulang dengan npm run build');
 }else writeFileSync(new URL('../index.html',import.meta.url),html);

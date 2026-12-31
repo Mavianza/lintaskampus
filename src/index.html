@@ -20,7 +20,7 @@
     <button class="tag" id="ft-a">FT A</button><button class="tag" id="ft-b">FT B</button><button class="tag" id="ft-d">FT D</button>
     <div id="finder">
       <div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" id="find" aria-label="Cari gedung atau ruang" autocomplete="off" placeholder="Cari gedung atau ruang"></div>
+      <input type="search" id="find" aria-label="Cari gedung, ruang atau patokan" autocomplete="off" placeholder="Gedung, ruang, patokan"></div>
       <div id="hits" hidden></div>
     </div>
     <button id="compass" aria-label="Arahkan utara ke atas" title="Utara ke atas">
@@ -47,6 +47,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 8h10v8H7zM7 8l5 4 5-4M7 16l5-4 5 4"/></svg>
       <span>Tampak atas</span>
     </button>
+    <button id="across" aria-controls="scene" hidden></button>
     <div id="nav">
       <button id="home" aria-label="Tampilkan semua gedung" title="Tampilkan semua gedung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button id="turn" aria-label="Putar 45 derajat" title="Putar 45°"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
@@ -60,6 +61,13 @@
       <h1 id="title"></h1><p id="copy"></p>
     </div>
     <div id="blocks" role="group" aria-label="Pilih blok Gedung C" hidden><span>Blok</span></div>
+    <div id="shortcuts">
+      <button id="browse" aria-label="Jelajah lantai A, B, C, D" aria-controls="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Jelajah lantai</button>
+      <span id="fromSide" hidden>Lihat dari</span>
+      <button id="guide" aria-haspopup="dialog" aria-controls="guideDialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2m0 5v4m0 5v4M4 4h14l3 2.5L18 9H4zm16 9H6l-3 2.5L6 18h14z"/></svg>Patokan FT
+      </button>
+    </div>
     <div id="sides" role="group" aria-label="Lihat gedung dari arah" hidden>
       <button data-side="0">Selatan</button>
       <button data-side="1">Barat</button>
@@ -67,7 +75,6 @@
       <button data-side="3">Timur</button>
       <button data-side="4" title="Tampak atas, utara di atas">Atas</button>
     </div>
-    <button id="browse" aria-controls="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Jelajah lantai A, B, C, D</button>
     <div class="actions">
       <button id="previous" hidden>←</button>
       <button id="primary">Mulai tur</button>
@@ -78,6 +85,19 @@
     <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Titik A © OpenStreetMap contributors</a>
   </div>
 </div>
+<dialog id="guideDialog" aria-labelledby="guideTitle" aria-describedby="reference">
+  <form id="guideForm">
+    <h2 id="guideTitle">Patokan FT</h2>
+    <button type="button" id="dismissGuide" aria-label="Tutup patokan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    <div id="preview">
+      <canvas id="dial" width="816" height="680" aria-hidden="true"></canvas>
+      <p id="relation" aria-live="polite"></p>
+    </div>
+    <div id="choices" role="group" aria-label="Pilih sisi kamera"></div>
+    <p id="reference"></p>
+    <button type="submit" id="applyBearing"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </form>
+</dialog>
 <dialog id="evidence" aria-labelledby="aboutTitle">
   <h2 id="aboutTitle">Tentang peta ini</h2>
   <p>LintasKampus adalah proyek independen untuk mengenal Kampus Baru Universitas Mataram. Titik FT B dan FT D berasal dari <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">arsip UTBK 2026</a>. Untuk ujian, cek kartu dan pengumuman terbaru.</p>
@@ -86,7 +106,7 @@
   <p>Skema lantai merangkum pola ruang pada denah, tanpa arah mata angin atau posisi pintu. Posisi perkiraan A berasal dari <a href="https://mapcarta.com/id/W177273023" target="_blank" rel="noopener">OSM melalui Mapcarta</a> (ODbL). Rujukan lantai lain mencakup <a href="https://if.unram.ac.id/id/" target="_blank" rel="noopener">Informatika</a>, <a href="https://ars.ft.unram.ac.id/id/penelitian/fasilitas-penelitian/" target="_blank" rel="noopener">Arsitektur</a> dan <a href="https://ft.unram.ac.id/sinergi-pengelolaan-fasilitas-ft-unram-gelar-rapat-koordinasi-gedung-ormawa-2026/" target="_blank" rel="noopener">ruang sidang Morisco</a>. Periksa papan gedung untuk kondisi terkini.</p>
   <p>Di Gedung C, kedua lembar denah memuat blok C1, C2 dan C3. <a href="https://mts.ft.unram.ac.id/sarana/" target="_blank" rel="noopener">Magister Teknik Sipil</a> mencantumkan lantai 2 sebagai alamat. Sorotan menandai blok pada denah. Letak ruang saat ini perlu dicek.</p>
   <p>Nama D mengikuti arsip UNRAM. Di sekitar titik ini <a href="https://mapcarta.com/id/W1452799303" target="_blank" rel="noopener">OpenStreetMap melalui Mapcarta</a> memberi label C. Cek papan nama setempat. Keterangan parkir dan pos merujuk <a href="https://jurnal.unram.ac.id/index.php/pepadu/en/article/download/3653/1856#page=6" target="_blank" rel="noopener">PEPADU 2023</a>. Kondisi saat ini bisa berbeda.</p>
-  <p>Utara selalu di atas pada peta kecil. Titik jingga menunjukkan sisi kamera dan menghilang saat dilihat dari atas. Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
+  <p>Utara selalu di atas pada peta kecil. Di Patokan FT, panah menunjukkan arah kamera, tanpa mengukur jarak. Di peta kecil, titik jingga menunjukkan sisi kamera dan menghilang saat dilihat dari atas. Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
   <form method="dialog"><button>Tutup</button></form>
 </dialog>
 <div id="atlas" hidden>
@@ -130,6 +150,8 @@ const landmarks=@@LANDMARKS@@;
 const wings=@@WINGS@@;
 @@STACK@@
 @@RENDER@@
+@@BEARINGS@@
+@@GUIDE@@
 @@EXPLORE@@
 </script>
 </body>

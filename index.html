@@ -137,8 +137,10 @@ dialog::backdrop{background:#0e282661}
 #cut:hover,#cut[aria-pressed=true]{color:white;background:#184d45}
 @media(max-width:900px){#cut{top:78px;font-size:13px;padding:10px 14px;white-space:nowrap}}
 
-#browse{display:flex;gap:9px;align-items:center;min-height:42px;margin:-7px 0 7px;color:#146453;font-weight:600;font-size:14px;padding:0}
-#browse:hover{text-decoration:underline;text-underline-offset:4px}
+#shortcuts{display:flex;align-items:center;justify-content:space-between;margin:-7px 0 7px;gap:5px}
+#fromSide{font-size:13px;font-weight:bold;color:#436559}
+#browse,#guide{display:flex;gap:7px;align-items:center;min-height:44px;color:#146453;font-weight:600;font-size:14px;padding:0}
+#browse:hover,#guide:hover{text-decoration:underline;text-underline-offset:4px}
 #hits button{gap:10px}
 #hits span{white-space:nowrap}
 #explore.inside :is(#scene,.tag,#nav,#compass,#hint){visibility:hidden}
@@ -186,7 +188,7 @@ dialog::backdrop{background:#0e282661}
   .inside #cut{right:14px;top:78px}
   .inside #finder{width:calc(100% - 28px)}
   #cut{min-height:42px}
-  #browse{margin:-5px 0 5px}
+  #shortcuts{margin:-5px 0 5px}
 }
 @media(max-width:375px){
   .inside #cut{padding-inline:11px}
@@ -199,8 +201,8 @@ dialog::backdrop{background:#0e282661}
 #sides button{padding:0;font-size:13px;font-weight:600;color:#304e45;border-radius:9px;min-height:40px}
 #sides button:hover{background:#d5e5d9}
 #sides button[aria-pressed=true]{background:#c8f875;color:#103531;box-shadow:0 1px 4px #13382e33;text-decoration:underline;text-underline-offset:4px}
-#sides:before{content:'Lihat dari';position:absolute;font-size:12px;color:#436559;font-weight:bold;transform:translateY(-23px)}
-#info:has(#sides:not([hidden])) #copy{margin-bottom:33px;min-height:4.35em}
+#info:has(#sides:not([hidden])) #copy{margin-bottom:4px;min-height:4.35em}
+#info:has(#sides:not([hidden])) #shortcuts{margin:0}
 .tag{min-height:38px}
 #ft-a{border-style:dashed;border-color:#c4efd8}
 .tag.linked:after{display:none}
@@ -232,7 +234,6 @@ dialog::backdrop{background:#0e282661}
   #locator:not([hidden])+#blurb{padding-right:109px;min-height:113px}
   #locator:not([hidden])+#blurb #eyebrow{letter-spacing:.65px}
   #locator:not([hidden])+#blurb #copy{margin-bottom:0}
-  #info:has(#sides:not([hidden])) #sides{margin-top:27px}
   #locator button{width:28px;height:24px;font-size:13px;border-radius:6px}
 }
 @media(max-height:736px) and (min-width:901px){
@@ -247,7 +248,6 @@ dialog::backdrop{background:#0e282661}
   #info{padding-block:7px;min-height:170px}
   #board{min-height:302px;flex-basis:302px}
   #info:has(#sides:not([hidden])) #copy{min-height:0;margin-bottom:0}
-  #info:has(#sides:not([hidden])) #sides{margin-top:23px}
   #sides{margin-bottom:5px}
   #notice{margin-top:6px}
   #credit{margin-top:2px}
@@ -293,6 +293,61 @@ dialog::backdrop{background:#0e282661}
   #sky{left:14px;right:auto;top:auto;bottom:13px;padding:0 10px;font-size:13px}
 }
 @media(max-width:345px){#sky svg{display:none}}
+
+#guideDialog{width:732px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 28px);padding:0;background:#fffefa;overscroll-behavior:contain}
+#guideForm{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"preview heading" "preview options" "preview source" "preview confirm";align-items:center}
+#guideTitle{grid-area:heading;margin:25px 56px 15px 24px;font-size:26px}
+#dismissGuide{position:absolute;right:10px;top:12px;width:44px;min-height:44px;display:grid;place-items:center;padding:0;color:var(--pine);background:transparent}
+#dismissGuide:hover{background:#dce9dd}
+#preview{grid-area:preview;background:#e2eee4;display:flex;align-self:stretch;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:12px 0}
+#dial{display:block;width:100%;height:auto}
+#relation{font-size:16px;font-weight:600;text-align:center;line-height:1.45;max-width:260px;margin:0;color:#184d45;text-wrap:balance}
+#choices{grid-area:options;margin:0 24px}
+#choices label{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:9px;cursor:pointer;margin:0;min-height:53px;padding:0 8px;font-size:15px;border-bottom:1px solid var(--line)}
+#choices label span{font-size:13px;font-weight:500;color:#335a50}
+#choices label:has(:checked){background:#e2f5c8;color:#113d39;border-color:#c4dea5;border-radius:8px}
+#choices label:has(:focus-visible){outline:3px solid #bc5115;outline-offset:1px;border-radius:8px}
+#choices input{width:18px;height:18px;accent-color:#133e35;cursor:pointer;margin:0}
+#choices input:focus-visible{outline:none}
+@media(hover:hover){#choices label:hover{background:#edf3e9}}
+#reference{grid-area:source;color:#465c57;line-height:1.45;font-size:14px;margin:16px 24px}
+#applyBearing{grid-area:confirm;display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;margin:0 24px 24px;font-size:15px}
+#applyBearing svg{color:var(--lime)}
+@media(max-width:700px){
+  #guideDialog{width:408px}
+  #guideForm{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "preview" "options" "source" "confirm"}
+  #guideTitle{font-size:22px;margin:14px 54px 14px 16px}
+  #dismissGuide{top:5px;right:6px}
+  #preview{gap:4px;padding:7px 0 10px}
+  #dial{width:min(100%,clamp(252px,40dvh,320px))}
+  #relation{font-size:14px;max-width:275px}
+  #choices{margin:10px 14px 0}
+  #choices label{min-height:47px;font-size:14px;gap:7px}
+  #reference{margin:10px 16px;font-size:13px}
+  #applyBearing{margin:0 14px 14px}
+}
+@media(max-width:360px){
+  #guide,#browse{font-size:13px;gap:5px}
+  #choices{margin-inline:8px}
+  #choices label{padding:0 6px;font-size:13px;min-height:44px}
+  #choices label span{font-size:12px}
+  #applyBearing{font-size:14px;gap:8px}
+}
+
+#across{position:absolute;bottom:30px;left:380px;min-height:44px;background:#113d39;color:white;border-radius:12px;padding:0 14px;font-size:14px;font-weight:600;box-shadow:0 3px 10px #16312a2a}
+#across:hover{background:#20594c}
+@media(min-width:901px){#across[data-side=kanan]{left:auto;right:94px}}
+@media(max-width:900px){#across{bottom:13px;left:14px;font-size:13px;padding:0 10px}}
+@media(max-width:347px){#across{padding:0 7px}}
+@media(max-width:700px) and (max-height:700px){
+  #guideTitle{margin-block:11px}
+  #dismissGuide{top:2px}
+  #choices{margin-top:4px}
+  #choices label{min-height:44px}
+  #preview{padding:2px 0 5px;gap:2px}
+  #reference{margin-block:7px}
+  #applyBearing{margin-bottom:9px}
+}
 </style>
 </head>
 <body>
@@ -309,7 +364,7 @@ dialog::backdrop{background:#0e282661}
     <button class="tag" id="ft-a">FT A</button><button class="tag" id="ft-b">FT B</button><button class="tag" id="ft-d">FT D</button>
     <div id="finder">
       <div class="field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" id="find" aria-label="Cari gedung atau ruang" autocomplete="off" placeholder="Cari gedung atau ruang"></div>
+      <input type="search" id="find" aria-label="Cari gedung, ruang atau patokan" autocomplete="off" placeholder="Gedung, ruang, patokan"></div>
       <div id="hits" hidden></div>
     </div>
     <button id="compass" aria-label="Arahkan utara ke atas" title="Utara ke atas">
@@ -336,6 +391,7 @@ dialog::backdrop{background:#0e282661}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 8h10v8H7zM7 8l5 4 5-4M7 16l5-4 5 4"/></svg>
       <span>Tampak atas</span>
     </button>
+    <button id="across" aria-controls="scene" hidden></button>
     <div id="nav">
       <button id="home" aria-label="Tampilkan semua gedung" title="Tampilkan semua gedung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button id="turn" aria-label="Putar 45 derajat" title="Putar 45°"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
@@ -349,6 +405,13 @@ dialog::backdrop{background:#0e282661}
       <h1 id="title"></h1><p id="copy"></p>
     </div>
     <div id="blocks" role="group" aria-label="Pilih blok Gedung C" hidden><span>Blok</span></div>
+    <div id="shortcuts">
+      <button id="browse" aria-label="Jelajah lantai A, B, C, D" aria-controls="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Jelajah lantai</button>
+      <span id="fromSide" hidden>Lihat dari</span>
+      <button id="guide" aria-haspopup="dialog" aria-controls="guideDialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2m0 5v4m0 5v4M4 4h14l3 2.5L18 9H4zm16 9H6l-3 2.5L6 18h14z"/></svg>Patokan FT
+      </button>
+    </div>
     <div id="sides" role="group" aria-label="Lihat gedung dari arah" hidden>
       <button data-side="0">Selatan</button>
       <button data-side="1">Barat</button>
@@ -356,7 +419,6 @@ dialog::backdrop{background:#0e282661}
       <button data-side="3">Timur</button>
       <button data-side="4" title="Tampak atas, utara di atas">Atas</button>
     </div>
-    <button id="browse" aria-controls="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Jelajah lantai A, B, C, D</button>
     <div class="actions">
       <button id="previous" hidden>←</button>
       <button id="primary">Mulai tur</button>
@@ -367,6 +429,19 @@ dialog::backdrop{background:#0e282661}
     <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Titik A © OpenStreetMap contributors</a>
   </div>
 </div>
+<dialog id="guideDialog" aria-labelledby="guideTitle" aria-describedby="reference">
+  <form id="guideForm">
+    <h2 id="guideTitle">Patokan FT</h2>
+    <button type="button" id="dismissGuide" aria-label="Tutup patokan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    <div id="preview">
+      <canvas id="dial" width="816" height="680" aria-hidden="true"></canvas>
+      <p id="relation" aria-live="polite"></p>
+    </div>
+    <div id="choices" role="group" aria-label="Pilih sisi kamera"></div>
+    <p id="reference"></p>
+    <button type="submit" id="applyBearing"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </form>
+</dialog>
 <dialog id="evidence" aria-labelledby="aboutTitle">
   <h2 id="aboutTitle">Tentang peta ini</h2>
   <p>LintasKampus adalah proyek independen untuk mengenal Kampus Baru Universitas Mataram. Titik FT B dan FT D berasal dari <a href="https://unram.ac.id/lokasi-utbk/" target="_blank" rel="noopener">arsip UTBK 2026</a>. Untuk ujian, cek kartu dan pengumuman terbaru.</p>
@@ -375,7 +450,7 @@ dialog::backdrop{background:#0e282661}
   <p>Skema lantai merangkum pola ruang pada denah, tanpa arah mata angin atau posisi pintu. Posisi perkiraan A berasal dari <a href="https://mapcarta.com/id/W177273023" target="_blank" rel="noopener">OSM melalui Mapcarta</a> (ODbL). Rujukan lantai lain mencakup <a href="https://if.unram.ac.id/id/" target="_blank" rel="noopener">Informatika</a>, <a href="https://ars.ft.unram.ac.id/id/penelitian/fasilitas-penelitian/" target="_blank" rel="noopener">Arsitektur</a> dan <a href="https://ft.unram.ac.id/sinergi-pengelolaan-fasilitas-ft-unram-gelar-rapat-koordinasi-gedung-ormawa-2026/" target="_blank" rel="noopener">ruang sidang Morisco</a>. Periksa papan gedung untuk kondisi terkini.</p>
   <p>Di Gedung C, kedua lembar denah memuat blok C1, C2 dan C3. <a href="https://mts.ft.unram.ac.id/sarana/" target="_blank" rel="noopener">Magister Teknik Sipil</a> mencantumkan lantai 2 sebagai alamat. Sorotan menandai blok pada denah. Letak ruang saat ini perlu dicek.</p>
   <p>Nama D mengikuti arsip UNRAM. Di sekitar titik ini <a href="https://mapcarta.com/id/W1452799303" target="_blank" rel="noopener">OpenStreetMap melalui Mapcarta</a> memberi label C. Cek papan nama setempat. Keterangan parkir dan pos merujuk <a href="https://jurnal.unram.ac.id/index.php/pepadu/en/article/download/3653/1856#page=6" target="_blank" rel="noopener">PEPADU 2023</a>. Kondisi saat ini bisa berbeda.</p>
-  <p>Utara selalu di atas pada peta kecil. Titik jingga menunjukkan sisi kamera dan menghilang saat dilihat dari atas. Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
+  <p>Utara selalu di atas pada peta kecil. Di Patokan FT, panah menunjukkan arah kamera, tanpa mengukur jarak. Di peta kecil, titik jingga menunjukkan sisi kamera dan menghilang saat dilihat dari atas. Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
   <form method="dialog"><button>Tutup</button></form>
 </dialog>
 <div id="atlas" hidden>
@@ -1399,6 +1474,132 @@ function drawModel(ctx,cam,m){
   return [at(0,0,peak),at(0,0,0)];
 }
 
+// Arah dari uraian studi, bukan koordinat titik akses. Lihat docs/sumber.md.
+function ftBearings(yardAngle){
+  if(!(Number.isFinite(yardAngle)&&yardAngle<0&&yardAngle>-Math.PI/2))
+    throw Error('Periksa kembali arah halaman terhadap Gedung B');
+  return [
+    {key:'pos',label:'Dekat pos satpam',aliases:['pos jaga','satpam','pos keamanan','pos timur'],
+      id:'ft-b',side:'timur',angle:-Math.PI/2,pitch:.16,source:'PEPADU 2023'},
+    {key:'motor',label:'Parkir motor',aliases:['parkiran motor','sepeda motor'],
+      id:'ft-b',side:'barat',angle:Math.PI/2,pitch:.16,source:'PEPADU 2023'},
+    {key:'halaman',label:'Halaman depan FT',aliases:['halaman FT','halaman teknik'],
+      id:'ft-b',side:'tenggara',angle:yardAngle,pitch:.37,source:'JEITECH 2024'},
+    {key:'mobil',label:'Parkir mobil',aliases:['parkiran mobil'],
+      id:'ft-a',side:'timur',angle:-Math.PI/2,pitch:.16,source:'PEPADU 2023'}
+  ];
+}
+
+function bearingMatches(options,query){
+  const clean=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const key=clean(query);
+  if(key==='patokan'||key==='patokanft')return options;
+  if(key.length<3)return [];
+  return options.filter(o=>[o.label,...o.aliases].some(name=>clean(name).includes(key)));
+}
+
+// Ambil putaran terpendek, termasuk bila kamera sudah berputar beberapa kali.
+function nearbyAngle(current,desired){
+  const turn=2*Math.PI;
+  return desired+turn*Math.round((current-desired)/turn);
+}
+
+function relativeSide(target,other,angle){
+  const right=(other.x-target.x)*Math.cos(angle)-(other.y-target.y)*Math.sin(angle);
+  // Sembunyikan pintasan samping bila gedung nyaris segaris di depan atau belakang.
+  if(Math.abs(right)<=.5*Math.hypot(other.x-target.x,other.y-target.y))return null;
+  return right>0?'kanan':'kiri';
+}
+
+function bearingGuide(models,options,current,visitBearing){
+  const dialog=$('guideDialog'),form=$('guideForm'),controls=$('choices');
+  const ab=models.filter(m=>m.id==='ft-a'||m.id==='ft-b');
+  const inputs=options.map(o=>{
+    const row=document.createElement('label'),input=document.createElement('input');
+    input.type='radio';input.name='bearing';input.value=o.key;
+    const side=document.createElement('span');
+    side.textContent=ab.find(m=>m.id===o.id).label+' · '+o.side;
+    row.append(input,o.label,side);
+    controls.append(row);
+    return input;
+  });
+  function selection(){
+    return options.find(o=>o.key===form.elements.bearing.value);
+  }
+  function preview(){
+    const o=selection();
+    const target=ab.find(m=>m.id===o.id),other=ab.find(m=>m!==target);
+    drawBearing($('dial'),ab,target,o.angle);
+    const direction=relativeSide(target,other,o.angle);
+    $('relation').textContent=direction?
+      'Saat menghadap '+target.label+', Gedung '+other.label.slice(-1)+' ada di '+direction+'mu.':
+      'Kamera menghadap '+target.label+' dari '+o.side+'.';
+    $('reference').textContent=o.source+' · Arah perkiraan. Akses saat ini belum terverifikasi.';
+    $('applyBearing').firstElementChild.textContent='Lihat '+target.label+' dari '+o.side;
+  }
+  $('guide').onclick=()=>{
+    const view=current();
+    const same=options.find(o=>o.id===view.focus&&view.pitch!==1&&Math.cos(o.angle-view.angle)>.999999);
+    const selected=same||options.find(o=>o.id===view.focus)||options[0];
+    const input=inputs[options.indexOf(selected)];
+    input.checked=true;
+    preview();
+    dialog.showModal();
+    input.focus({preventScroll:true});
+    dialog.scrollTop=0;
+  };
+  controls.onchange=preview;
+  $('dismissGuide').onclick=()=>dialog.close();
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const chosen=selection();
+    dialog.close();
+    visitBearing(chosen);
+  };
+}
+
+// Utara tetap di atas. Titik kamera diletakkan pada lingkaran, bukan pada peta kampus.
+function drawBearing(canvas,models,target,angle){
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(2,0,0,2,408,340);
+  ctx.clearRect(-204,-170,408,340);
+  ctx.save();
+  ctx.fillStyle='#f7faf1';ctx.strokeStyle='#8cac96';
+  ctx.beginPath();ctx.arc(0,0,127,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.save();
+  for(let i=0;i<48;i++){
+    ctx.lineWidth=i%6?1:2;
+    ctx.beginPath();ctx.moveTo(0,127);ctx.lineTo(0,i%6?122:116);ctx.stroke();
+    ctx.rotate(Math.PI/24);
+  }
+  ctx.restore();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 18px Arial,sans-serif';
+  ctx.fillStyle='#275448';
+  ctx.fillText('Barat',-165,0);ctx.fillText('Timur',165,0);
+  ctx.fillText('Utara',0,-149);ctx.fillText('Selatan',0,149);
+  ctx.save();
+  ctx.rotate(angle);
+  ctx.beginPath();ctx.moveTo(0,104);ctx.lineTo(-40,0);ctx.lineTo(40,0);ctx.closePath();
+  ctx.fillStyle='#ffd394';ctx.fill();
+  ctx.restore();
+  const scale=1.36;
+  const cam={x:-target.x*scale,y:target.y*scale,angle:0,scale,pitch:1};
+  for(const m of models){
+    const [[x,y]]=drawModel(ctx,cam,m);
+    ctx.beginPath();ctx.roundRect(x-24,y-13,48,26,6);
+    ctx.fillStyle=m===target?'#103531':'#fffefa';ctx.fill();
+    ctx.fillStyle=m===target?'#dcff9b':'#103531';
+    ctx.font='bold 17px Arial,sans-serif';ctx.fillText(m.label,x,y+1);
+  }
+  ctx.rotate(angle);
+  ctx.strokeStyle='#9c3c15';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(0,99);ctx.lineTo(0,63);ctx.moveTo(-8,71);ctx.lineTo(0,63);
+  ctx.lineTo(8,71);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,104,10,0,Math.PI*2);
+  ctx.fillStyle='#b74118';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
+  ctx.restore();
+}
+
 (function explore(){
   const destinations=withLandmarks(ordered,landmarks);
   const models=modelsFor(specs,destinations,xy);
@@ -1429,6 +1630,7 @@ function drawModel(ctx,cam,m){
     'ft-d':[conflict,conflict,conflict,conflict]
   };
   const yardAngle=lookFrom(project(ftYard),xy(get('ft-b')));
+  const bearings=ftBearings(yardAngle);
   const rooftops={
     A:'Satu atap memanjang. Pilih B di peta kecil untuk membandingkan bentuknya.',
     B:'Empat bagian atap diperkirakan dari peta 2024. Pilih Timur untuk melihat sisi dekat pos.',
@@ -1564,7 +1766,25 @@ function drawModel(ctx,cam,m){
     }
     tick(t0);
   }
+  function showNeighbour(target){
+    const button=$('across');
+    if(layer||step>=0||target.pitch===1||!['ft-a','ft-b'].includes(target.focus)){
+      button.hidden=true;
+      return;
+    }
+    const from=models.find(m=>m.id===target.focus);
+    const other=models.find(m=>m.id===(target.focus==='ft-b'?'ft-a':'ft-b'));
+    const side=relativeSide(from,other,target.angle);
+    button.hidden=!side;
+    if(!side)return;
+    button.dataset.side=side;
+    const label='Lihat '+other.label;
+    button.textContent=side==='kanan'?label+' →':'← '+label;
+    button.setAttribute('aria-label',label+' di '+side+' dengan arah kamera yang sama');
+    button.onclick=()=>show(focusView(other.id,target.angle,target.pitch));
+  }
   function describe(target=movingTo||view){
+    showNeighbour(target);
     const code=target.focus.slice(-1).toUpperCase();
     const angle=target.angle/(Math.PI/2);
     const above=target.pitch===1;
@@ -1583,6 +1803,8 @@ function drawModel(ctx,cam,m){
     $('inside').hidden=!layer;
     $('info').classList.toggle('isC',layer?.code==='C');
     $('blocks').hidden=layer?.code!=='C';
+    $('shortcuts').hidden=active||!!layer;
+    $('fromSide').hidden=!target.focus;
     $('compare').hidden=$('browse').hidden=active||!!target.focus||!!layer;
     $('cut').hidden=!layer&&(active||!target.focus);
     $('cut').setAttribute('aria-pressed',!!layer);
@@ -1623,7 +1845,7 @@ function drawModel(ctx,cam,m){
       'Ketuk atap atau label untuk mendekat. Perhatikan kompas saat memutar maket.':
       'Pilih FT A, B atau D untuk melihatnya dari dekat. Area berkisi belum dipetakan.';
     else if(above)copy.textContent=rooftops[code];
-    else if(yard)copy.textContent='Dari tenggara, searah titik ukur di halaman FT. Pilih Atas untuk melihat pola atap B.';
+    else if(yard)copy.textContent='Dari tenggara, searah titik ukur halaman depan FT dalam studi 2024. Pilih Atas untuk melihat atap B.';
     else copy.textContent=side>=0?cues[target.focus][side]:descriptions[code];
     if(code==='A')$('notice').textContent='Nonresmi · Bentuk dan posisi A perkiraan';
   }
@@ -1653,7 +1875,7 @@ function drawModel(ctx,cam,m){
     if(!target.focus)describe(target);
     move(target,true);
   }
-  function selectModel(id,fromMap=false){
+  function selectModel(id,fromMap=false,bearing=null){
     const previous=saved?.camera||movingTo||view;
     if(id){
       if(!previous.focus)overview={...previous};
@@ -1661,9 +1883,15 @@ function drawModel(ctx,cam,m){
     saved=null;step=-1;
     layer=null;
     if(!id)return show(home());
+    if(bearing)return show(focusView(id,nearbyAngle(view.angle,bearing.angle),bearing.pitch));
     if(fromMap&&previous.pitch===1)return show(focusView(id,previous.angle,1));
     show(focusView(id,id==='ft-b'?yardAngle:.42,.37));
   }
+  function visitBearing(bearing){
+    selectModel(bearing.id,false,bearing);
+    canvas.focus({preventScroll:true});
+  }
+  bearingGuide(models,bearings,()=>movingTo||view,visitBearing);
   function exitTour(){
     const target=saved?.camera||overview||home();
     layer=saved?.layer||null;
@@ -1684,8 +1912,7 @@ function drawModel(ctx,cam,m){
       const quarter=Math.PI/2;
       const side=Number(button.dataset.side);
       const angle=(side%4)*quarter;
-      const turns=Math.round((view.angle-angle)/(4*quarter));
-      show(focusView(view.focus,angle+turns*4*quarter,side===4?1:.16));
+      show(focusView(view.focus,nearbyAngle(view.angle,angle),side===4?1:.16));
     };
   }
   $('browse').onclick=()=>openFloor('A',1,$('browse'));
@@ -1800,13 +2027,16 @@ function drawModel(ctx,cam,m){
     hits.replaceChildren();hits.hidden=false;
     const matching=search(destinations,finder.value);
     const floors=floorMatches(wings,finder.value);
-    if(!matching.length&&!floors.length){
+    const sides=bearingMatches(bearings,finder.value);
+    if(!matching.length&&!floors.length&&!sides.length){
       const empty=document.createElement('p');
       const request=floorRequest(wings,finder.value);
       empty.setAttribute('role','status');
       empty.textContent=request?
         'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
-        'Belum ada hasil. Coba FT B, Informatika atau Morisco.';
+        /gerbang|musala|mushol|mushal|pintu masuk/i.test(finder.value)?
+        'Posisi akses belum dipastikan. Coba cari pos satpam untuk melihat B dari timur.':
+        'Belum ada hasil. Coba FT B, parkir atau Informatika.';
       hits.append(empty);
     }
     for(const m of matching){
@@ -1817,6 +2047,16 @@ function drawModel(ctx,cam,m){
       btn.onclick=()=>{
         finder.value='';hits.hidden=true;
         if(model){selectModel(m.id);canvas.focus()}else atlas(m.id);
+      };
+    }
+    for(const o of sides){
+      const button=document.createElement('button'),side=document.createElement('span');
+      button.textContent=o.label;
+      side.textContent='FT '+o.id.slice(-1).toUpperCase()+' dari '+o.side;
+      button.append(side);hits.append(button);
+      button.onclick=()=>{
+        finder.value='';hits.hidden=true;
+        visitBearing(o);
       };
     }
     if(floors.some(f=>f.code==='C')){
@@ -1839,11 +2079,23 @@ function drawModel(ctx,cam,m){
   }
   finder.onfocus=finder.oninput=finder.onclick=results;
   finder.onkeydown=e=>{
-    if(e.key==='Enter'){e.preventDefault();hits.querySelector('button')?.click()}
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(bearingMatches(bearings,finder.value).length>1)
+        hits.querySelector('button')?.focus();
+      else hits.querySelector('button')?.click();
+    }
     if(e.key==='ArrowDown'){e.preventDefault();hits.querySelector('button')?.focus()}
   };
+  hits.onkeydown=e=>{
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();
+    const list=[...hits.querySelectorAll('button')];
+    const next=list.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+    if(next<0)finder.focus();else list[next]?.focus();
+  };
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||$('evidence').open)return;
+    if(e.key!=='Escape'||$('evidence').open||$('guideDialog').open)return;
     if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
     else if(!$('atlas').hidden)$('backScene').click();
     else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();

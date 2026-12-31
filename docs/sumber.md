@@ -95,3 +95,20 @@ Sumber utama yang diperiksa pada 31 Desember adalah Supriyatna dkk., [Pemetaan P
 **Hak penggunaan dan batas waktu.** Hanya fakta terpilih dan interpretasi geometri sederhana yang dipakai. Hak membagikan ulang citra satelit dan gambar jurnal belum dipastikan. Aplikasi menggambar ulang maket dengan Canvas dan tidak membundel media sumber. Atribusi dan lisensi titik A tetap mengikuti catatan 30 Desember. Tidak dilakukan survei lapangan. Bentuk sekarang mungkin sudah berubah.
 
 **Pembanding visual.** [Ikhtisar dari sudut mingguan](ft-05.webp) memakai layar 1366 × 768, putaran 32°, proyeksi 0,52 dan pusat B–D yang sama dengan [v0.4.0](ft-04.webp). [Arah halaman menuju B](halaman-05.webp) memakai putaran kamera sekitar −42,84° dari posisi awal yang melihat ke utara, dengan proyeksi 0,37. [Tampak atas](atap-05.webp) mulai dengan utara di atas dan proyeksi 1. [Cuplikan pada layar ponsel](atap-05.gif) dirangkai dari tangkapan aplikasi luring.
+
+## Patokan untuk memilih arah pandang · 1 Januari 2027 WITA
+
+Empat pilihan berikut menggunakan maket yang sama. Panah pada kompas menunjukkan arah kamera menuju gedung. Panjang panah dan posisi kamera di lingkaran tidak menyatakan jarak.
+
+| Sebutan | Gedung dan sisi kamera | Dasar dan tingkat kepastian |
+| --- | --- | --- |
+| Dekat pos satpam | B dari timur | [PEPADU, Juli 2023, hlm. 466](https://jurnal.unram.ac.id/index.php/pepadu/en/article/download/3653/1856#page=6) menyebut area terbuka di timur B dekat pos. Cukup untuk arah relatif saat studi. Belum ada koordinat pos. |
+| Parkir motor | B dari barat | Uraian yang sama menyebut sisi barat B. Tabel sebelumnya memakai kode titik yang tidak konsisten. Hanya arah dalam uraian yang dipakai. |
+| Halaman depan FT | B dari tenggara | [JEITECH, Maret 2024, hlm. 10](https://unram.sgp1.digitaloceanspaces.com/simlitabmas/kinerja/penelitian/jurnal/e9d3a715-302a-4e69-900a-092c27df531a-4133-Article%20Text-12922-1-10-20240330_240612_090556.pdf#page=4) memberi titik ukur. Arah terhadap pin B pada [arsip UNRAM 2026](https://unram.ac.id/lokasi-utbk/) dapat dihitung. Belum diketahui apakah pandangan terhalang. |
+| Parkir mobil | A dari timur | PEPADU hlm. 466 menyebut sisi timur A. Arah relatif historis, letak A pada maket tetap perkiraan. |
+
+**Pemeriksaan 1 Januari 2027.** [Informatika UNRAM](https://if.unram.ac.id/id/) menyebut fasilitas parkir dan musala tanpa mengunci posisi. [OSM melalui Mapcarta](https://mapcarta.com/id/W1452799303) menempatkan C dekat musala, sedangkan arsip UNRAM membedakan B dan D. Halaman OSM langsung dan dokumen studi kelayakan PPID tidak berhasil dibuka ulang. [SINAPUS](https://madewithwisnu.github.io/SINAPUS/) dan [Jelajah Kampus Al-Irsyad](https://universitasalirsyad.ac.id/id/jelajah-kampus) menjadi pembanding pemilihan lokasi dan pergantian sudut pandang. Belum ditemukan foto bertanggal yang memastikan gerbang atau pos beserta papan nama gedung dalam satu bingkai.
+
+**Batas.** Timur dan barat memakai mata angin utama. Hanya sudut dari halaman yang dihitung dari dua koordinat. Posisi gerbang, musala, parkir aktif, titik kumpul terkini dan jalur belum dipastikan. Tidak ada geometri akses baru. Hanya fakta publik yang diringkas. Hak distribusi ulang media belum dipastikan, sehingga aplikasi memakai ilustrasi sendiri. Atribusi dan lisensi ODbL titik A tetap berlaku.
+
+**Pembanding visual.** [Ikhtisar v0.6.0](ft-06.webp) mempertahankan kamera [v0.5.0](ft-05.webp) pada 1366 × 768, putaran 32°, proyeksi 0,52 dan pusat B–D. [Kompas](patokan-06.webp) menempatkan utara di atas dan menampilkan dua gedung dengan proyeksi yang sama. [Cuplikan 390 × 844](patokan-06.gif) dirangkai dari delapan tangkapan antarmuka luring. Selang antarbingkai diatur untuk membaca keterangan.
