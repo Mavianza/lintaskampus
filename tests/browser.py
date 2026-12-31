@@ -107,6 +107,73 @@ with sync_playwright() as p:
         click('#sky')
         assert saved==camera() and page.get_attribute('#sky','aria-pressed')=='false'
         print(f"{width}×{height} · tampak atas, Putar, kompas, gagal cari lantai 3 di C, skema, tur dan dua pemulihan kamera OK")
+        # Coba pratinjau tanpa mengubah kamera, lalu kunjungi kedua sisi B.
+        click('#sky')
+        page.locator('#guide').press('Enter')
+        assert page.is_visible('#guideDialog') and page.locator('#choices :checked').input_value()=='pos'
+        assert 'kananmu' in page.inner_text('#relation') and '2023' in page.inner_text('#reference')
+        page.keyboard.press('ArrowDown')
+        assert page.locator('#choices :checked').input_value()=='motor'
+        assert 'kirimu' in page.inner_text('#relation') and camera()==sky
+        page.keyboard.press('Escape')
+        assert page.is_hidden('#guideDialog') and camera()==sky
+        assert page.evaluate("document.activeElement.id")=='guide'
+        click('#guide')
+        page.mouse.move(1,1)
+        snap('patokan')
+        click('#applyBearing')
+        east=json.loads(camera())
+        assert east['focus']=='ft-b' and 'pos satpam' in page.inner_text('#copy')
+        assert page.get_attribute('#across','data-side')=='kanan'
+        snap('pos')
+        page.locator('#across').press('Enter')
+        page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        neighbour=json.loads(camera())
+        assert neighbour['angle']==east['angle'] and neighbour['pitch']==east['pitch']
+        assert neighbour['focus']=='ft-a' and 'parkir mobil' in page.inner_text('#copy')
+        assert page.get_attribute('#across','data-side')=='kiri'
+        assert page.evaluate("document.activeElement.id")=='across'
+        snap('mobil')
+        click('#guide')
+        assert page.locator('#choices :checked').input_value()=='mobil'
+        page.keyboard.press('ArrowUp')
+        assert '2024' in page.inner_text('#reference') and 'tenggara' in page.inner_text('#applyBearing')
+        snap('kompas-halaman')
+        page.keyboard.press('Escape')
+        assert page.is_hidden('#guideDialog') and json.loads(camera())==neighbour
+        click('#guide')
+        click('#choices [value=motor]')
+        snap('kompas-motor')
+        click('#applyBearing')
+        west=camera()
+        assert 'parkir motor' in page.inner_text('#copy')
+        assert page.get_attribute('#across','data-side')=='kiri'
+        snap('motor')
+        page.fill('#find','gerbang')
+        page.keyboard.press('Enter')
+        assert camera()==west and 'belum dipastikan' in page.inner_text('#hits')
+        snap('akses-belum-pasti')
+        page.fill('#find','parkir')
+        assert page.locator('#hits button').count()==2
+        page.keyboard.press('Enter')
+        assert camera()==west and page.is_visible('#hits')
+        page.keyboard.press('ArrowDown')
+        page.keyboard.press('Enter')
+        page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+        assert 'parkir mobil' in page.inner_text('#copy')
+        for q,phrase in [('pos jaga','pos satpam'),('motor','parkir motor'),('halaman FT','tenggara')]:
+            page.fill('#find',q)
+            assert page.locator('#hits button').count()==1
+            page.keyboard.press('Enter')
+            page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
+            assert phrase in page.inner_text('#copy') and json.loads(camera())['focus']=='ft-b'
+        click('#sides [data-side="2"]')
+        assert page.is_hidden('#across')
+        click('#leave')
+        assert sky==camera()
+        click('#sky')
+        assert saved==camera()
+        print(f"{width}×{height} · empat patokan FT, arah A/B, Esc, pencarian ambigu dan akses tak pasti, pemulihan OK")
         page.fill('#find','FT A')
         page.keyboard.press('Enter')
         page.wait_for_function("document.querySelector('#scene').dataset.moving!=='yes'")
@@ -372,6 +439,27 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={"width":width,"height":height},offline=True,reduced_motion='reduce')
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto((root / 'index.html').as_uri())
+        click('#guide')
+        for choice in ['pos','halaman','mobil','motor']:
+            page.locator(f'#choices [value="{choice}"]').check()
+            assert page.evaluate('''() => {
+                const d=document.querySelector('#guideDialog')
+                return d.clientWidth>=d.scrollWidth && d.clientHeight>=d.scrollHeight &&
+                  [...d.querySelectorAll('label,button')].every(el=>{
+                    const r=el.getBoundingClientRect()
+                    return r.height>=44 && r.width>=44 && r.top>=0 && r.bottom<=innerHeight &&
+                      el.scrollWidth<=r.width+1 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+                  })
+            }'''),(width,choice)
+        snap('cek-patokan')
+        click('#applyBearing')
+        assert page.evaluate('''() => ['#across','#guide','#cut'].every(sel=>{
+          const el=document.querySelector(sel),r=el.getBoundingClientRect()
+          return r.height>=42 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
+            el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+        }) && document.querySelector('#across').getBoundingClientRect().right <
+              document.querySelector('#nav').getBoundingClientRect().left'''),width
+        click('#home')
         for angle in range(8):
             assert page.evaluate("""() => [...document.querySelectorAll('.tag')].every(el=>{
               const r=el.getBoundingClientRect()

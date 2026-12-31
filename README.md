@@ -1,17 +1,29 @@
 # LintasKampus · UNRAM
 
-Kenali Fakultas Teknik Universitas Mataram dari rumah dengan membandingkan atap tiga gedung, melihatnya dari empat sisi dan membuka 12 skema lantai.
+Kenali Fakultas Teknik Universitas Mataram dari rumah dengan melihat Gedung B dari arah pos dan parkir motor, membandingkannya dengan A, lalu menjelajahi 12 skema lantai.
 
-[Coba demo](https://mavianza.github.io/lintaskampus/) · [Unduh ZIP](https://github.com/Mavianza/lintaskampus/archive/refs/heads/main.zip) · [Cuplikan di ponsel](docs/atap-05.gif) · [Progres](PROGRESS.md)
+[Coba demo](https://mavianza.github.io/lintaskampus/) · [Unduh ZIP](https://github.com/Mavianza/lintaskampus/archive/refs/heads/main.zip) · [Cuplikan di ponsel](docs/patokan-06.gif) · [Progres](PROGRESS.md)
 
-![Maket FT dengan atap datar D, satu limasan A dan empat bagian atap B](docs/ft-05.webp)
+![Kompas Patokan FT dengan kamera di timur B menghadap ke barat dan A di utara B](docs/patokan-06.webp)
 
 ## Coba dalam 30 detik
 
 1. Buka demo atau ekstrak ZIP dan buka `index.html` di folder utama. Aplikasi dapat berjalan luring.
-2. Pilih **Tampak atas**. Bandingkan atap A yang memanjang, B yang terbagi empat dan D yang datar. Ketuk atap **FT B** atau labelnya.
-3. Pilih **Timur** untuk melihat sisi B yang dekat pos menurut studi tahun 2023. Tekan **Atas** dan pilih **D** di peta kecil untuk membandingkan atapnya.
-4. Pilih **Ikhtisar** untuk kembali ke tampak atas kawasan. Tekan **Sudut semula** untuk mengembalikan tampilan sebelum beralih ke atas.
+2. Tekan **Patokan FT → Dekat pos satpam**. Panah menunjukkan kamera di timur B, menghadap ke barat. Tekan **Lihat FT B dari timur**. Dari sisi ini, A ada di kananmu.
+3. Pilih **Lihat FT A →**. Arah kamera tetap sama. Untuk membandingkan sisi yang berlawanan, ketik `parkir motor` di pencarian dan tekan Enter. Sekarang kamu melihat B dari barat, dengan A di kiri.
+4. Tekan **Ikhtisar** untuk kembali ke posisi semula.
+
+Kamu juga bisa langsung mencari `pos satpam`, `halaman FT`, `parkir mobil` atau `patokan`. Jika mengetik `parkir`, tekan Enter untuk menyorot pilihan pertama, gunakan ↑ atau ↓ dan tekan Enter lagi untuk memilih. Di dalam kompas, tombol panah mengganti pratinjau dan Esc membatalkan pilihan. Tombol pindah A/B disembunyikan saat gedung hampir segaris dengan arah pandang atau maket dilihat dari atas.
+
+**Cara membaca kompas.** Titik jingga menunjukkan sisi kamera. Pos dan parkir mengacu pada [uraian tahun 2023](https://jurnal.unram.ac.id/index.php/pepadu/en/article/download/3653/1856#page=6). Arah dari halaman dihitung dari titik ukur dalam [studi tahun 2024](docs/sumber.md). Panah hanya menunjukkan arah pandang. Posisi gerbang, jalur masuk, dan penggunaan area saat ini belum terverifikasi. Jika mencari `gerbang`, kamu akan melihat batas data dan tetap di posisi semula.
+
+![Maket FT dengan atap datar D, satu limasan A dan empat bagian atap B](docs/ft-06.webp)
+
+### Membandingkan atap
+
+1. Pilih **Tampak atas**. Bandingkan atap A yang memanjang, B yang terbagi empat dan D yang datar. Ketuk atap **FT B** atau labelnya.
+2. Pilih **Timur** untuk melihat sisi B yang dekat pos menurut studi tahun 2023. Tekan **Atas** dan pilih **D** di peta kecil untuk membandingkan atapnya.
+3. Pilih **Ikhtisar** untuk kembali ke tampak atas kawasan. Tekan **Sudut semula** untuk mengembalikan tampilan sebelum beralih ke atas.
 
 ![Tampak atas dengan penunjuk yang menjauh dari atap](docs/atap-05.webp)
 
@@ -40,7 +52,7 @@ Gunakan Tab untuk berpindah kontrol. Saat gambar lantai mendapat fokus, gunakan 
 
 ## Batas cakupan
 
-Versi 0.5.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
+Versi 0.6.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
 
 **A adalah perkiraan.** Lokasi relatif di utara B mengacu pada [OpenStreetMap melalui Mapcarta](https://mapcarta.com/id/W177273023) dan publikasi kampus. Titik A © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), disertakan terpisah dari arsip UTBK. Lingkaran jingga menunjukkan sudut kamera virtual. Keterangan parkir dan pos berdasarkan studi 2023. Akses saat ini perlu diperiksa di lokasi.
 
@@ -63,19 +75,23 @@ npm run check
 - `src/geo.mjs` memvalidasi data, mencari nama dan mengubah koordinat menjadi meter lokal. `src/app.js` mengelola pilihan dan menggambar SVG di dalam templat `src/index.html` dengan `src/style.css`.
 - `data/landmarks.geojson` menyimpan titik A, sumber, tanggal pemeriksaan dan lisensi. Fungsi `withLandmarks` hanya menambahkannya ke daftar jelajah.
 - `data/ft.json` menyimpan spesifikasi ilustrasi. `src/scene.mjs` menghubungkan model ke pin dan menghitung kamera. `src/render.js` memproyeksikan bentuk ke Canvas 2D. `src/explore.js` mengelola tur dan kontrol bersama `src/explore.css`. Pada tampak atas, proyeksi menghilangkan tinggi dari perhitungan posisi. Uji sentuh membalik rotasi dan zoom untuk menentukan apakah titik berada dalam batas atap. Graf jalan belum tersedia.
+- `src/bearings.mjs` menyimpan empat arah historis dan alias terpisah dari lokasi. Fungsi `relativeSide` memproyeksikan vektor antargedung ke sumbu mendatar kamera. Bila komponen mendatar tidak melebihi setengah panjang vektor, pintasan samping disembunyikan. Ini ambang tampilan. `src/guide.js` menggambar pratinjau dengan model yang sudah ada dan memakai sudut terdekat saat berpindah melalui `src/explore.js`.
 - `data/levels.json` menyimpan ringkasan tiap lantai dan alias pencarian. Bobot baris menyatakan proporsi ilustrasi, tanpa koordinat. `src/levels.mjs` memvalidasi skema serta mencocokkan nama dan nomor. `src/stack.js` menggambar tiap lapis pada tombol Canvas. Untuk C, pengecekan titik sentuh membalik proyeksi dari alas hingga puncak dinding supaya sisi yang terlihat juga dapat dipilih. Posisi blok hanya berlaku di gambar.
 - `scripts/build.mjs` menyatukan data dan kode menjadi HTML mandiri. Pemeriksaan gagal bila HTML tidak sinkron dengan sumber.
-- `tests/places.test.mjs`, `tests/scene.test.mjs` dan `tests/levels.test.mjs` menguji logika tanpa browser. Untuk uji antarmuka opsional gunakan Python 3, Playwright dan Chromium.
+- `tests/places.test.mjs`, `tests/scene.test.mjs`, `tests/bearings.test.mjs` dan `tests/levels.test.mjs` menguji logika tanpa browser. Untuk uji antarmuka opsional gunakan Python 3, Playwright dan Chromium.
 
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
 python tests/browser.py
+python tests/touch.py
 ```
 
 Jika menggunakan Chromium terpisah, isi variabel lingkungan `LK_CHROMIUM` dengan lokasi executable. `LK_SHOTS` memilih direktori tangkapan layar.
 
 **Jaminan versi ini**
+
+Mengganti pratinjau kompas dan membatalkannya tidak mengubah posisi, sudut atau zoom. Dari ikhtisar yang sama, pencarian patokan dan tombol kompas memakai sudut pandang yang sama. Tombol pindah A/B mempertahankan arah kamera sambil menyesuaikan skala dengan ukuran gedung.
 
 Pada ukuran layar tetap, **Tampak atas** mengingat sudut, zoom dan pergeseran. Setelah membuka maket, berpindah gedung, masuk ke skema atau mengikuti tur, kembali dengan **Ikhtisar → Sudut semula** untuk memulihkan ketiganya. Tombol **Tampilkan semua gedung** mengatur ulang kamera. Berganti antara tata letak ponsel dan laptop juga menghapus posisi tersimpan.
 
@@ -85,9 +101,12 @@ Saat ukuran layar tetap, **Ikhtisar** atau Esc di tampak dekat mengembalikan sud
 
 Keluar atau menyelesaikan tur lewat tombol pada ukuran layar yang sama memulihkan posisi, skala, sudut dan tampilan lantai sebelumnya. Memperbesar diagram tidak mengubah jarak dua titik. Jarak dihitung dari koordinat sumber, terpisah dari transformasi tampilan. Dataset dengan ID ganda atau koordinat di luar radius validasi 2,5 km dari pusat acuan ditolak sebelum penulisan HTML.
 
-**Hasil uji v0.5.0**
+**Hasil uji v0.6.0**
 
-- Node.js 24 lulus 26/26 tes dan pemeriksaan sinkronisasi HTML. Pemeriksaan mencakup arah halaman ke B, pola atap, ketukan dekat sudut dan di luar atap pada delapan putaran dan dua skala, 16 kode ruang Gedung C, alias, kode ganda atau blok hilang, kesalahan lintas lantai, batas maket di delapan sudut dan pembandingan jarak dengan rumus haversine. Selisih di bawah 0,1 m untuk koordinat katalog hanya menggambarkan kesesuaian perhitungan.
+- Pada 1366×768 dan 390×844, keempat patokan, pertukaran sisi kiri/kanan, pintasan A/B, pratinjau dengan keyboard, Esc, pencarian ambigu, permintaan gerbang yang belum dipetakan, dan pemulihan dua tahap lulus. Ponsel simulasi memakai pengurangan gerak.
+- Pada uji sentuh Chromium, dialog terbuka melewati 12 ukuran layar dari 320×640 hingga 1366×768. Seluruh kontrol dialog dapat disentuh tanpa menggulir. Pindah dari halaman ke A, kembali ke ikhtisar dan memilih parkir motor diuji di 390×844.
+
+- Node.js 24 lulus 30/30 tes dan pemeriksaan sinkronisasi HTML. Pemeriksaan mencakup proyeksi kiri dan kanan, batas sudut kompas, penolakan sudut salah, arah halaman ke B, pola atap, ketukan dekat sudut dan di luar atap pada delapan putaran dan dua skala, 16 kode ruang Gedung C, alias, kode ganda atau blok hilang, kesalahan lintas lantai, batas maket di delapan sudut dan pembandingan jarak dengan rumus haversine. Selisih di bawah 0,1 m untuk koordinat katalog hanya menggambarkan kesesuaian perhitungan.
 - Chromium 158 luring pada 1366×768 dan 390×844 lulus untuk 12 lantai, ketukan di enam kombinasi lantai dan blok Gedung C, peringatan C2-10, pencarian gagal, keyboard, tur, pemulihan kamera dan lantai, 15 kombinasi maket dan sudut pandang, pemulihan dari tampak atas setelah pencarian lantai yang tidak tersedia, pilihan sisi dan tur, serta 110 pasangan lokasi pada empat skala per ukuran. Pengurangan gerakan diuji di layar kecil.
 - Tiga label maket di delapan sudut pada kedua proyeksi, pemilih sisi, peta kecil dan kontrol blok C juga diuji pada 320×640, 360×740, 901×681 dan 1024×768. Ini simulasi ukuran layar. Uji perangkat fisik, kunjungan lapangan dan uji dengan pengunjung belum dilakukan.
 
