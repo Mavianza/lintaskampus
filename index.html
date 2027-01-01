@@ -348,6 +348,84 @@ dialog::backdrop{background:#0e282661}
   #reference{margin-block:7px}
   #applyBearing{margin-bottom:9px}
 }
+
+/* Tampak tegak dari maket dan dari skema lantai. */
+#frontView{position:absolute;top:24px;left:max(50% + 4px,510px);min-height:42px;
+  display:flex;align-items:center;gap:7px;background:#113d39;color:white;
+  border-radius:24px;font-size:14px;font-weight:600;padding:0 16px}
+#frontView:hover{background:#20594c}
+#explore:not(.inside) #cut{left:max(50% - 4px,502px);transform:translateX(-100%)}
+#explore.inside .actions:has(#fromLevel:not([hidden])){gap:6px}
+#explore.inside .actions:has(#fromLevel:not([hidden])) button{padding-inline:9px;font-size:13px}
+#explore.inside #fromLevel{background:#e1f1d3;color:var(--pine)}
+#explore.inside #fromLevel:hover{background:#c8f875}
+@media(min-width:901px) and (max-height:688px){
+  #explore:not(.inside) #cut{left:max(50% - 4px,628px)}
+  #frontView{left:max(50% + 4px,636px)}
+}
+@media(max-width:900px){
+  #explore:not(.inside) #cut{left:calc(50% - 4px)}
+  #frontView{top:78px;left:calc(50% + 4px);padding-inline:12px;font-size:13px}
+}
+#elevation{width:998px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+  padding:0;overscroll-behavior:contain;background:#fffefa}
+.faceHeader{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 14px 26px}
+#faceTitle{font-size:24px;letter-spacing:-.5px}
+#closeFace{display:grid;place-items:center;padding:0;flex:none;width:44px;background:#ecf1ed;color:var(--pine)}
+#closeFace:hover{background:#dbe9df}
+.faceBody{display:grid;grid-template-columns:minmax(0,1fr) 326px;border-block:1px solid #d9e5df}
+#profile{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:390px;
+  background:linear-gradient(#d5eeef,#f4f7ec 76%,#f8efd5)}
+#faceSides{display:flex;gap:3px;margin:19px auto 0;border-radius:12px;padding:3px;background:#fffefa}
+#faceSides button{color:#234e42;background:none;font-weight:600;padding-inline:16px}
+#faceSides button:hover{background:#ebf4ed}
+#faceSides button[aria-pressed=true]{background:var(--lime);color:var(--pine);text-decoration:underline;text-underline-offset:4px}
+#elevationArt{-webkit-tap-highlight-color:transparent;display:block;width:100%;height:100%;min-height:0;min-width:0}
+#faceHint{background:#bed3a3;text-align:center;font-size:14px;color:#1b4235;margin:0;padding:11px 8px 18px}
+.facePanel{padding:22px;display:flex;flex-direction:column}
+#storeys{display:grid;gap:4px}
+#storeys button{display:flex;align-items:center;gap:10px;color:#274b44;line-height:1.3;background:#eff4ee;
+  min-height:50px;text-align:left;padding:6px 12px}
+#storeys button span{color:#44645a;font-weight:500;white-space:nowrap}
+#storeys button:hover{background:#e2eedc}
+#storeys button[aria-pressed=true]{color:white;background:#113d39}
+#storeys button[aria-pressed=true] span{color:#d4fb88}
+#storeys button[aria-pressed=true]::after{content:'✓';margin-left:auto;color:var(--lime);font-size:17px}
+#roomList{display:flex;align-items:baseline;align-content:start;gap:5px 12px;flex-wrap:wrap;
+  font-size:14px;line-height:1.4;color:#34574c;min-height:82px;margin:18px 0}
+#roomList strong{font-size:13px;flex-basis:100%}
+#roomList :is(span,mark){white-space:nowrap;font:14px/1.4 monospace}
+#roomList mark{font-weight:bold;color:#113d39;background:#daffa5;outline:2px solid #daffa5}
+#openPlan{margin-top:auto;flex:none;min-height:46px;background:#c8f875;color:#123a32}
+#openPlan::after{content:' →';padding-left:4px}
+#openPlan:hover{background:#b3ef54}
+#faceLimit{font-size:14px;color:#465a53;margin:15px 26px;line-height:1.4}
+@media(max-width:800px){
+  #elevation{width:468px}
+  .faceHeader{padding:8px 12px 8px 16px}
+  #faceTitle{font-size:21px}
+  .faceBody{display:block}
+  #profile{min-height:0;height:clamp(221px,35dvh,320px)}
+  #faceSides{margin-top:10px}
+  #faceSides button{font-size:13px;padding-inline:clamp(7px,3vw,15px)}
+  #faceHint{font-size:13px;padding-block:5px 10px}
+  .facePanel{padding:12px 16px}
+  #storeys button{min-height:43px}
+  #roomList{min-height:70px;margin:11px 0;gap:3px 11px}
+  #faceLimit{font-size:13px;margin:10px 16px}
+}
+@media(max-width:800px) and (max-height:750px){
+  .faceHeader{padding-block:4px}
+  #profile{height:clamp(168px,29dvh,214px)}
+  #faceSides{margin-top:4px}
+  #faceHint{font-size:12px;padding-block:3px 6px}
+  .facePanel{padding:8px 11px}
+  #storeys{gap:2px}
+  #storeys button{min-height:40px}
+  #roomList{min-height:61px;margin:6px 0;gap:0 10px}
+  #openPlan{min-height:42px}
+  #faceLimit{margin:6px 12px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -387,6 +465,10 @@ dialog::backdrop{background:#0e282661}
       </svg>
     </div>
     <button id="cut" aria-controls="inside" aria-pressed="false" hidden>Jelajah lantai</button>
+    <button id="frontView" aria-haspopup="dialog" aria-controls="elevation" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M5 21V7l7-4 7 4v14M5 9h14M5 15h14M9 9v6m6-6v6m-5 6v-3h4v3"/></svg>
+      Lihat fasad
+    </button>
     <button id="sky" aria-controls="scene" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 8h10v8H7zM7 8l5 4 5-4M7 16l5-4 5 4"/></svg>
       <span>Tampak atas</span>
@@ -423,12 +505,34 @@ dialog::backdrop{background:#0e282661}
       <button id="previous" hidden>←</button>
       <button id="primary">Mulai tur</button>
       <button id="compare" title="Bandingkan jarak lurus FT B dan FT D">Jarak B–D</button>
+      <button id="fromLevel" aria-controls="elevation" aria-haspopup="dialog" hidden>Fasad</button>
       <button id="leave" hidden>Keluar</button>
     </div>
     <div id="notice">Maket perkiraan · Nonresmi</div>
     <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Titik A © OpenStreetMap contributors</a>
   </div>
 </div>
+<dialog id="elevation" aria-labelledby="faceTitle" aria-describedby="faceLimit">
+  <div class="faceHeader">
+    <h2 id="faceTitle"></h2>
+    <button id="closeFace" aria-label="Tutup fasad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  </div>
+  <div class="faceBody">
+    <div id="profile">
+      <div id="faceSides" role="group" aria-label="Lihat fasad dari arah">
+        <button>Selatan</button><button>Barat</button><button>Utara</button><button>Timur</button>
+      </div>
+      <canvas id="elevationArt" aria-hidden="true"></canvas>
+      <p id="faceHint">Ketuk lantai pada gambar atau pilih dari daftar.</p>
+    </div>
+    <div class="facePanel">
+      <div id="storeys" role="group" aria-label="Pilih lantai"></div>
+      <p id="roomList" aria-live="polite"></p>
+      <button id="openPlan"></button>
+    </div>
+  </div>
+  <p id="faceLimit"></p>
+</dialog>
 <dialog id="guideDialog" aria-labelledby="guideTitle" aria-describedby="reference">
   <form id="guideForm">
     <h2 id="guideTitle">Patokan FT</h2>
@@ -449,6 +553,7 @@ dialog::backdrop{background:#0e282661}
   <p><a href="https://unram.sgp1.digitaloceanspaces.com/simlitabmas/kinerja/penelitian/jurnal/e9d3a715-302a-4e69-900a-092c27df531a-4133-Article%20Text-12922-1-10-20240330_240612_090556.pdf#page=4" target="_blank" rel="noopener">Studi FT tahun 2024</a> menyebut atap D datar. Pola atap A dan B merupakan perkiraan dari peta studi itu. Saat B dibuka dari pencarian atau ikhtisar, arah kamera mengikuti titik pengukuran di halaman depan. Tinggi kamera dan jarak pandang disesuaikan dengan layar.</p>
   <p>Skema lantai merangkum pola ruang pada denah, tanpa arah mata angin atau posisi pintu. Posisi perkiraan A berasal dari <a href="https://mapcarta.com/id/W177273023" target="_blank" rel="noopener">OSM melalui Mapcarta</a> (ODbL). Rujukan lantai lain mencakup <a href="https://if.unram.ac.id/id/" target="_blank" rel="noopener">Informatika</a>, <a href="https://ars.ft.unram.ac.id/id/penelitian/fasilitas-penelitian/" target="_blank" rel="noopener">Arsitektur</a> dan <a href="https://ft.unram.ac.id/sinergi-pengelolaan-fasilitas-ft-unram-gelar-rapat-koordinasi-gedung-ormawa-2026/" target="_blank" rel="noopener">ruang sidang Morisco</a>. Periksa papan gedung untuk kondisi terkini.</p>
   <p>Di Gedung C, kedua lembar denah memuat blok C1, C2 dan C3. <a href="https://mts.ft.unram.ac.id/sarana/" target="_blank" rel="noopener">Magister Teknik Sipil</a> mencantumkan lantai 2 sebagai alamat. Sorotan menandai blok pada denah. Letak ruang saat ini perlu dicek.</p>
+  <p>Kode ruang A, B dan D mengikuti <a href="https://prasarana.unram.ac.id/index.php/ruang" target="_blank" rel="noopener">Prasarana UNRAM</a> yang dibaca 1 Januari 2027. Sorotan fasad menandai tingkat saja. Nama pada skema menggambarkan contoh isi lantai. Di C, daftar ruang dan denah berbeda untuk C1-01 dan penulisan C2-10. Periksa papan gedung.</p>
   <p>Nama D mengikuti arsip UNRAM. Di sekitar titik ini <a href="https://mapcarta.com/id/W1452799303" target="_blank" rel="noopener">OpenStreetMap melalui Mapcarta</a> memberi label C. Cek papan nama setempat. Keterangan parkir dan pos merujuk <a href="https://jurnal.unram.ac.id/index.php/pepadu/en/article/download/3653/1856#page=6" target="_blank" rel="noopener">PEPADU 2023</a>. Kondisi saat ini bisa berbeda.</p>
   <p>Utara selalu di atas pada peta kecil. Di Patokan FT, panah menunjukkan arah kamera, tanpa mengukur jarak. Di peta kecil, titik jingga menunjukkan sisi kamera dan menghilang saat dilihat dari atas. Tur menggerakkan kamera. Jalan, simpang dan akses gedung belum diverifikasi. Menu 11 lokasi mengukur jarak lurus antartitik.</p>
   <form method="dialog"><button>Tutup</button></form>
@@ -830,6 +935,34 @@ function focusCamera(m,angle,pitch,port){
   return {x:-x+(small?0:50/port.scale),y:-y+(small?19:0)/port.scale,k,angle,pitch,focus:m.id};
 }
 
+// Tampak tegak memakai sumbu dan tinggi yang sama dengan drawModel.
+// Kamera dibatasi pada empat normal dinding supaya tingkat tak saling menutupi.
+function facadeSide(view){
+  if(view.pitch===1)return 0;
+  return (Math.round(view.angle/(Math.PI/2))%4+4)%4;
+}
+
+function facadeFrame(model,side,width,height){
+  const elevation=4*model.floors+model.roof;
+  const across=side%2?model.depth:model.width;
+  const scale=Math.min((width-58)/(across+4),(height-18)/elevation);
+  const x=width/2+10,y=(height+elevation*scale)/2;
+  return {
+    cam:{x,y,angle:side*Math.PI/2,pitch:0,scale},
+    left:x-scale*across/2,right:x+scale*across/2,
+    bottom:y-.65*scale,step:4*scale,count:model.floors
+  };
+}
+
+// Batas dua tingkat masuk ke tingkat atas. Atap dan kaki bangunan diabaikan.
+function levelAt(frame,x,y){
+  if(!frame||x<frame.left||x>frame.right)return null;
+  // Tepi atap menutup 0,20 satuan teratas dari dinding.
+  if(y<frame.bottom-frame.step*frame.count+.2*frame.cam.scale)return null;
+  const level=1+Math.floor((frame.bottom-y)/frame.step);
+  return level>=1&&level<=frame.count?level:null;
+}
+
 const specs=[{"id":"ft-b","floors":3,"width":56,"depth":30,"bays":12,"roof":5,"facade":"projecting","status":"illustration","source":"B1"},{"id":"ft-d","floors":4,"width":62,"depth":16,"bays":14,"roof":2,"facade":"gallery","status":"illustration","source":"D1"},{"id":"ft-a","floors":3,"width":29,"depth":17,"bays":8,"roof":5,"facade":"portico","status":"illustration","source":"A1"}];
 const landmarks={"type":"FeatureCollection","attribution":"© OpenStreetMap contributors","license":"https://opendatacommons.org/licenses/odbl/1-0/","checked":"2026-12-30","features":[{"type":"Feature","id":"ft-a","properties":{"name":"Teknik · Gedung A","label":"FT A","aliases":"ft a fta teknik a gedung a ft gedung a","kind":"estimate","source":"https://www.openstreetmap.org/way/177273023","via":"https://mapcarta.com/id/W177273023"},"geometry":{"type":"Point","coordinates":[116.09728,-8.58716]}}]};
 // Bobot dalam tiap baris berjumlah 100. Nilai negatif menandai void pada denah B2.
@@ -858,9 +991,12 @@ function validateLevels(wings,models){
           throw Error('Batas ruang lintas lorong tidak valid');
         if(!Array.isArray(rooms))throw Error('Daftar kode ruang tidak sah');
         for(const room of rooms){
-          if(!/^C[12]-[0-9]{2}$/.test(room)||Number(room[1])!==i+1||codes.has(room))
+          const core=typeof room==='string'&&room.slice(0,5);
+          if(!core||!/^[ABCD][1-4]-(?!00)[0-9]{2}$/.test(core)||
+            (room!==core&&(code!=='D'||!/^ \([A-D]\)$/.test(room.slice(5))))||
+            room[0]!==code||Number(room[1])!==i+1||codes.has(core))
             throw Error('Kode ruang salah lantai atau ganda');
-          codes.add(room);
+          codes.add(core);
         }
       }
     }
@@ -872,7 +1008,16 @@ function floorKey(s){
   return s.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^fakultasteknik/,'ft');
 }
 
+// Pertahankan tanda hubung agar B2-0 tidak dibaca sebagai permintaan lantai 20.
+function roomPrefix(input){
+  const value=input.trim();
+  const parts=value.match(/([abd])\s*([1-4])\s*-\s*([0-9]?)$/i);
+  if(!parts||!/^(?:ft|ruang|r|ftruang|gedung|ftgedung)?$/.test(floorKey(value.slice(0,parts.index))))return '';
+  return parts[1].toUpperCase()+parts[2]+'-'+parts[3];
+}
+
 function floorRequest(wings,input){
+  if(roomPrefix(input))return null;
   const key=floorKey(input);
   // C1, C2 dan C3 menamai blok pada kedua lembar. "C lt 2" memilih lantai.
   if(/^(?:ft|gedung|teknik|ftgedung)?c[123]$/.test(key))return null;
@@ -884,6 +1029,12 @@ function floorRequest(wings,input){
 
 function floorMatches(wings,input){
   const q=floorKey(input);
+  const prefix=roomPrefix(input);
+  if(prefix){
+    const code=prefix[0],level=Number(prefix[1]);
+    const rooms=wings.find(w=>w.code===code)?.floors[level-1]?.rooms||[];
+    return rooms.filter(room=>room.startsWith(prefix)).map(room=>({code,level,room,label:'Ruang '+room}));
+  }
   const request=floorRequest(wings,input);
   if(request){
     const {wing,level}=request;
@@ -893,13 +1044,18 @@ function floorMatches(wings,input){
   const asksC=/^(?:ft|gedung|teknik|ftgedung)?c$/.test(q);
   if(!asksC&&(q.length<2||/^(ft|gedung|teknik|ftgedung)[abd]?$/.test(q)))return [];
   const hits=[];
-  const term=q.replace(/^(?:ft|ruang|r|ftruang)([bc][0-9]{3})$/,'$1');
+  const term=q.replace(/^(?:ft|ruang|r|ftruang|gedung|ftgedung)([abcd][0-9]{3}[a-d]?)$/,'$1');
   const namedBlock=q.match(/^(?:ft|gedung|teknik|ftgedung)?(?:blok)?(c[123])(?:(?:lantai|lt)([12]))?$/);
   for(const {code,floors} of wings){
-    floors.forEach(({label,aliases=[],blocks=[]},i)=>{
+    floors.forEach(({label,aliases=[],blocks=[],rooms=[]},i)=>{
       const level=i+1;
       if(asksC){
         if(code==='C')hits.push({code,level,label});
+        return;
+      }
+      const room=rooms.find(r=>floorKey(r)===term||floorKey(r.slice(0,5))===term);
+      if(room){
+        hits.push({code,level,room,label:'Ruang '+room});
         return;
       }
       const matches=t=>floorKey(t).includes(term);
@@ -919,7 +1075,7 @@ function floorMatches(wings,input){
   return hits;
 }
 
-const wings=[{"code":"A","depth":56,"floors":[{"label":"Administrasi","aliases":["ruang dekan","dekanat","resepsionis"],"note":"Di denah SINAPUS, area administrasi dan ruang dekan berada di sisi berbeda dari lorong tengah.","back":[14,49,21,16],"front":[14,13,13,13,13,13,21]},{"label":"Teknik Informatika","aliases":["informatika","prodi IF","PSTI"],"note":"Prodi Informatika mencantumkan lantai ini sebagai alamat kontak. Denah menunjukkan area luas di satu sisi lorong.","back":[86,14],"front":[14,36,13,12,12,13]},{"label":"Ruang sidang","aliases":["Prof. Morisco","ruang sidang Prof. Morisco","lab komputer"],"note":"FT menyebut ruang sidang Prof. Morisco di lantai ini. Pada denah, blok ruang sidang memotong deret ruang.","back":[18,16,16,32,18],"front":[18,16,16,32,18],"cross":[50,82]}]},{"code":"B","depth":50,"floors":[{"label":"Bengkel dan lab","aliases":["lab CNC","lab produksi","lab material"],"note":"Denah menempatkan bengkel bersebelahan dengan lab produksi, berseberangan dengan deretan lab lainnya.","back":[16,9,18,21,22,14],"front":[29,43,14,14]},{"label":"Ruang kuliah B2","aliases":["B2-01","B2-02","B2-03","B2-04","ruang rapat elektro"],"note":"Denah memuat B2-01 sampai B2-04. Arsiran menunjukkan bagian kosong antarlantai di kedua sisi lorong.","back":[8,9,13,-55,15],"front":[9,21,21,-34,15]},{"label":"Lab Elektro","aliases":["lab jaringan komputer","lab telekomunikasi","elektronika digital","listrik dasar","teknik kendali"],"note":"Pada denah, lab jaringan komputer dan lab telekomunikasi berada di sisi berbeda dari lorong tengah.","back":[9,28,8,22,7,26],"front":[9,21,7,30,7,17,9]}]},{"code":"C","depth":53,"floors":[{"label":"Lab Teknik Sipil","blocks":[{"id":"C1","label":"Lab Struktur dan Kayu","aliases":["lab struktur","lab kayu","laboratorium struktur","laboratorium kayu"],"note":"Pada denah, Lab Struktur dan Lab Kayu ada di blok yang menjorok ke bawah pada gambar.","back":[29,21,21,29],"front":[23,54,13,10]},{"id":"C2","label":"Lab Transportasi","aliases":["lab transport","laboratorium transportasi"],"note":"Lab Transportasi ditandai di blok kanan pada denah. C2 di sini adalah nama blok.","back":[21,49,30],"front":[28,17,27,13,15]},{"id":"C3","label":"Lab Hidrolika","aliases":["laboratorium hidrolika"],"rooms":["C1-01","C1-02"],"note":"Di blok kiri pada denah ada Lab Hidrolika serta ruang C1-01 dan C1-02.","back":[17,69,14],"front":[19,64,17]}]},{"label":"Prodi dan ruang kuliah","blocks":[{"id":"C1","label":"Magister Teknik Sipil","aliases":["mts","s2 teknik sipil","s2 sipil","common room","jurusan teknik sipil"],"rooms":["C2-14"],"note":"Prodi mencantumkan Gedung C lantai 2. Denah menempatkan ruang magister dan C2-14 di blok C1.","back":[23,31,23,23],"front":[15,70,15]},{"id":"C2","label":"Ruang C2-08 s.d. C2-13","aliases":[],"rooms":["C2-08","C2-09","C2-10","C2-11","C2-12","C2-13"],"note":"Di blok kanan, dua ruang memakai label C2-10 pada denah. Cek nomor di gedung.","back":[15,70,15],"front":[23,27,15,12,23]},{"id":"C3","label":"Ruang C2-01 s.d. C2-07","aliases":[],"rooms":["C2-01","C2-02","C2-03","C2-04","C2-05","C2-06","C2-07"],"note":"Ruang C2-01 hingga C2-07 ada di blok kiri pada denah. Angka 2 pada kode ruang menunjukkan lantai.","back":[15,70,15],"front":[23,23,17,13,24]}]}]},{"code":"D","depth":26,"floors":[{"label":"Arsitektur","aliases":["prodi arsitektur","ruang seminar","ruang tunggu"],"note":"Prodi Arsitektur mencantumkan lantai ini sebagai alamat kontak. Denah memuat ruang seminar dan ruang tunggu.","back":[11,25,12,13,25,8,6],"front":[]},{"label":"Tiga ruang kuliah","aliases":["ruang kuliah","gudang peralatan"],"note":"Pada denah, tiga ruang kuliah berjajar di satu sisi selasar. Ada gudang peralatan di ujung deret.","back":[11,24,24,25,9,7],"front":[]},{"label":"Empat ruang kuliah","aliases":["ruang kuliah"],"note":"Denah menunjukkan empat ruang kuliah di tepi selasar. Susunannya mirip lantai 4. Cek nomor lantai di gedung.","back":[11,21,20,21,20,7],"front":[]},{"label":"Empat ruang kuliah","aliases":["ruang kuliah"],"note":"Lantai teratas pada denah. Empat ruang kuliah berjajar seperti di lantai 3. Cek nomor lantai di gedung.","back":[11,21,20,21,20,7],"front":[]}]}];
+const wings=[{"code":"A","depth":56,"floors":[{"label":"Administrasi","aliases":["ruang dekan","dekanat","resepsionis"],"note":"Di denah SINAPUS, area administrasi dan ruang dekan berada di sisi berbeda dari lorong tengah.","back":[14,49,21,16],"front":[14,13,13,13,13,13,21]},{"label":"Teknik Informatika","aliases":["informatika","prodi IF","PSTI"],"note":"Prodi Informatika mencantumkan lantai ini sebagai alamat kontak. Denah menunjukkan area luas di satu sisi lorong.","back":[86,14],"front":[14,36,13,12,12,13]},{"label":"Ruang sidang","aliases":["Prof. Morisco","ruang sidang Prof. Morisco","lab komputer"],"rooms":["A3-01","A3-02"],"note":"FT menyebut ruang sidang Prof. Morisco di lantai ini. Pada denah, blok ruang sidang memotong deret ruang.","back":[18,16,16,32,18],"front":[18,16,16,32,18],"cross":[50,82]}]},{"code":"B","depth":50,"floors":[{"label":"Bengkel dan lab","aliases":["lab CNC","lab produksi","lab material"],"note":"Denah menempatkan bengkel bersebelahan dengan lab produksi, berseberangan dengan deretan lab lainnya.","back":[16,9,18,21,22,14],"front":[29,43,14,14]},{"label":"Ruang kuliah B2","aliases":["ruang rapat elektro"],"rooms":["B2-01","B2-02","B2-03","B2-04","B2-05"],"note":"Denah memuat B2-01 sampai B2-04. Arsiran menunjukkan bagian kosong antarlantai di kedua sisi lorong.","back":[8,9,13,-55,15],"front":[9,21,21,-34,15]},{"label":"Lab Elektro","aliases":["lab jaringan komputer","lab telekomunikasi","elektronika digital","listrik dasar","teknik kendali"],"rooms":["B3-01","B3-02","B3-03","B3-04","B3-05","B3-06"],"note":"Pada denah, lab jaringan komputer dan lab telekomunikasi berada di sisi berbeda dari lorong tengah.","back":[9,28,8,22,7,26],"front":[9,21,7,30,7,17,9]}]},{"code":"C","depth":53,"floors":[{"label":"Lab Teknik Sipil","blocks":[{"id":"C1","label":"Lab Struktur dan Kayu","aliases":["lab struktur","lab kayu","laboratorium struktur","laboratorium kayu"],"note":"Pada denah, Lab Struktur dan Lab Kayu ada di blok yang menjorok ke bawah pada gambar.","back":[29,21,21,29],"front":[23,54,13,10]},{"id":"C2","label":"Lab Transportasi","aliases":["lab transport","laboratorium transportasi"],"note":"Lab Transportasi ditandai di blok kanan pada denah. C2 di sini adalah nama blok.","back":[21,49,30],"front":[28,17,27,13,15]},{"id":"C3","label":"Lab Hidrolika","aliases":["laboratorium hidrolika"],"rooms":["C1-01","C1-02"],"note":"Di blok kiri pada denah ada Lab Hidrolika serta ruang C1-01 dan C1-02.","back":[17,69,14],"front":[19,64,17]}]},{"label":"Prodi dan ruang kuliah","blocks":[{"id":"C1","label":"Magister Teknik Sipil","aliases":["mts","s2 teknik sipil","s2 sipil","common room","jurusan teknik sipil"],"rooms":["C2-14"],"note":"Prodi mencantumkan Gedung C lantai 2. Denah menempatkan ruang magister dan C2-14 di blok C1.","back":[23,31,23,23],"front":[15,70,15]},{"id":"C2","label":"Ruang C2-08 s.d. C2-13","aliases":[],"rooms":["C2-08","C2-09","C2-10","C2-11","C2-12","C2-13"],"note":"Di blok kanan, dua ruang memakai label C2-10 pada denah. Cek nomor di gedung.","back":[15,70,15],"front":[23,27,15,12,23]},{"id":"C3","label":"Ruang C2-01 s.d. C2-07","aliases":[],"rooms":["C2-01","C2-02","C2-03","C2-04","C2-05","C2-06","C2-07"],"note":"Ruang C2-01 hingga C2-07 ada di blok kiri pada denah. Angka 2 pada kode ruang menunjukkan lantai.","back":[15,70,15],"front":[23,23,17,13,24]}]}]},{"code":"D","depth":26,"floors":[{"label":"Arsitektur","aliases":["prodi arsitektur","ruang seminar","ruang tunggu"],"rooms":["D1-01 (A)"],"note":"Prodi Arsitektur mencantumkan lantai ini sebagai alamat kontak. Denah memuat ruang seminar dan ruang tunggu.","back":[11,25,12,13,25,8,6],"front":[]},{"label":"Tiga ruang kuliah","aliases":["ruang kuliah","gudang peralatan"],"rooms":["D2-01","D2-02","D2-03 (B)"],"note":"Pada denah, tiga ruang kuliah berjajar di satu sisi selasar. Ada gudang peralatan di ujung deret.","back":[11,24,24,25,9,7],"front":[]},{"label":"Empat ruang kuliah","aliases":["ruang kuliah"],"rooms":["D3-01 (C)","D3-02 (D)","D3-03","D3-04"],"note":"Denah menunjukkan empat ruang kuliah di tepi selasar. Susunannya mirip lantai 4. Cek nomor lantai di gedung.","back":[11,21,20,21,20,7],"front":[]},{"label":"Empat ruang kuliah","aliases":["ruang kuliah"],"note":"Lantai teratas pada denah. Empat ruang kuliah berjajar seperti di lantai 3. Cek nomor lantai di gedung.","back":[11,21,20,21,20,7],"front":[]}]}];
 // Ruang proyeksi terpisah dari peta. Satu lantai tidak mempunyai koordinat WGS84.
 function paintFloor(canvas,wing,floor,active,blockId){
   const width=canvas.clientWidth,height=canvas.clientHeight;
@@ -1255,7 +1411,9 @@ function drawModel(ctx,cam,m){
     }
   }
   const back=t=>t.x*s+t.y*c>0;
-  trees.filter(back).forEach(tree);
+  // Dalam tampak tegak daun tak boleh menutupi bidang lantai yang bisa diketuk.
+  if(cam.pitch===0)trees.forEach(tree);
+  else trees.filter(back).forEach(tree);
   box(w/2+1,d/2+1,0,.65,'#f8f3da','#c2b899','#989786');
   function facade(side){
     const dir=(side?s:c)>0?-1:1;
@@ -1352,7 +1510,7 @@ function drawModel(ctx,cam,m){
       pane(l,base+3.86,-l,base+4,rim);
     }
     if(!side&&admin){
-      // Dinding bernuansa lila, dua kolom warna tanah dan ambang putih.
+      // Palet dan motif dari sampul Tracer Study FT 2024. Sisi sebenarnya belum diketahui.
       for(const sign of [-1,1]){
         const x=sign*w*.259;
         pane(x-.86,.7,x+.86,h+.7,'#b294a7',.16);
@@ -1379,6 +1537,31 @@ function drawModel(ctx,cam,m){
           for(let k=-3;k<=3;k++)pane(k*2-.05,z+.52,k*2+.05,z+1.14,'#414849',.28);
         }
       }
+      // Deret bukaan tegak di bawah lubang angin, dengan bidang tengah yang menjorok.
+      const inset=w*.13;
+      pane(l,8.56,-l,h+.57,'#c8a8be',.29);
+      pane(l,8.48,-l,8.62,'#fff2ea',.3);
+      for(const sign of [-1,1]){
+        for(let j=0;j<5;j++){
+          const x=sign*(inset+1.2+j*2.02);
+          pane(x-.59,9.06,x+.59,11.27,'#efdce0',.31);
+          pane(x-.48,9.17,x+.48,11.27,'#304d53',.32);
+          pane(x-.37,9.23,x+.48,11.04,'#59747c',.33);
+          pane(x-.24,11.59,x+.24,12.02,'#6c545c',.33);
+          pane(x-.17,11.59,x+.24,11.94,'#392e36',.34);
+        }
+        const x=sign*inset;
+        pane(x-.4,4.53,x+.4,11.80,'#f5efe5',.32);
+        pane(x-.4,4.53,x-.25,11.80,'#ac959a',.33);
+      }
+      pane(-inset+.4,4.59,inset-.4,11.8,'#2f4148',.35);
+      for(const z of [4.7,8.65]){
+        pane(-inset+.4,z,inset-.4,z+.44,'#efe4db',.36);
+        pane(-1.65,z+.44,1.65,z+2.93,'#b94836',.36);
+        pane(-1.5,z+.44,1.65,z+2.82,'#d96143',.37);
+        pane(-.06,z+.44,.06,z+2.93,'#993b31',.38);
+      }
+      pane(-inset+.4,11.48,inset-.4,11.8,'#242b31',.38);
     }
     if(!side&&labs){
       // Tiga tonjolan berulang di sisi panjang denah B1. Ketinggiannya ilustratif.
@@ -1470,8 +1653,139 @@ function drawModel(ctx,cam,m){
       poly([p,t,r,q],null,admin?'#ac8a6d':'#d6a27f',cam.scale*.17);
     }
   }
-  trees.filter(t=>!back(t)).forEach(tree);
+  if(cam.pitch!==0)trees.filter(t=>!back(t)).forEach(tree);
   return [at(0,0,peak),at(0,0,0)];
+}
+
+// Kamera di sini hanya untuk membaca tingkat. Posisi jelajah tetap disimpan oleh explore.
+function drawElevation(canvas,model,side,level){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(w<60||h<20)return null;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(canvas.width/w,canvas.height/h);
+  const frame=facadeFrame(model,side,w,h);
+  const {cam,left,right,bottom,step}=frame;
+
+  // Garis tanah ilustrasi, tanpa menggambar jalur atau titik akses.
+  ctx.fillStyle='#bed3a3';
+  ctx.fillRect(0,cam.y-2,w,h);
+  ctx.beginPath();
+  ctx.ellipse(cam.x,cam.y+1,(right-left)*.64,4,0,0,Math.PI*2);
+  ctx.fillStyle='#27442452';
+  ctx.fill();
+  drawModel(ctx,cam,{...model,x:0,y:0});
+
+  const trim=level===model.floors ? .2*cam.scale : 0;
+  const top=bottom-level*step+trim;
+  ctx.fillStyle='#c7fa733b';
+  ctx.fillRect(left,top,right-left,step-trim);
+  ctx.strokeStyle='#153d35';ctx.lineWidth=5;
+  ctx.strokeRect(left,top,right-left,step-trim);
+  ctx.strokeStyle='#c7fa73';ctx.lineWidth=2.5;
+  ctx.strokeRect(left,top,right-left,step-trim);
+  const mid=top+(step-trim)/2;
+  ctx.fillStyle='#103531';
+  ctx.beginPath();
+  ctx.roundRect(left-34,mid-12,25,24,6);
+  ctx.fill();ctx.beginPath();
+  ctx.moveTo(left-11,mid-6);ctx.lineTo(left-3,mid);ctx.lineTo(left-11,mid+6);
+  ctx.fill();
+  ctx.fillStyle='#e7ffb8';
+  ctx.font='bold 14px Arial,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(level,left-21.5,mid+.5);
+  return frame;
+}
+
+function facadeControls(models,wings,onOpen){
+  const dialog=$('elevation'),sides=$('faceSides'),list=$('storeys'),art=$('elevationArt');
+  let model,wing,side,level,frame,queryRoom;
+  function draw(){
+    if(dialog.open)frame=drawElevation(art,model,side,level);
+  }
+  new ResizeObserver(draw).observe(art);
+  function select(next){
+    level=next;
+    const floor=wing.floors[level-1];
+    for(const row of list.children)row.ariaPressed=String(Number(row.dataset.floor)===level);
+    const output=$('roomList');
+    output.replaceChildren();
+    if(floor.rooms){
+      const source=document.createElement('strong');
+      source.textContent='Kode ruang di Prasarana UNRAM';
+      output.append(source);
+      for(const room of floor.rooms){
+        const item=document.createElement(room===queryRoom?'mark':'span');
+        item.textContent=room;
+        output.append(item);
+      }
+    }else output.textContent=floor.note;
+    $('openPlan').textContent='Buka skema lantai '+level;
+    draw();
+  }
+  function look(n){
+    side=n;
+    for(const [i,b] of [...sides.children].entries())b.ariaPressed=String(n===i);
+    draw();
+  }
+  for(const [i,b] of [...sides.children].entries()){
+    b.onclick=()=>look(i);
+    b.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();
+      look((i+(e.key==='ArrowRight'?1:3))%4);
+      sides.children[side].focus();
+    };
+  }
+  function at(e){
+    const rect=art.getBoundingClientRect();
+    return levelAt(frame,e.clientX-rect.left,e.clientY-rect.top);
+  }
+  art.onmousemove=e=>art.style.cursor=at(e)?'pointer':'default';
+  art.onclick=e=>{
+    const hit=at(e);
+    if(hit)select(hit);
+  };
+  $('closeFace').onclick=()=>dialog.close();
+  $('openPlan').onclick=()=>{
+    const room=wing.floors[level-1].rooms?.includes(queryRoom)?queryRoom:undefined;
+    dialog.close();
+    onOpen(wing.code,level,room);
+  };
+  return (target,layer)=>{
+    const id=layer?'ft-'+layer.code.toLowerCase():target.focus;
+    model=models.find(m=>m.id===id);
+    if(!model)return;
+    wing=wings.find(w=>w.code===id.slice(-1).toUpperCase());
+    queryRoom=layer?.room;
+    $('faceTitle').textContent='Fasad Gedung '+wing.code;
+    $('faceLimit').textContent='Ilustrasi nonresmi. Sorotan menunjukkan tingkat saja.'+
+      (wing.code==='D'?' Label D dan C berbeda di peta. Cek papan gedung.':' Letak ruang dan pintu belum dipastikan.');
+    list.replaceChildren();
+    for(let i=model.floors;i>0;i--){
+      const button=document.createElement('button'),num=document.createElement('span');
+      button.dataset.floor=i;
+      num.textContent='Lt. '+i;
+      button.append(num,wing.floors[i-1].label);
+      button.onclick=()=>select(i);
+      button.onkeydown=e=>{
+        if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+        e.preventDefault();
+        const next=e.key==='ArrowUp'?button.previousElementSibling:button.nextElementSibling;
+        if(next){next.focus();next.click()}
+      };
+      list.append(button);
+    }
+    look(target.focus===id?facadeSide(target):0);
+    select(layer?.level||1);
+    dialog.showModal();
+    draw();
+    list.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    dialog.scrollTop=0;
+  };
 }
 
 // Arah dari uraian studi, bukan koordinat titik akses. Lihat docs/sumber.md.
@@ -1807,6 +2121,8 @@ function drawBearing(canvas,models,target,angle){
     $('fromSide').hidden=!target.focus;
     $('compare').hidden=$('browse').hidden=active||!!target.focus||!!layer;
     $('cut').hidden=!layer&&(active||!target.focus);
+    $('frontView').hidden=!!layer||active||!target.focus;
+    $('fromLevel').hidden=!layer||layer.code==='C';
     $('cut').setAttribute('aria-pressed',!!layer);
     $('cut').textContent=layer?'Tutup':'Jelajah lantai';
     $('primary').textContent=active?(step===tour.length-1?'Selesai':'Lanjut'):'Mulai tur';
@@ -1820,6 +2136,12 @@ function drawBearing(canvas,models,target,angle){
       $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level+(block?'   /   Blok '+block:'');
       $('title').textContent=room?'Ruang '+room:floor.label;
       $('copy').textContent=block?floor.note:'Skema · '+floor.note;
+      if(room&&!block){
+        $('copy').textContent='Prasarana UNRAM mencatat '+room+' di lantai '+level+
+          '. Skema menyorot seluruh lantai. Cek letak ruang di gedung.';
+      }
+      if(room==='C1-01')
+        $('copy').textContent='Denah menempatkan C1-01 di lantai 1. Prasarana mencatatnya di lantai 2. Cek papan gedung.';
       $('leave').hidden=!models.some(m=>m.id==='ft-'+code.toLowerCase());
       if(code==='C'){
         $('primary').textContent='Tur A, B, D';
@@ -1828,6 +2150,7 @@ function drawBearing(canvas,models,target,angle){
       }
       $('leave').textContent='Lihat FT '+code;
       $('notice').textContent=code==='A'?'Nonresmi · Posisi A perkiraan':'Nonresmi · Cek lagi di gedung';
+      if(code==='D')$('notice').textContent='Nonresmi · Label C/D berbeda. Cek papan gedung.';
       return;
     }
     const from=above?'Tampak atas':yard?'Dari arah halaman':side>=0?'Dari '+directions[side]:'Tampak serong';
@@ -1916,6 +2239,12 @@ function drawBearing(canvas,models,target,angle){
     };
   }
   $('browse').onclick=()=>openFloor('A',1,$('browse'));
+  const previewFacade=facadeControls(models,wings,(code,level,room)=>
+    openFloor(code,level,$('frontView'),null,room));
+  $('frontView').onclick=$('fromLevel').onclick=()=>{
+    settle();
+    previewFacade(view,layer);
+  };
   $('cut').onclick=()=>layer?closeFloor():openFloor(view.focus.slice(-1).toUpperCase(),1,$('cut'));
   $('primary').onclick=()=>visit(step+1);
   $('leave').onclick=()=>{
@@ -2034,6 +2363,8 @@ function drawBearing(canvas,models,target,angle){
       empty.setAttribute('role','status');
       empty.textContent=request?
         'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
+        /[abd]\s*\d\s*-\s*\d/i.test(finder.value)?
+        'Belum ada hasil. Kode itu belum dipetakan. Ketik awalan seperti B2- untuk melihat pilihan.':
         /gerbang|musala|mushol|mushal|pintu masuk/i.test(finder.value)?
         'Posisi akses belum dipastikan. Coba cari pos satpam untuk melihat B dari timur.':
         'Belum ada hasil. Coba FT B, parkir atau Informatika.';
@@ -2081,7 +2412,8 @@ function drawBearing(canvas,models,target,angle){
   finder.onkeydown=e=>{
     if(e.key==='Enter'){
       e.preventDefault();
-      if(bearingMatches(bearings,finder.value).length>1)
+      if(bearingMatches(bearings,finder.value).length>1||
+        (roomPrefix(finder.value)&&hits.querySelectorAll('button').length>1))
         hits.querySelector('button')?.focus();
       else hits.querySelector('button')?.click();
     }
@@ -2095,7 +2427,7 @@ function drawBearing(canvas,models,target,angle){
     if(next<0)finder.focus();else list[next]?.focus();
   };
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||$('evidence').open||$('guideDialog').open)return;
+    if(e.key!=='Escape'||$('evidence').open||$('guideDialog').open||$('elevation').open)return;
     if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
     else if(!$('atlas').hidden)$('backScene').click();
     else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();

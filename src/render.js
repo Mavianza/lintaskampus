@@ -128,7 +128,9 @@ function drawModel(ctx,cam,m){
     }
   }
   const back=t=>t.x*s+t.y*c>0;
-  trees.filter(back).forEach(tree);
+  // Dalam tampak tegak daun tak boleh menutupi bidang lantai yang bisa diketuk.
+  if(cam.pitch===0)trees.forEach(tree);
+  else trees.filter(back).forEach(tree);
   box(w/2+1,d/2+1,0,.65,'#f8f3da','#c2b899','#989786');
   function facade(side){
     const dir=(side?s:c)>0?-1:1;
@@ -225,7 +227,7 @@ function drawModel(ctx,cam,m){
       pane(l,base+3.86,-l,base+4,rim);
     }
     if(!side&&admin){
-      // Dinding bernuansa lila, dua kolom warna tanah dan ambang putih.
+      // Palet dan motif dari sampul Tracer Study FT 2024. Sisi sebenarnya belum diketahui.
       for(const sign of [-1,1]){
         const x=sign*w*.259;
         pane(x-.86,.7,x+.86,h+.7,'#b294a7',.16);
@@ -252,6 +254,31 @@ function drawModel(ctx,cam,m){
           for(let k=-3;k<=3;k++)pane(k*2-.05,z+.52,k*2+.05,z+1.14,'#414849',.28);
         }
       }
+      // Deret bukaan tegak di bawah lubang angin, dengan bidang tengah yang menjorok.
+      const inset=w*.13;
+      pane(l,8.56,-l,h+.57,'#c8a8be',.29);
+      pane(l,8.48,-l,8.62,'#fff2ea',.3);
+      for(const sign of [-1,1]){
+        for(let j=0;j<5;j++){
+          const x=sign*(inset+1.2+j*2.02);
+          pane(x-.59,9.06,x+.59,11.27,'#efdce0',.31);
+          pane(x-.48,9.17,x+.48,11.27,'#304d53',.32);
+          pane(x-.37,9.23,x+.48,11.04,'#59747c',.33);
+          pane(x-.24,11.59,x+.24,12.02,'#6c545c',.33);
+          pane(x-.17,11.59,x+.24,11.94,'#392e36',.34);
+        }
+        const x=sign*inset;
+        pane(x-.4,4.53,x+.4,11.80,'#f5efe5',.32);
+        pane(x-.4,4.53,x-.25,11.80,'#ac959a',.33);
+      }
+      pane(-inset+.4,4.59,inset-.4,11.8,'#2f4148',.35);
+      for(const z of [4.7,8.65]){
+        pane(-inset+.4,z,inset-.4,z+.44,'#efe4db',.36);
+        pane(-1.65,z+.44,1.65,z+2.93,'#b94836',.36);
+        pane(-1.5,z+.44,1.65,z+2.82,'#d96143',.37);
+        pane(-.06,z+.44,.06,z+2.93,'#993b31',.38);
+      }
+      pane(-inset+.4,11.48,inset-.4,11.8,'#242b31',.38);
     }
     if(!side&&labs){
       // Tiga tonjolan berulang di sisi panjang denah B1. Ketinggiannya ilustratif.
@@ -343,6 +370,6 @@ function drawModel(ctx,cam,m){
       poly([p,t,r,q],null,admin?'#ac8a6d':'#d6a27f',cam.scale*.17);
     }
   }
-  trees.filter(t=>!back(t)).forEach(tree);
+  if(cam.pitch!==0)trees.filter(t=>!back(t)).forEach(tree);
   return [at(0,0,peak),at(0,0,0)];
 }

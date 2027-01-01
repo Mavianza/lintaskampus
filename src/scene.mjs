@@ -166,3 +166,31 @@ export function focusCamera(m,angle,pitch,port){
   const [x,y]=cameraPoint({angle,pitch,scale:k,x:0,y:0},m.x,m.y,high/2);
   return {x:-x+(small?0:50/port.scale),y:-y+(small?19:0)/port.scale,k,angle,pitch,focus:m.id};
 }
+
+// Tampak tegak memakai sumbu dan tinggi yang sama dengan drawModel.
+// Kamera dibatasi pada empat normal dinding supaya tingkat tak saling menutupi.
+export function facadeSide(view){
+  if(view.pitch===1)return 0;
+  return (Math.round(view.angle/(Math.PI/2))%4+4)%4;
+}
+
+export function facadeFrame(model,side,width,height){
+  const elevation=4*model.floors+model.roof;
+  const across=side%2?model.depth:model.width;
+  const scale=Math.min((width-58)/(across+4),(height-18)/elevation);
+  const x=width/2+10,y=(height+elevation*scale)/2;
+  return {
+    cam:{x,y,angle:side*Math.PI/2,pitch:0,scale},
+    left:x-scale*across/2,right:x+scale*across/2,
+    bottom:y-.65*scale,step:4*scale,count:model.floors
+  };
+}
+
+// Batas dua tingkat masuk ke tingkat atas. Atap dan kaki bangunan diabaikan.
+export function levelAt(frame,x,y){
+  if(!frame||x<frame.left||x>frame.right)return null;
+  // Tepi atap menutup 0,20 satuan teratas dari dinding.
+  if(y<frame.bottom-frame.step*frame.count+.2*frame.cam.scale)return null;
+  const level=1+Math.floor((frame.bottom-y)/frame.step);
+  return level>=1&&level<=frame.count?level:null;
+}
