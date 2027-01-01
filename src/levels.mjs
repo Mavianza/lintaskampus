@@ -24,9 +24,12 @@ export function validateLevels(wings,models){
           throw Error('Batas ruang lintas lorong tidak valid');
         if(!Array.isArray(rooms))throw Error('Daftar kode ruang tidak sah');
         for(const room of rooms){
-          if(!/^C[12]-[0-9]{2}$/.test(room)||Number(room[1])!==i+1||codes.has(room))
+          const core=typeof room==='string'&&room.slice(0,5);
+          if(!core||!/^[ABCD][1-4]-(?!00)[0-9]{2}$/.test(core)||
+            (room!==core&&(code!=='D'||!/^ \([A-D]\)$/.test(room.slice(5))))||
+            room[0]!==code||Number(room[1])!==i+1||codes.has(core))
             throw Error('Kode ruang salah lantai atau ganda');
-          codes.add(room);
+          codes.add(core);
         }
       }
     }
@@ -38,7 +41,16 @@ function floorKey(s){
   return s.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^fakultasteknik/,'ft');
 }
 
+// Pertahankan tanda hubung agar B2-0 tidak dibaca sebagai permintaan lantai 20.
+export function roomPrefix(input){
+  const value=input.trim();
+  const parts=value.match(/([abd])\s*([1-4])\s*-\s*([0-9]?)$/i);
+  if(!parts||!/^(?:ft|ruang|r|ftruang|gedung|ftgedung)?$/.test(floorKey(value.slice(0,parts.index))))return '';
+  return parts[1].toUpperCase()+parts[2]+'-'+parts[3];
+}
+
 export function floorRequest(wings,input){
+  if(roomPrefix(input))return null;
   const key=floorKey(input);
   // C1, C2 dan C3 menamai blok pada kedua lembar. "C lt 2" memilih lantai.
   if(/^(?:ft|gedung|teknik|ftgedung)?c[123]$/.test(key))return null;
@@ -50,6 +62,12 @@ export function floorRequest(wings,input){
 
 export function floorMatches(wings,input){
   const q=floorKey(input);
+  const prefix=roomPrefix(input);
+  if(prefix){
+    const code=prefix[0],level=Number(prefix[1]);
+    const rooms=wings.find(w=>w.code===code)?.floors[level-1]?.rooms||[];
+    return rooms.filter(room=>room.startsWith(prefix)).map(room=>({code,level,room,label:'Ruang '+room}));
+  }
   const request=floorRequest(wings,input);
   if(request){
     const {wing,level}=request;
@@ -59,13 +77,18 @@ export function floorMatches(wings,input){
   const asksC=/^(?:ft|gedung|teknik|ftgedung)?c$/.test(q);
   if(!asksC&&(q.length<2||/^(ft|gedung|teknik|ftgedung)[abd]?$/.test(q)))return [];
   const hits=[];
-  const term=q.replace(/^(?:ft|ruang|r|ftruang)([bc][0-9]{3})$/,'$1');
+  const term=q.replace(/^(?:ft|ruang|r|ftruang|gedung|ftgedung)([abcd][0-9]{3}[a-d]?)$/,'$1');
   const namedBlock=q.match(/^(?:ft|gedung|teknik|ftgedung)?(?:blok)?(c[123])(?:(?:lantai|lt)([12]))?$/);
   for(const {code,floors} of wings){
-    floors.forEach(({label,aliases=[],blocks=[]},i)=>{
+    floors.forEach(({label,aliases=[],blocks=[],rooms=[]},i)=>{
       const level=i+1;
       if(asksC){
         if(code==='C')hits.push({code,level,label});
+        return;
+      }
+      const room=rooms.find(r=>floorKey(r)===term||floorKey(r.slice(0,5))===term);
+      if(room){
+        hits.push({code,level,room,label:'Ruang '+room});
         return;
       }
       const matches=t=>floorKey(t).includes(term);

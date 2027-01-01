@@ -14,6 +14,7 @@
       },
       {
         "label": "Ruang sidang", "aliases": ["Prof. Morisco","ruang sidang Prof. Morisco","lab komputer"],
+        "rooms": ["A3-01","A3-02"],
         "note": "FT menyebut ruang sidang Prof. Morisco di lantai ini. Pada denah, blok ruang sidang memotong deret ruang.",
         "back": [18,16,16,32,18], "front": [18,16,16,32,18], "cross": [50,82]
       }
@@ -28,12 +29,14 @@
         "back": [16,9,18,21,22,14], "front": [29,43,14,14]
       },
       {
-        "label": "Ruang kuliah B2", "aliases": ["B2-01","B2-02","B2-03","B2-04","ruang rapat elektro"],
+        "label": "Ruang kuliah B2", "aliases": ["ruang rapat elektro"],
+        "rooms": ["B2-01","B2-02","B2-03","B2-04","B2-05"],
         "note": "Denah memuat B2-01 sampai B2-04. Arsiran menunjukkan bagian kosong antarlantai di kedua sisi lorong.",
         "back": [8,9,13,-55,15], "front": [9,21,21,-34,15]
       },
       {
         "label": "Lab Elektro", "aliases": ["lab jaringan komputer","lab telekomunikasi","elektronika digital","listrik dasar","teknik kendali"],
+        "rooms": ["B3-01","B3-02","B3-03","B3-04","B3-05","B3-06"],
         "note": "Pada denah, lab jaringan komputer dan lab telekomunikasi berada di sisi berbeda dari lorong tengah.",
         "back": [9,28,8,22,7,26], "front": [9,21,7,30,7,17,9]
       }
@@ -96,16 +99,19 @@
     "floors": [
       {
         "label": "Arsitektur", "aliases": ["prodi arsitektur","ruang seminar","ruang tunggu"],
+        "rooms": ["D1-01 (A)"],
         "note": "Prodi Arsitektur mencantumkan lantai ini sebagai alamat kontak. Denah memuat ruang seminar dan ruang tunggu.",
         "back": [11,25,12,13,25,8,6], "front": []
       },
       {
         "label": "Tiga ruang kuliah", "aliases": ["ruang kuliah","gudang peralatan"],
+        "rooms": ["D2-01","D2-02","D2-03 (B)"],
         "note": "Pada denah, tiga ruang kuliah berjajar di satu sisi selasar. Ada gudang peralatan di ujung deret.",
         "back": [11,24,24,25,9,7], "front": []
       },
       {
         "label": "Empat ruang kuliah", "aliases": ["ruang kuliah"],
+        "rooms": ["D3-01 (C)","D3-02 (D)","D3-03","D3-04"],
         "note": "Denah menunjukkan empat ruang kuliah di tepi selasar. Susunannya mirip lantai 4. Cek nomor lantai di gedung.",
         "back": [11,21,20,21,20,7], "front": []
       },

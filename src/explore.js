@@ -205,6 +205,8 @@
     $('fromSide').hidden=!target.focus;
     $('compare').hidden=$('browse').hidden=active||!!target.focus||!!layer;
     $('cut').hidden=!layer&&(active||!target.focus);
+    $('frontView').hidden=!!layer||active||!target.focus;
+    $('fromLevel').hidden=!layer||layer.code==='C';
     $('cut').setAttribute('aria-pressed',!!layer);
     $('cut').textContent=layer?'Tutup':'Jelajah lantai';
     $('primary').textContent=active?(step===tour.length-1?'Selesai':'Lanjut'):'Mulai tur';
@@ -218,6 +220,12 @@
       $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level+(block?'   /   Blok '+block:'');
       $('title').textContent=room?'Ruang '+room:floor.label;
       $('copy').textContent=block?floor.note:'Skema · '+floor.note;
+      if(room&&!block){
+        $('copy').textContent='Prasarana UNRAM mencatat '+room+' di lantai '+level+
+          '. Skema menyorot seluruh lantai. Cek letak ruang di gedung.';
+      }
+      if(room==='C1-01')
+        $('copy').textContent='Denah menempatkan C1-01 di lantai 1. Prasarana mencatatnya di lantai 2. Cek papan gedung.';
       $('leave').hidden=!models.some(m=>m.id==='ft-'+code.toLowerCase());
       if(code==='C'){
         $('primary').textContent='Tur A, B, D';
@@ -226,6 +234,7 @@
       }
       $('leave').textContent='Lihat FT '+code;
       $('notice').textContent=code==='A'?'Nonresmi · Posisi A perkiraan':'Nonresmi · Cek lagi di gedung';
+      if(code==='D')$('notice').textContent='Nonresmi · Label C/D berbeda. Cek papan gedung.';
       return;
     }
     const from=above?'Tampak atas':yard?'Dari arah halaman':side>=0?'Dari '+directions[side]:'Tampak serong';
@@ -314,6 +323,12 @@
     };
   }
   $('browse').onclick=()=>openFloor('A',1,$('browse'));
+  const previewFacade=facadeControls(models,wings,(code,level,room)=>
+    openFloor(code,level,$('frontView'),null,room));
+  $('frontView').onclick=$('fromLevel').onclick=()=>{
+    settle();
+    previewFacade(view,layer);
+  };
   $('cut').onclick=()=>layer?closeFloor():openFloor(view.focus.slice(-1).toUpperCase(),1,$('cut'));
   $('primary').onclick=()=>visit(step+1);
   $('leave').onclick=()=>{
@@ -432,6 +447,8 @@
       empty.setAttribute('role','status');
       empty.textContent=request?
         'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
+        /[abd]\s*\d\s*-\s*\d/i.test(finder.value)?
+        'Belum ada hasil. Kode itu belum dipetakan. Ketik awalan seperti B2- untuk melihat pilihan.':
         /gerbang|musala|mushol|mushal|pintu masuk/i.test(finder.value)?
         'Posisi akses belum dipastikan. Coba cari pos satpam untuk melihat B dari timur.':
         'Belum ada hasil. Coba FT B, parkir atau Informatika.';
@@ -479,7 +496,8 @@
   finder.onkeydown=e=>{
     if(e.key==='Enter'){
       e.preventDefault();
-      if(bearingMatches(bearings,finder.value).length>1)
+      if(bearingMatches(bearings,finder.value).length>1||
+        (roomPrefix(finder.value)&&hits.querySelectorAll('button').length>1))
         hits.querySelector('button')?.focus();
       else hits.querySelector('button')?.click();
     }
@@ -493,7 +511,7 @@
     if(next<0)finder.focus();else list[next]?.focus();
   };
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||$('evidence').open||$('guideDialog').open)return;
+    if(e.key!=='Escape'||$('evidence').open||$('guideDialog').open||$('elevation').open)return;
     if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
     else if(!$('atlas').hidden)$('backScene').click();
     else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();
