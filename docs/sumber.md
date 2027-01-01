@@ -112,3 +112,20 @@ Empat pilihan berikut menggunakan maket yang sama. Panah pada kompas menunjukkan
 **Batas.** Timur dan barat memakai mata angin utama. Hanya sudut dari halaman yang dihitung dari dua koordinat. Posisi gerbang, musala, parkir aktif, titik kumpul terkini dan jalur belum dipastikan. Tidak ada geometri akses baru. Hanya fakta publik yang diringkas. Hak distribusi ulang media belum dipastikan, sehingga aplikasi memakai ilustrasi sendiri. Atribusi dan lisensi ODbL titik A tetap berlaku.
 
 **Pembanding visual.** [Ikhtisar v0.6.0](ft-06.webp) mempertahankan kamera [v0.5.0](ft-05.webp) pada 1366 × 768, putaran 32°, proyeksi 0,52 dan pusat B–D. [Kompas](patokan-06.webp) menempatkan utara di atas dan menampilkan dua gedung dengan proyeksi yang sama. [Cuplikan 390 × 844](patokan-06.gif) dirangkai dari delapan tangkapan antarmuka luring. Selang antarbingkai diatur untuk membaca keterangan.
+
+## Membaca fasad dan kode ruang · 1 Januari 2027 WITA · sesi manual
+
+[Daftar ruang Prasarana Universitas Mataram](https://prasarana.unram.ac.id/index.php/ruang), bagian F khusus Fakultas Teknik, diperiksa pada 1 Januari 2027. Tanggal pemutakhiran daftar tidak tercantum. Kode di bawah menghubungkan ruang dengan gedung dan lantai. Tingkat keyakinan tinggi untuk pasangan yang tertulis, rendah untuk posisi tepat ruang dan penggunaan terkini.
+
+| Gedung dan lantai | Kode pada daftar FT | Cek silang dan batas |
+| --- | --- | --- |
+| A lantai 3 | A3-01, A3-02 | SINAPUS memiliki lembar A3. Belum ada dasar untuk menyamakan salah satu kode dengan nama ruang sidang. |
+| B lantai 2 | B2-01 sampai B2-05 | [Denah B2](https://madewithwisnu.github.io/SINAPUS/assets/img/B2.png) menjadi dasar bentuk skema. B2-05 bersumber dari Prasarana. Skema tidak menambah sekat untuk kode ini. |
+| B lantai 3 | B3-01 sampai B3-06 | [Winaldi, 2022](https://eprints.unram.ac.id/33992/) menyebut koridor B lantai 3 di lingkungan Teknik Elektro. Kode tidak dipasangkan ke laboratorium tertentu. |
+| D lantai 1, 2 dan 3 | D1-01, D2-01 sampai D2-03, D3-01 sampai D3-04 | [Daftar S1 Arsitektur, periode 20252](https://prasarana.unram.ac.id/index.php/jadwal/232011?tahun_akademik=20252) juga memuat D1-01 (A), D2-03 (B), D3-01 (C) dan D3-02 (D). Huruf dalam kurung adalah keterangan tambahan. D4 hanya mengikuti denah SINAPUS. Kode tidak menyelesaikan konflik pin C/D. |
+
+Angka 107 saja pada baris B lantai 1 terlalu ambigu untuk pencarian lintas gedung. Di C, daftar Prasarana memisahkan C2-10A dan C2-10B dan mencantumkan C1-01 dalam baris lantai 2. Ini tidak cukup untuk memadankan tiap kode dengan blok pada dua lembar SINAPUS. Pencarian C tetap membaca lembar denah. C tidak memiliki fasad di peta.
+
+**Tampak tegak.** [Dielektrika, Februari 2018, hlm. 6](https://download.garuda.kemdikbud.go.id/article.php?article=1280541&title=ANALISIS+EFISIENSI+ENERGI+PADA+BANGUNAN+GEDUNG+UNTUK+MENDUKUNG+PROGRAM+KONSERVASI+ENERGI&val=17083#page=6) mendukung sumbu panjang timur–barat A dan B serta arah umum jendela. [Sampul pedoman FT](https://ft.unram.ac.id/wp-content/uploads/2024/06/PedomanPKL.pdf#page=1), arsip UTBK, OSM melalui Mapcarta dan dokumen PPID yang ditemukan belum mengikat foto sisi timur B ke pos dan papan gedung. Sudut kamera, tinggi tiap lantai dan detail fasad mengikuti ilustrasi maket. Kepastian rendah untuk detail fisik dan orientasi D. Tidak ada foto lapangan baru.
+
+**Atribusi.** Fakta kode dan tingkat dipilih dari daftar publik UNRAM. Lisensi penerbitan ulang tabel dan media sumber belum dipastikan. Tidak ada penyalinan gambar, jadwal, data individu atau tata letak situs. Gambar fasad dibuat di perangkat dari model yang sama dengan ikhtisar. Atribusi titik A tetap berlaku.
