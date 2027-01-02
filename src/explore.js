@@ -183,6 +183,8 @@
   }
   // Yang sedang terlihat, untuk tautan dan tombol Kembali.
   function screenState(target=movingTo||view){
+    const orbit=orbitViewer.read();
+    if(orbit)return {orbit};
     if(!$('atlas').hidden)return {places:[start.value,end.value]};
     if(layer)return layer;
     return step>=0?{tour:true}:target;
@@ -312,13 +314,10 @@
     canvas.focus({preventScroll:true});
   }
   bearingGuide(models,bearings,()=>movingTo||view,visitBearing);
-  const openOrbit=orbitControls(models,bearings,bearing=>{
-    selectModel(bearing.id,false,bearing);
-    canvas.focus({preventScroll:true});
-  });
+  const orbitViewer=orbitControls(models,bearings,visitBearing,()=>links.sync(screenState()));
   $('orbit').onclick=()=>{
     settle();
-    openOrbit(view);
+    orbitViewer.open(view);
   };
   function exitTour(){
     const target=saved?.camera||overview||home();
@@ -553,7 +552,11 @@
     hits.hidden=true;
     if(!$('atlas').hidden)$('backScene').click();
     selectModel('');
-    if(target.places){
+    if(target.orbit){
+      settle();
+      $('orbit').focus({preventScroll:true});
+      orbitViewer.open(view,target.orbit);
+    }else if(target.places){
       const [a,b='']=target.places;
       atlas(a);end.value=b;update();draw();
     }else if(target.code)openFloor(target.code,target.level,null,target.block,target.room);

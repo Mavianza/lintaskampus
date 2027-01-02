@@ -72,7 +72,7 @@ function orbitBackdrop(ctx,cam,w,h){
   }
 }
 
-function orbitControls(models,bearings,onApply){
+function orbitControls(models,bearings,onApply,sync){
   const dialog=$('orbitDialog'),canvas=$('orbitArt'),ctx=canvas.getContext('2d');
   const choices=[...$('orbitChoices').children];
   const yardAngle=bearings.find(b=>b.key==='halaman').angle;
@@ -119,9 +119,11 @@ function orbitControls(models,bearings,onApply){
     }
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     const model=models.find(m=>m.id===id);
-    // Pertahankan ruang untuk pemilih patokan di layar pendek.
-    const top=Math.min(h*.4,Math.max(0,(60-h*.11)/.89));
-    const cam=orbitFrame(model,view.angle,view.lift,w,h-top);
+    // Bingkai sudah menyisakan 11% per sisi. Sisakan juga ruang petunjuk dua baris di ponsel.
+    const compact=w<=640;
+    const top=Math.min(h*.3,Math.max(0,(60-h*.11)/(compact?.78:.89)));
+    const bottom=compact?top:0;
+    const cam=orbitFrame(model,view.angle,view.lift,w,h-top-bottom);
     cam.y+=top;
     cam.horizon+=top;
     orbitBackdrop(ctx,cam,w,h);
@@ -140,8 +142,9 @@ function orbitControls(models,bearings,onApply){
   function adjust(next){
     stop();
     $('orbitHint').hidden=true;
-    if(reduce.matches){view=next;draw();return}
+    if(reduce.matches){view=next;draw();sync();return}
     target=next;
+    sync();
     const start=view,when=performance.now();
     const duration=start.lift===next.lift?240:460;
     function tick(time){
@@ -168,13 +171,14 @@ function orbitControls(models,bearings,onApply){
   function reset(){
     stop();
     id=initial.id;
-    view=initial.view;
+    view={angle:initial.angle,lift:initial.lift};
     $('orbitHint').hidden=false;
     draw();
+    sync();
   }
   for(const b of choices)b.onclick=()=>{
     // Rekam sudut yang sedang terlihat, juga saat animasi baru separuh jalan.
-    stop();id=b.dataset.model;draw();
+    stop();id=b.dataset.model;draw();sync();
   };
   $('resetOrbit').onclick=reset;
   menu.onchange=()=>{
@@ -194,7 +198,12 @@ function orbitControls(models,bearings,onApply){
     dialog.close();
     onApply(applied);
   };
-  dialog.onclose=()=>{if(!dialog.open)stop()};
+  dialog.onclose=()=>{
+    if(dialog.open)return;
+    stop();
+    $('orbitToast').textContent='';
+    sync();
+  };
   dialog.onkeydown=e=>{
     if(e.target===menu||e.altKey||e.ctrlKey||e.metaKey)return;
     const v=target||view;
@@ -221,18 +230,23 @@ function orbitControls(models,bearings,onApply){
     if(!scheduled)scheduled=requestAnimationFrame(draw);
   };
   canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{
-    if(drag?.pointer===e.pointerId)drag=null;
+    if(drag?.pointer!==e.pointerId)return;
+    drag=null;
+    sync();
   };
   new ResizeObserver(()=>{if(dialog.open)draw()}).observe(canvas);
-  return outer=>{
+  function open(outer,shared){
     const same=applied&&outer.focus===applied.id&&Math.cos(outer.angle-applied.angle)>1-1e-10&&
       Math.abs(outer.pitch-applied.pitch)<1e-8;
-    initial={id:outer.focus||'ft-b',view:{
+    initial=shared||{
+      id:outer.focus||'ft-b',
       angle:outer.focus?outer.angle:yardAngle,
       lift:same?applied.lift:outer.pitch===1?1:0
-    }};
+    };
     dialog.showModal();
     reset();
     canvas.focus({preventScroll:true});
-  };
+  }
+  // Saat animasi, bagikan tujuan. Saat menggeser, tulis alamat hanya setelah jari dilepas.
+  return {open,read:()=>dialog.open?{id,...(target||view)}:null};
 }

@@ -88,3 +88,10 @@ Paket pembuka menggunakan slot 28 Desember. Versi 0.1.0 menyediakan titik refere
 - Lulus 43/43 tes Node 22 dan pemeriksaan HTML. Chromium 153: `browser.py`, `touch.py`, `facade.py`, `orbit.py` serta `link.py` baru (1366×768, 390×844, 320×640; server lokal dan berkas lokal; cadangan luring). Tidak ada data kampus, pin atau marker penerbit yang berubah.
 - Belum diuji: tombol Kembali dan menu berbagi di ponsel fisik, Safari/Firefox, dan demo GitHub Pages sebelum merge. Belum ada uji pengunjung.
 - Berikutnya: coba tautan dan Kembali di ponsel nyata; lalu lanjutkan verifikasi foto bertanggal untuk sisi timur B dan identitas C/D.
+
+## 2 Januari 2027 WITA · hari 6/30 · v0.10.0 · Codex, sesi manual
+
+- Dari `9bada8c` tanpa PR terbuka. [PR #7](https://github.com/Mavianza/lintaskampus/pull/7) menambahkan [Bagikan di Keliling 3D](docs/bagikan-010.webp). Tautan menyimpan gedung, arah dan tinggi kamera. Saat masuk dari ikhtisar, tombol Kembali di browser kini menutup Keliling 3D. Membuka tautan di tab yang sama tidak lagi mengulang entri riwayat.
+- Lulus build, 45/45 tes Node 24 dan pemeriksaan HTML. Chromium 151 lulus `browser.py`, `touch.py`, `facade.py`, `orbit.py` dan `link.py`. Empat patokan berhasil disalin lewat papan klip Chromium ke tab 390×844 dan dimuat ulang. Uji sentuh mencakup pembatalan serta kegagalan berbagi dan salin. Tombol lolos di 12 ukuran dengan pengurangan gerak. Bingkai menyisakan ruang untuk petunjuk di 320×640.
+- `link.py` juga lulus di Firefox 153 dan WebKit 26.5 pada HTTP lokal dan berkas langsung. Cadangan luring diuji dengan server mati pada ketiga mesin. Simulasi `set_offline` menyebabkan galat internal di WebKit sehingga hanya diaktifkan di Chromium dan Firefox.
+- Menu berbagi sistem memakai simulasi. Chromium 151 kadang tidak mengirim `click` saat tes mengetuk tepat setelah usapan cepat. Enam percobaan lulus dengan jeda 400 ms di tes. Belum ada uji ponsel fisik atau Safari iOS. Berikutnya uji kirim setelah menggeser, batal dan Kembali di perangkat nyata. Verifikasi lapangan sisi timur B dan identitas C/D masih terbuka. Data kampus, 11 pin dan marker penerbit tetap.
