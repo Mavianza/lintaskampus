@@ -1,5 +1,5 @@
 // Ruang proyeksi terpisah dari peta. Satu lantai tidak mempunyai koordinat WGS84.
-function paintFloor(canvas,wing,floor,active,blockId){
+function paintFloor(canvas,wing,floor,active,blockId,room){
   const width=canvas.clientWidth,height=canvas.clientHeight;
   if(!width||!height)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -44,15 +44,19 @@ function paintFloor(canvas,wing,floor,active,blockId){
       shape([[a,t+x-a,.1],[z,t+x-z,.1]],null,'#edf7ef',.39);
     }
   };
-  function blocks(row,top,bottom,left,span,rear,selected){
+  const marked=[];
+  function blocks(part,top,bottom,left,span,rear,selected){
+    const key=rear?'back':'front',row=part[key];
     let edge=left+span;
-    for(const weight of [...row].reverse()){
+    for(let i=row.length-1;i>=0;i--){
+      const weight=row[i];
       const start=edge-Math.abs(weight)*span/100;
       const bridge=floor.cross&&start===floor.cross[0];
       if(bridge&&!rear){edge=start;continue}
       const l=start+.25,r=edge-.25,t=top+.22,b=(bridge?d:bottom)-.22;
       if(weight<0)voidZone(l,t+.5,r,b-.5);
       else{
+        if(selected&&room&&part.roomRows?.[key][i]===room)marked.push({l,t,r,b});
         flat(l,t,r,b,0,selected?'#f4d299':'#e2d5bf');
         wall(l,t,r,t+.8,rear?4.6:1.35);
         wall(r-.7,t+(rear?0:1),r,b);
@@ -72,8 +76,8 @@ function paintFloor(canvas,wing,floor,active,blockId){
     const pathTop=y+(gallery?h-6:h*.39), pathBottom=y+(gallery?h:h*.61);
     plate(x,y,x+w,y+h,selected);
     flat(x,pathTop,x+w,pathBottom,.03,aqua);
-    blocks(part.back,y,pathTop,x,w,true,selected);
-    if(!gallery)blocks(part.front,pathBottom,y+h,x,w,false,selected);
+    blocks(part,y,pathTop,x,w,true,selected);
+    if(!gallery)blocks(part,pathBottom,y+h,x,w,false,selected);
     else{
       for(let k=0;k<=12;k++){
         const u=k*8.26;
@@ -82,8 +86,26 @@ function paintFloor(canvas,wing,floor,active,blockId){
       shape([[0,d,1.1],[100,d,1.1]],null,'#405d51',.38);
     }
   }
+  function highlight(){
+    if(!marked.length)return;
+    for(const {l,t,r,b} of marked){
+      shape([[l,t,3],[r,t,3],[r,b,3],[l,b,3]],'#c8f875','#103531',1.8/scale);
+    }
+    // Satu nomor untuk kedua bidang C2-10. Jangan menyiratkan pembagian A/B.
+    const {r,t,b}=marked[0];
+    const [x,y]=at((marked.at(-1).l+r)/2,(t+b)/2,3);
+    const size=Math.min(17,Math.max(11,scale*3.8))/scale;
+    ctx.beginPath();
+    ctx.arc(x,y,size*.91,0,Math.PI*2);
+    ctx.fillStyle='#103531';ctx.fill();
+    ctx.strokeStyle='#fffefa';ctx.lineWidth=1.5/scale;ctx.stroke();
+    ctx.fillStyle='#fffefa';ctx.font='bold '+size+'px Arial, sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(room.slice(3,5),x,y+.06*size);
+  }
   if(!split){
     drawPart(floor,0,0,100,d,active);
+    highlight();
     return;
   }
   // Ketiga blok berbagi penghubung berbentuk T. Label tetap tegak pada layar.
@@ -104,6 +126,7 @@ function paintFloor(canvas,wing,floor,active,blockId){
     const selected=active&&blockId===id;
     if(selected){
       shape([[x, y,4.9],[x+w,y,4.9],[x+w,y+h,2.9],[x,y+h,2.9],[x,y,4.9]],null,'#0a5547',1.7/scale);
+      if(marked.length)continue;
     }
     const [u,v]=at(x+w/2,y+h/2,1.9);
     ctx.beginPath();
@@ -116,6 +139,7 @@ function paintFloor(canvas,wing,floor,active,blockId){
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(id,u,v+.07*font);
   }
+  highlight();
   return (px,py)=>{
     const u=(px-(width-extent*scale)/2)/scale;
     const v=(py-(height-tall*scale)/2)/scale;
@@ -155,7 +179,8 @@ function floorControls(wings,onSelect){
     if(!wing)return;
     for(const button of list.children){
       const level=Number(button.dataset.level);
-      const hit=paintFloor(button.firstElementChild,wing,wing.floors[level-1],button.ariaPressed==='true',selected.block);
+      const hit=paintFloor(button.firstElementChild,wing,wing.floors[level-1],button.ariaPressed==='true',
+        selected.block,selected.room);
       if(hit)partAt.set(button,hit);
     }
   }
@@ -199,6 +224,8 @@ function floorControls(wings,onSelect){
     for(const b of list.children)b.ariaPressed=String(Number(b.dataset.level)===level);
     redraw();
     const floor=wing.floors[level-1];
+    $('chooseRoom').hidden=!(floor.blocks||[floor]).some(part=>part.rooms?.length);
+    $('chooseRoom').onclick=()=>pickRoom(floor,layer,onSelect);
     return floor.blocks?.find(b=>b.id===block)||floor;
   };
 }

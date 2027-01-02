@@ -31,6 +31,10 @@
       {
         "label": "Ruang kuliah B2", "aliases": ["ruang rapat elektro"],
         "rooms": ["B2-01","B2-02","B2-03","B2-04","B2-05"],
+        "roomRows": {
+          "back": [null,null,null,null,"B2-04"],
+          "front": [null,"B2-01","B2-02",null,"B2-03"]
+        },
         "note": "Denah memuat B2-01 sampai B2-04. Arsiran menunjukkan bagian kosong antarlantai di kedua sisi lorong.",
         "back": [8,9,13,-55,15], "front": [9,21,21,-34,15]
       },
@@ -63,6 +67,10 @@
           {
             "id": "C3", "label": "Lab Hidrolika",
             "aliases": ["laboratorium hidrolika"], "rooms": ["C1-01","C1-02"],
+            "roomRows": {
+              "back": ["C1-02",null,"C1-01"],
+              "front": [null,null,null]
+            },
             "note": "Di blok kiri pada denah ada Lab Hidrolika serta ruang C1-01 dan C1-02.",
             "back": [17,69,14], "front": [19,64,17]
           }
@@ -75,18 +83,30 @@
             "id": "C1", "label": "Magister Teknik Sipil",
             "aliases": ["mts","s2 teknik sipil","s2 sipil","common room","jurusan teknik sipil"],
             "rooms": ["C2-14"],
+            "roomRows": {
+              "back": [null,null,"C2-14",null],
+              "front": [null,null,null]
+            },
             "note": "Prodi mencantumkan Gedung C lantai 2. Denah menempatkan ruang magister dan C2-14 di blok C1.",
             "back": [23,31,23,23], "front": [15,70,15]
           },
           {
             "id": "C2", "label": "Ruang C2-08 s.d. C2-13",
             "aliases": [], "rooms": ["C2-08","C2-09","C2-10","C2-11","C2-12","C2-13"],
+            "roomRows": {
+              "back": ["C2-12",null,"C2-13"],
+              "front": ["C2-08","C2-09","C2-10","C2-10","C2-11"]
+            },
             "note": "Di blok kanan, dua ruang memakai label C2-10 pada denah. Cek nomor di gedung.",
             "back": [15,70,15], "front": [23,27,15,12,23]
           },
           {
             "id": "C3", "label": "Ruang C2-01 s.d. C2-07",
             "aliases": [], "rooms": ["C2-01","C2-02","C2-03","C2-04","C2-05","C2-06","C2-07"],
+            "roomRows": {
+              "back": ["C2-06",null,"C2-07"],
+              "front": ["C2-01","C2-02","C2-03","C2-04","C2-05"]
+            },
             "note": "Ruang C2-01 hingga C2-07 ada di blok kiri pada denah. Angka 2 pada kode ruang menunjukkan lantai.",
             "back": [15,70,15], "front": [23,23,17,13,24]
           }
