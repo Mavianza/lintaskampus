@@ -12,6 +12,8 @@
   <strong>LintasKampus</strong><span>Universitas Mataram</span>
   <button id="openAtlas"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg>11 lokasi</button>
   <button id="backScene" hidden>← Jelajah FT</button>
+  <button id="share" aria-label="Bagikan tampilan ini" title="Bagikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H4v10h16V11h-2"/></svg></button>
+  <div id="toast" role="status"></div>
   <button id="about" aria-label="Sumber dan batas data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5h-1M12 7v.5"/></svg></button>
 </header>
 <div id="explore" role="main" aria-label="Jelajah Fakultas Teknik">
@@ -247,7 +249,10 @@ const wings=@@WINGS@@;
 @@BEARINGS@@
 @@GUIDE@@
 @@ORBIT@@
+@@LINK@@
+@@SHARE@@
 @@EXPLORE@@
 </script>
+<script>if(location.protocol.startsWith('http'))navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

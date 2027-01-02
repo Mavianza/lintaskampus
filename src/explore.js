@@ -8,7 +8,7 @@
   const home=()=>homeView(narrow());
   let layer=null,returnTo=null;
   const presentFloor=floorControls(wings,(code,level,block)=>openFloor(code,level,null,block));
-  let view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
+  let links=null,view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
   let overview=null,beforeSky=null;
   const directions=['selatan','barat','utara','timur'];
   const conflict='Arsip UNRAM menyebut D. Di dekat titik ini OSM menandai C. Cek papan nama di lokasi.';
@@ -181,7 +181,18 @@
     button.setAttribute('aria-label',label+' di '+side+' dengan arah kamera yang sama');
     button.onclick=()=>show(focusView(other.id,target.angle,target.pitch));
   }
+  // Yang sedang terlihat, untuk tautan dan tombol Kembali.
+  function screenState(target=movingTo||view){
+    if(!$('atlas').hidden)return {places:[start.value,end.value]};
+    if(layer)return layer;
+    return step>=0?{tour:true}:target;
+  }
   function describe(target=movingTo||view){
+    fillPanel(target);
+    // describe dipanggil sebelum kamera bergerak, jadi pakai tujuan, bukan view.
+    links?.sync(screenState(target));
+  }
+  function fillPanel(target){
     showNeighbour(target);
     const code=target.focus.slice(-1).toUpperCase();
     const angle=target.angle/(Math.PI/2);
@@ -434,7 +445,7 @@
     $('explore').hidden=true;$('openAtlas').hidden=true;
     $('atlas').hidden=false;$('backScene').hidden=false;
     if(id){start.value=id;end.value='';$('query').value='';update()}
-    draw();$('backScene').focus();
+    draw();links.sync(screenState());$('backScene').focus();
   }
   $('openAtlas').onclick=()=>atlas();
   $('compare').onclick=()=>{
@@ -444,8 +455,10 @@
   $('backScene').onclick=()=>{
     $('atlas').hidden=true;$('backScene').hidden=true;
     $('explore').hidden=false;$('openAtlas').hidden=false;
-    render();(layer?$('cut'):canvas).focus();
+    render();links.sync(screenState());(layer?$('cut'):canvas).focus();
   };
+  // Pilihan di daftar lokasi diproses app.js lebih dulu, lalu alamat mengikuti.
+  for(const type of ['click','change'])$('atlas').addEventListener(type,()=>links.sync(screenState()));
   function results(){
     hits.replaceChildren();hits.hidden=false;
     const matching=search(destinations,finder.value);
@@ -520,12 +533,34 @@
     const next=list.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
     if(next<0)finder.focus();else list[next]?.focus();
   };
+  function stepBack(){
+    const dialog=document.querySelector('dialog[open]');
+    if(dialog)dialog.close();
+    else if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
+    else if(!$('atlas').hidden)$('backScene').click();
+    else if(layer)closeFloor();
+    else if(step>=0||(movingTo||view).focus)exitTour();
+    else if((movingTo||view).pitch===1)$('sky').click();
+  }
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
-    if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
-    else if(!$('atlas').hidden)$('backScene').click();
-    else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();
+    // Esc di tampak atas tidak mengubah apa pun, seperti sebelumnya.
+    if(hits.hidden&&$('atlas').hidden&&!layer&&step<0&&!(movingTo||view).focus)return;
+    stepBack();
   });
+  function openScreen(target){
+    document.querySelector('dialog[open]')?.close();
+    hits.hidden=true;
+    if(!$('atlas').hidden)$('backScene').click();
+    selectModel('');
+    if(target.places){
+      const [a,b='']=target.places;
+      atlas(a);end.value=b;update();draw();
+    }else if(target.code)openFloor(target.code,target.level,null,target.block,target.room);
+    else if(target.tour)visit(0);
+    else if(target.top)$('sky').click();
+    else if(target.focus)selectModel(target.focus,false,target.angle===undefined?null:target);
+  }
   for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
     if(!$('finder').contains(e.target))hits.hidden=true;
   });
@@ -541,5 +576,7 @@
     }
     else render();
   }).observe(canvas);
+  links=linking(()=>screenState(),openScreen,stepBack,{models,wings,places:destinations});
   describe();render();
+  links.start();
 })();

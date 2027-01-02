@@ -12,6 +12,12 @@ Kenali Gedung A, B dan D Fakultas Teknik Universitas Mataram dari arah kedatanga
 2. Tekan **Keliling 3D**. Dari arah halaman depan FT, lihat dua sisi B sekaligus. Buka pilihan patokan di atas gambar. Coba **Dekat pos satpam** lalu **Parkir motor**. Perhatikan posisi A di petunjuk bawah saat arah pandang berbalik.
 3. Pilih **Dari udara**. Bandingkan empat bagian atap B dengan atap datar **FT D**, lalu pilih **FT A → Sejajar mata**. Tombol **Lihat di peta** membawa gedung dan arah itu ke maket. **Kembali** atau Esc membatalkan perubahan.
 
+### Membagikan tampilan
+
+Tombol **Bagikan** di kanan atas menyalin tautan ke layar yang sedang terbuka: gedung beserta arah kamera, skema lantai atau kode ruang, tampak atas, tur, atau pasangan lokasi. Contoh: [`#lantai/B/2/B2-05`](https://mavianza.github.io/lintaskampus/#lantai/B/2/B2-05). Di ponsel, menu berbagi bawaan perangkat dipakai bila tersedia. Dari berkas ZIP, tautan mengarah ke demo publik. Muat ulang mempertahankan layar. Posisi geser dan zoom, Keliling 3D, serta dialog tidak ikut dalam tautan.
+
+Tombol **Kembali** di ponsel atau browser menutup dialog atau naik satu tingkat, dan baru keluar dari halaman utama aplikasi. Demo web yang sudah pernah dibuka tetap bisa dimuat tanpa sinyal.
+
 ### Mengitari gedung
 
 Geser mendatar untuk memutar kamera. Tarik ke bawah untuk naik atau ke atas untuk turun. Tombol melengkung memutar 30° sekali tekan. Panah kiri dan kanan pada keyboard memutar pandangan, panah atas dan bawah mengubah ketinggian. **Sudut awal** atau Home memulihkan gedung dan sudut saat masuk. Ketika pemilih patokan mendapat fokus, tombol panah memilih opsi di dalamnya.
@@ -83,7 +89,7 @@ Gunakan Tab untuk berpindah kontrol. Saat gambar lantai mendapat fokus, gunakan 
 
 ## Batas cakupan
 
-Versi 0.8.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
+Versi 0.9.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
 
 **A adalah perkiraan.** Lokasi relatif di utara B mengacu pada [OpenStreetMap melalui Mapcarta](https://mapcarta.com/id/W177273023) dan publikasi kampus. Titik A © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), disertakan terpisah dari arsip UTBK. Lingkaran jingga menunjukkan sudut kamera virtual. Keterangan parkir dan pos berdasarkan studi 2023. Akses saat ini perlu diperiksa di lokasi.
 
@@ -110,6 +116,7 @@ npm run check
 - `data/levels.json` menyimpan ringkasan tiap lantai dan alias pencarian. Bobot baris menyatakan proporsi ilustrasi, tanpa koordinat. `src/levels.mjs` memvalidasi skema serta mencocokkan nama dan nomor. `src/stack.js` menggambar tiap lapis pada tombol Canvas. Untuk C, pengecekan titik sentuh membalik proyeksi dari alas hingga puncak dinding supaya sisi yang terlihat juga dapat dipilih. Posisi blok hanya berlaku di gambar.
 - `src/facade.js` menampilkan model yang sama dengan proyeksi tegak di kamera terpisah. `facadeFrame` dan `levelAt` di `src/scene.mjs` memetakan tinggi sentuhan ke tingkat. Blok C dan kode tingkat A/B/D divalidasi di `src/levels.mjs`. Validator menolak kode ganda, salah gedung atau salah lantai sebelum build, termasuk kode D yang hanya berbeda keterangan dalam kurung.
 - `src/orbit.mjs` menghitung proyeksi perspektif dan membingkai sudut atap, dinding dan kanopi. Kamera mengitari satu gedung dari tinggi 1,65 satuan model hingga elevasi 60°. `src/render.js` memakai ulang geometri maket dan menggambar bagian bawah atap sebelum dinding saat kamera rendah. `src/orbit.js` mengatur gerak, arah, pilihan patokan dan pemulihan. `src/orbit.css` mengatur tampilan layar penuh. Canvas digambar ulang ketika kamera atau ukuran berubah, dengan rasio piksel maksimum 2.
+- `src/link.mjs` menulis dan memvalidasi alamat setelah `#`. `src/share.js` menangani riwayat, tombol Kembali dan Bagikan. `sw.js` menyimpan satu salinan halaman demo dengan jaringan didahulukan; berkas lokal tidak memakainya.
 - `scripts/build.mjs` menyatukan data dan kode menjadi HTML mandiri. Pemeriksaan gagal bila HTML tidak sinkron dengan sumber.
 - `tests/*.test.mjs` menguji logika tanpa browser. Untuk uji antarmuka gunakan Python 3, Playwright dan Chromium.
 
@@ -120,6 +127,7 @@ python tests/browser.py
 python tests/touch.py
 python tests/facade.py
 python tests/orbit.py
+python tests/link.py
 ```
 
 Jika menggunakan Chromium terpisah, isi variabel lingkungan `LK_CHROMIUM` dengan lokasi executable. `LK_SHOTS` memilih direktori tangkapan layar.

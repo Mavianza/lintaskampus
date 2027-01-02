@@ -24,6 +24,8 @@ const parts = {
   RENDER: read('src/render.js'),
   FACADE: read('src/facade.js'),
   EXPLORE: read('src/explore.js'),
+  LINK: read('src/link.mjs').replace(/^export /gm,''),
+  SHARE: read('src/share.js'),
   GEO: read('src/geo.mjs').replace(/^export /gm,''),
   DATA: JSON.stringify(data).replaceAll('<','\\u003c'),
   APP: read('src/app.js')

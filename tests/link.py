@@ -1,0 +1,135 @@
+"""Tautan bagikan, tombol Kembali dan cadangan luring demo, lewat server lokal."""
+import os
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+errors = []
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+web = f'http://127.0.0.1:{server.server_port}/index.html'
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.getenv('LK_CHROMIUM'))
+    for base in [web, (root / 'index.html').as_uri()]:
+        for width, height in [(1366, 768), (390, 844), (320, 640)]:
+            context = browser.new_context(viewport={'width': width, 'height': height},
+                                          reduced_motion='reduce', service_workers='block')
+            page = context.new_page()
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.set_default_timeout(6000)
+
+            def title():
+                return page.inner_text('#title')
+
+            def hashed():
+                return page.evaluate('location.hash')
+
+            def back():
+                page.evaluate('setTimeout(()=>history.back())')
+                page.wait_for_timeout(150)
+
+            def fresh(suffix):
+                page.goto('about:blank')
+                page.goto(base + suffix)
+
+            page.goto('about:blank')
+            page.goto(base)
+            assert hashed() == '' and page.is_visible('#share')
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+
+            # Kembali turun satu tingkat, lalu keluar hanya dari ikhtisar.
+            page.click('#ft-b')
+            assert hashed().startswith('#ft-b/')
+            page.click('#cut')
+            assert hashed() == '#lantai/B/1'
+            back()
+            assert page.is_hidden('#inside') and title() == 'Gedung B'
+            back()
+            assert title() == 'Fakultas Teknik' and hashed() == ''
+            assert page.url.startswith(base)
+            page.click('#sky')
+            assert hashed() == '#atas'
+            back()
+            assert page.get_attribute('#sky', 'aria-pressed') == 'false'
+            page.click('#openAtlas')
+            page.select_option('#end', 'ft-d')
+            assert hashed() == '#lokasi/ft-b/ft-d'
+            back()
+            assert page.is_hidden('#atlas') and hashed() == ''
+            page.click('#primary')
+            assert hashed() == '#tur'
+            back()
+            assert title() == 'Fakultas Teknik'
+            # Dialog yang terbuka ditutup lebih dulu, layar di bawahnya tetap.
+            page.click('#ft-b')
+            page.click('#orbit')
+            back()
+            assert page.is_hidden('#orbitDialog') and title() == 'Gedung B'
+            back()
+            assert title() == 'Fakultas Teknik'
+            back()
+            assert page.url == 'about:blank'
+
+            # Muat dari tautan, lalu Kembali tetap di dalam aplikasi.
+            fresh('#lantai/B/2/B2-05')
+            assert title() == 'Ruang B2-05' and hashed() == '#lantai/B/2/B2-05'
+            page.reload()
+            assert title() == 'Ruang B2-05'
+            back()
+            assert page.is_hidden('#inside') and page.url.startswith(base)
+            fresh('#ft-b/270/16')
+            assert title() == 'Gedung B' and 'pos satpam' in page.inner_text('#copy')
+            fresh('#lantai/C/2/C3')
+            assert page.locator('#blocks [aria-pressed=true]').inner_text() == 'C3'
+            fresh('#lokasi/ft-b/ft-d')
+            assert page.is_visible('#atlas') and '118 m' in page.inner_text('#measure')
+            # Tautan baru di tab yang sama mengganti layar, termasuk dari daftar lokasi.
+            page.evaluate("location.hash='#ft-d'")
+            page.wait_for_timeout(150)
+            assert page.is_hidden('#atlas') and title() == 'Gedung D'
+            # Gagal: tautan asing membuka ikhtisar tanpa galat.
+            for bad in ['#ft-z', '#lantai/B/9', '#%E0%A4%A']:
+                fresh(bad)
+                assert title() == 'Fakultas Teknik' and hashed() == '', bad
+
+            # Bagikan: berkas lokal memberi alamat demo, server memberi alamat sendiri.
+            fresh('#lantai/A/2')
+            page.evaluate("""() => {
+                navigator.share=undefined;
+                Object.defineProperty(navigator,'clipboard',{configurable:true,
+                  value:{writeText:async s=>{window.copied=s}}});
+            }""")
+            page.click('#share')
+            expected = base if base.startswith('http') else 'https://mavianza.github.io/lintaskampus/'
+            assert page.evaluate('window.copied') == expected + '#lantai/A/2'
+            assert page.is_visible('#toast') and page.inner_text('#toast') == 'Tautan disalin'
+            context.close()
+            print(f'{width}×{height} {base.split(":")[0]} tautan, Kembali dan Bagikan OK')
+
+    # Demo web: setelah satu kunjungan, halaman tetap terbuka saat luring.
+    context = browser.new_context()
+    page = context.new_page()
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(web)
+    page.evaluate('navigator.serviceWorker.ready')
+    page.reload()
+    server.shutdown()
+    server.server_close()
+    context.set_offline(True)
+    page.goto(web + '#ft-b')
+    page.reload()
+    assert page.inner_text('#title') == 'Gedung B'
+    print('Cadangan luring demo OK')
+    browser.close()
+assert not errors, errors
