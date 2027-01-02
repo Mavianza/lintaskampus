@@ -1,16 +1,31 @@
 # LintasKampus · UNRAM
 
-Kenali gedung Fakultas Teknik Universitas Mataram dari rumah, cari kode ruang lalu ketuk lantai pada fasad untuk melihat skemanya.
+Kenali Gedung A, B dan D Fakultas Teknik Universitas Mataram dari arah kedatangan, bandingkan atapnya, lalu cari lantai tujuan dari rumah.
 
-[Coba demo](https://mavianza.github.io/lintaskampus/) · [Unduh ZIP](https://github.com/Mavianza/lintaskampus/archive/refs/heads/main.zip) · [Cuplikan di ponsel](docs/fasad-07.gif) · [Progres](PROGRESS.md)
+[Coba demo](https://mavianza.github.io/lintaskampus/) · [Unduh ZIP](https://github.com/Mavianza/lintaskampus/archive/refs/heads/main.zip) · [Cuplikan di ponsel](docs/keliling-08.gif) · [Progres](PROGRESS.md)
 
-![Fasad Gedung A dari selatan dengan sorotan di lantai 2 dan pilihan untuk membuka skema](docs/fasad-a-07.webp)
+![Gedung B dari tenggara di Keliling 3D dengan pilihan arah halaman depan FT](docs/keliling-08.webp)
 
 ## Coba dalam 30 detik
 
 1. Buka demo atau ekstrak ZIP dan buka `index.html` di folder utama. Aplikasi bisa berjalan luring tanpa login.
-2. Pilih **FT A → Lihat fasad**. Ketuk lantai tengah atau tekan **Lt. 2**. Informatika mencantumkan lantai ini sebagai alamat kontak. Ganti sisi pandang, lalu pilih **Buka skema lantai 2**. Tekan **Tutup** untuk kembali ke sudut semula.
-3. Coba ketik `B2-` lalu pilih **Ruang B2-05**. Tekan **Fasad** untuk melihat tingkatnya dari luar. Pilih **Timur**, lalu ketuk lantai paling atas. Daftar berubah menjadi kode B3. Pilih tingkat lain atau tutup dengan Esc.
+2. Tekan **Keliling 3D**. Dari arah halaman depan FT, lihat dua sisi B sekaligus. Buka pilihan patokan di atas gambar. Coba **Dekat pos satpam** lalu **Parkir motor**. Perhatikan posisi A di petunjuk bawah saat arah pandang berbalik.
+3. Pilih **Dari udara**. Bandingkan empat bagian atap B dengan atap datar **FT D**, lalu pilih **FT A → Sejajar mata**. Tombol **Lihat di peta** membawa gedung dan arah itu ke maket. **Kembali** atau Esc membatalkan perubahan.
+
+### Mengitari gedung
+
+Geser mendatar untuk memutar kamera. Tarik ke bawah untuk naik atau ke atas untuk turun. Tombol melengkung memutar 30° sekali tekan. Panah kiri dan kanan pada keyboard memutar pandangan, panah atas dan bawah mengubah ketinggian. **Sudut awal** atau Home memulihkan gedung dan sudut saat masuk. Ketika pemilih patokan mendapat fokus, tombol panah memilih opsi di dalamnya.
+
+Titik jingga menunjukkan posisi kamera terhadap gedung. Utara di atas. Teks **dari timur** berarti kamu memandang ke barat. Pilihan patokan membawa kamera ke tinggi mata dan sudut yang mengacu pada studi tahun 2023 atau 2024. Jika sudut atau ketinggian sudah berubah, nama patokan dilepas. Keempat pilihan memakai data yang sama dengan kompas **Patokan FT**.
+
+**Batas ilustrasi.** Mode ini menampilkan satu gedung dengan latar ilustratif. Posisi kamera, jarak, pepohonan, bidang tanah dan bentuk fasad merupakan perkiraan. Kamera dapat melewati sudut yang belum diketahui aksesnya. Periksa papan nama setempat untuk membedakan C dan D. [Sumber dan tingkat kepastian](docs/sumber.md).
+
+![Atap datar Gedung D dari udara dan peringatan tentang nama C dan D](docs/udara-08.webp)
+
+### Dari fasad ke skema lantai
+
+1. Di peta, pilih **FT A → Lihat fasad**. Ketuk lantai tengah atau tekan **Lt. 2**. Informatika mencantumkan lantai ini sebagai alamat kontak. Ganti sisi pandang, lalu pilih **Buka skema lantai 2**. Tekan **Tutup** untuk kembali ke sudut semula.
+2. Coba ketik `B2-` lalu pilih **Ruang B2-05**. Tekan **Fasad** untuk melihat tingkatnya dari luar. Pilih **Timur**, lalu ketuk lantai paling atas. Daftar berubah menjadi kode B3. Pilih tingkat lain atau tutup dengan Esc. [Cuplikan fasad di ponsel](docs/fasad-07.gif).
 
 ![B2-05 ditemukan pada lantai 2 FT B. Garis membentang sepanjang lantai yang dipilih](docs/fasad-b-07.webp)
 
@@ -33,7 +48,7 @@ Kamu juga bisa langsung mencari `pos satpam`, `halaman FT`, `parkir mobil` atau 
 
 **Cara membaca kompas.** Titik jingga menunjukkan sisi kamera. Pos dan parkir mengacu pada [uraian tahun 2023](https://jurnal.unram.ac.id/index.php/pepadu/en/article/download/3653/1856#page=6). Arah dari halaman dihitung dari titik ukur dalam [studi tahun 2024](docs/sumber.md). Panah hanya menunjukkan arah pandang. Posisi gerbang, jalur masuk, dan penggunaan area saat ini belum terverifikasi. Jika mencari `gerbang`, kamu akan melihat batas data dan tetap di posisi semula.
 
-![Maket FT dengan atap datar D, satu limasan A dan empat bagian atap B](docs/ft-07.webp)
+![Maket FT dengan atap datar D, satu limasan A dan empat bagian atap B](docs/ft-08.webp)
 
 ### Membandingkan atap
 
@@ -68,7 +83,7 @@ Gunakan Tab untuk berpindah kontrol. Saat gambar lantai mendapat fokus, gunakan 
 
 ## Batas cakupan
 
-Versi 0.7.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
+Versi 0.8.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
 
 **A adalah perkiraan.** Lokasi relatif di utara B mengacu pada [OpenStreetMap melalui Mapcarta](https://mapcarta.com/id/W177273023) dan publikasi kampus. Titik A © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), disertakan terpisah dari arsip UTBK. Lingkaran jingga menunjukkan sudut kamera virtual. Keterangan parkir dan pos berdasarkan studi 2023. Akses saat ini perlu diperiksa di lokasi.
 
@@ -94,8 +109,9 @@ npm run check
 - `src/bearings.mjs` menyimpan empat arah historis dan alias terpisah dari lokasi. Fungsi `relativeSide` memproyeksikan vektor antargedung ke sumbu mendatar kamera. Bila komponen mendatar tidak melebihi setengah panjang vektor, pintasan samping disembunyikan. Ini ambang tampilan. `src/guide.js` menggambar pratinjau dengan model yang sudah ada dan memakai sudut terdekat saat berpindah melalui `src/explore.js`.
 - `data/levels.json` menyimpan ringkasan tiap lantai dan alias pencarian. Bobot baris menyatakan proporsi ilustrasi, tanpa koordinat. `src/levels.mjs` memvalidasi skema serta mencocokkan nama dan nomor. `src/stack.js` menggambar tiap lapis pada tombol Canvas. Untuk C, pengecekan titik sentuh membalik proyeksi dari alas hingga puncak dinding supaya sisi yang terlihat juga dapat dipilih. Posisi blok hanya berlaku di gambar.
 - `src/facade.js` menampilkan model yang sama dengan proyeksi tegak di kamera terpisah. `facadeFrame` dan `levelAt` di `src/scene.mjs` memetakan tinggi sentuhan ke tingkat. Blok C dan kode tingkat A/B/D divalidasi di `src/levels.mjs`. Validator menolak kode ganda, salah gedung atau salah lantai sebelum build, termasuk kode D yang hanya berbeda keterangan dalam kurung.
+- `src/orbit.mjs` menghitung proyeksi perspektif dan membingkai sudut atap, dinding dan kanopi. Kamera mengitari satu gedung dari tinggi 1,65 satuan model hingga elevasi 60°. `src/render.js` memakai ulang geometri maket dan menggambar bagian bawah atap sebelum dinding saat kamera rendah. `src/orbit.js` mengatur gerak, arah, pilihan patokan dan pemulihan. `src/orbit.css` mengatur tampilan layar penuh. Canvas digambar ulang ketika kamera atau ukuran berubah, dengan rasio piksel maksimum 2.
 - `scripts/build.mjs` menyatukan data dan kode menjadi HTML mandiri. Pemeriksaan gagal bila HTML tidak sinkron dengan sumber.
-- `tests/places.test.mjs`, `tests/scene.test.mjs`, `tests/bearings.test.mjs`, `tests/levels.test.mjs` dan `tests/facade.test.mjs` menguji logika tanpa browser. Untuk uji antarmuka opsional gunakan Python 3, Playwright dan Chromium.
+- `tests/*.test.mjs` menguji logika tanpa browser. Untuk uji antarmuka gunakan Python 3, Playwright dan Chromium.
 
 ```sh
 python -m pip install playwright
@@ -103,11 +119,14 @@ python -m playwright install chromium
 python tests/browser.py
 python tests/touch.py
 python tests/facade.py
+python tests/orbit.py
 ```
 
 Jika menggunakan Chromium terpisah, isi variabel lingkungan `LK_CHROMIUM` dengan lokasi executable. `LK_SHOTS` memilih direktori tangkapan layar.
 
 **Jaminan versi ini**
+
+Di ukuran layar yang sama, **Kembali** atau Esc di Keliling 3D mempertahankan posisi, gedung, pergeseran dan zoom peta sebelumnya, termasuk jika putaran belum selesai. Saat beralih A/B/D, kamera mempertahankan arah dan ketinggian relatif yang sedang terlihat. Ukuran gambar menyesuaikan gedung. **Lihat di peta** membawa arah ke proyeksi peta yang berbeda. Jika langsung membuka Keliling 3D lagi, ketinggian semula ikut dipulihkan.
 
 Mengubah sisi atau tingkat di pratinjau fasad lalu menekan Esc memulihkan layar sebelumnya. Memilih **Buka skema** membawa tingkat yang disorot. Ketukan atap dan pencarian kode yang tidak ditemukan seperti `B2-06` tidak memilih lantai lain. Saat ukuran layar tetap, menutup skema dari fasad mengembalikan kamera luar yang sama.
 
@@ -121,14 +140,17 @@ Saat ukuran layar tetap, **Ikhtisar** atau Esc di tampak dekat mengembalikan sud
 
 Keluar atau menyelesaikan tur lewat tombol pada ukuran layar yang sama memulihkan posisi, skala, sudut dan tampilan lantai sebelumnya. Memperbesar diagram tidak mengubah jarak dua titik. Jarak dihitung dari koordinat sumber, terpisah dari transformasi tampilan. Dataset dengan ID ganda atau koordinat di luar radius validasi 2,5 km dari pusat acuan ditolak sebelum penulisan HTML.
 
-**Hasil uji v0.7.0**
+**Hasil uji v0.8.0**
+
+- Lulus 40/40 tes Node 24 dan pemeriksaan HTML. Uji bingkai perspektif mencakup tiga gedung, 72 arah, tujuh ketinggian dan empat rasio layar. Uji lain memeriksa cakrawala, satu putaran penuh, batas gerak, ukuran nol, input tidak valid dan kecocokan patokan.
+- Chromium 158 luring di 1366×768 dan simulasi sentuh 390×844 menguji geser, keempat patokan, A/B/D, pemilih keyboard, Esc, kembali dari tampak atas, pencarian FT B dan FT D secara terpisah, serta perpindahan ke peta dan kembali ke perspektif. Uji desktop menyela animasi saat berganti gedung. Simulasi ponsel memakai pengurangan gerak. Tombol dan pemilih patokan terjangkau untuk A/B/D di 12 ukuran, termasuk 844×390.
 
 - Dalam Chromium 158 luring, pengujian pada 1366×768 dan simulasi sentuh 390×844 masing-masing memeriksa 40 pilihan tingkat di gambar (10 tingkat × 4 sisi), 12 ketukan atap dan pembukaan 10 skema dari fasad. Uji mencakup Esc, panah, peringatan C1-01, pencarian bertahap B2-05, B2-06 yang belum dipetakan serta D3-01 (C). Dialog fasad D muat di 12 ukuran dari 320×640 sampai 1366×768.
 
 - Pada 1366×768 dan 390×844, keempat patokan, pertukaran sisi kiri/kanan, pintasan A/B, pratinjau dengan keyboard, Esc, pencarian ambigu, permintaan gerbang yang belum dipetakan, dan pemulihan dua tahap lulus. Ponsel simulasi memakai pengurangan gerak.
 - Pada uji sentuh Chromium, dialog terbuka melewati 12 ukuran layar dari 320×640 hingga 1366×768. Seluruh kontrol dialog dapat disentuh tanpa menggulir. Pindah dari halaman ke A, kembali ke ikhtisar dan memilih parkir motor diuji di 390×844.
 
-- Node.js 24 lulus 35/35 tes dan pemeriksaan sinkronisasi HTML. Pemeriksaan mencakup proyeksi kiri dan kanan, batas sudut kompas, penolakan sudut salah, arah halaman ke B, pola atap, ketukan dekat sudut dan di luar atap pada delapan putaran dan dua skala, 16 kode ruang Gedung C, alias, kode ganda atau blok hilang, kesalahan lintas lantai, batas maket di delapan sudut dan pembandingan jarak dengan rumus haversine. Selisih di bawah 0,1 m untuk koordinat katalog hanya menggambarkan kesesuaian perhitungan.
+- Pemeriksaan regresi mencakup proyeksi kiri dan kanan, batas sudut kompas, penolakan sudut salah, arah halaman ke B, pola atap, ketukan dekat sudut dan di luar atap pada delapan putaran dan dua skala, 16 kode ruang Gedung C, alias, kode ganda atau blok hilang, kesalahan lintas lantai, batas maket di delapan sudut dan pembandingan jarak dengan rumus haversine. Selisih di bawah 0,1 m untuk koordinat katalog hanya menggambarkan kesesuaian perhitungan.
 - Chromium 158 luring pada 1366×768 dan 390×844 lulus untuk 12 lantai, ketukan di enam kombinasi lantai dan blok Gedung C, peringatan C2-10, pencarian gagal, keyboard, tur, pemulihan kamera dan lantai, 15 kombinasi maket dan sudut pandang, pemulihan dari tampak atas setelah pencarian lantai yang tidak tersedia, pilihan sisi dan tur, serta 110 pasangan lokasi pada empat skala per ukuran. Pengurangan gerakan diuji di layar kecil.
 - Tiga label maket di delapan sudut pada kedua proyeksi, pemilih sisi, peta kecil dan kontrol blok C juga diuji pada 320×640, 360×740, 901×681 dan 1024×768. Ini simulasi ukuran layar. Uji perangkat fisik, kunjungan lapangan dan uji dengan pengunjung belum dilakukan.
 

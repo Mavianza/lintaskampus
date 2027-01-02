@@ -40,23 +40,29 @@ function drawModel(ctx,cam,m){
   const {width:w,depth:d,floors,bays}=m;
   const admin=m.facade==='portico',labs=m.facade==='projecting';
   const h=floors*4, peak=h+m.roof;
-  const at=(x,y,z=0)=>cameraPoint(cam,m.x+x,m.y+y,z);
+  const eye=cam.eye;
+  const at=eye?(x,y,z=0)=>orbitPoint(cam,x,y,z):(x,y,z=0)=>cameraPoint(cam,m.x+x,m.y+y,z);
   const s=Math.sin(cam.angle),c=Math.cos(cam.angle);
   const poly=(points,color,stroke,width=1)=>{
     ctx.beginPath();
-    for(const p of points)ctx.lineTo(...at(...p));
+    for(const p of points){
+      const [x,y]=at(...p);
+      ctx.lineTo(x,y);
+    }
     if(color){ctx.closePath();ctx.fillStyle=color;ctx.fill()}
     if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
   };
   const rect=(x,y,a,b,z,color)=>poly([[x,y,z],[a,y,z],[a,b,z],[x,b,z]],color);
   function box(a,b,lo,hi,top,front,side){
     const x=s>0?-a:a,y=c>0?-b:b;
-    poly([[-a,y,lo],[a,y,lo],[a,y,hi],[-a,y,hi]],front);
-    poly([[x,-b,lo],[x,b,lo],[x,b,hi],[x,-b,hi]],side);
-    rect(-a,-b,a,b,hi,top);
+    if(eye&&eye[2]<lo)rect(-a,-b,a,b,lo,'#4a4543');
+    if(!eye||Math.abs(eye[1])>b)poly([[-a,y,lo],[a,y,lo],[a,y,hi],[-a,y,hi]],front);
+    if(!eye||Math.abs(eye[0])>a)poly([[x,-b,lo],[x,b,lo],[x,b,hi],[x,-b,hi]],side);
+    if(!eye||eye[2]>hi)rect(-a,-b,a,b,hi,top);
   }
   function oval(x,y,z,r,t,color){
-    ctx.beginPath();ctx.ellipse(...at(x,y,z),r*cam.scale,t*cam.scale,0,0,Math.PI*2);
+    const [u,v,k=cam.scale]=at(x,y,z);
+    ctx.beginPath();ctx.ellipse(u,v,r*k,t*k,0,0,Math.PI*2);
     ctx.fillStyle=color;ctx.fill();
   }
   let seed=941+(labs?42:admin?27:88);
@@ -71,13 +77,23 @@ function drawModel(ctx,cam,m){
     if(i<18&&Math.abs(x)<a*.55||i>=18&&Math.abs(y)<d*.43)continue;
     trees.push({x:x+rnd()*3-1.5,y:y+rnd()*3-1.5,height,palm:i%4===0||i===1||i===19||i===24});
   }
+  if(eye){
+    // Dinding tetap terlihat saat pohon ilustratif tepat di antara kamera dan gedung.
+    for(const t of trees){
+      const front=-(t.x*s+t.y*c);
+      t.opacity=Math.min(1,Math.max(0,1-front/7+Math.max(0,cam.pitch)*7));
+    }
+    trees.sort((p,q)=>(q.x-p.x)*s+(q.y-p.y)*c);
+  }
   ctx.save();
   const lawn=new Path2D();
-  for(const [x,y] of baseOutline([{x:0,y:0,width:w,depth:d}]))lawn.lineTo(...at(x,y));
-  lawn.closePath();ctx.clip(lawn);
-  const grass=ctx.createLinearGradient(...at(-a,b),...at(a,-b));
-  grass.addColorStop(0,'#8cb779');grass.addColorStop(1,'#cadf96');
-  ctx.fillStyle=grass;ctx.fill(lawn);
+  if(!eye){
+    for(const [x,y] of baseOutline([{x:0,y:0,width:w,depth:d}]))lawn.lineTo(...at(x,y));
+    lawn.closePath();ctx.clip(lawn);
+    const grass=ctx.createLinearGradient(...at(-a,b),...at(a,-b));
+    grass.addColorStop(0,'#8cb779');grass.addColorStop(1,'#cadf96');
+    ctx.fillStyle=grass;ctx.fill(lawn);
+  }
   for(let i=0;i<260;i++){
     const x=(rnd()*2-1)*(a-1.5),y=(rnd()*2-1)*(b-1.5);
     if(Math.abs(x)>w/2+2||Math.abs(y)>d/2+2)
@@ -87,15 +103,20 @@ function drawModel(ctx,cam,m){
   {
     const x=w/2+1,y=d/2+1;
     poly([[-x,-y],[x,-y],[x,y],[x-6,y+5],[-x-6,y+5],[-x-6,-y+5]],'#20473742');
-    for(const {x,y,height:t} of trees){
-      oval(x-1.6,y+1,.02,t*.55,t*.31*cam.pitch,'#1a472e40');
-      oval(x,y,.02,1.6,1.6*cam.pitch,'#355e3c40');
+    for(const {x,y,height:t,opacity=1} of trees){
+      ctx.globalAlpha=opacity;
+      const tilt=eye?Math.max(.035,cam.pitch):cam.pitch;
+      oval(x-1.6,y+1,.02,t*.55,t*.31*tilt,'#1a472e40');
+      oval(x,y,.02,1.6,1.6*tilt,'#355e3c40');
     }
   }
   ctx.restore();
-  function tree({x,y,height:t,palm}){
+  function tree({x,y,height:t,palm,opacity=1}){
+    if(!opacity)return;
+    ctx.save();
+    ctx.globalAlpha=opacity;
     const r=t*.31;
-    const line=(a,b,color,k)=>poly([a,b],null,color,k*cam.scale);
+    const line=(a,b,color,k)=>poly([a,b],null,color,k*(eye?at(...a)[2]:cam.scale));
     line([x,y,0],[x,y,t],'#745f45',.43);
     if(palm){
       if(cam.scale>7){
@@ -126,10 +147,14 @@ function drawModel(ctx,cam,m){
         oval(x+radius*.55,y+.22,z+.2,radius*.57,radius*.61,palette[i]);
       }
     }
+    ctx.restore();
   }
-  const back=t=>t.x*s+t.y*c>0;
+  // Pada perspektif miring, pohon di seberang dinding bisa lebih dekat daripada
+  // pusat gedung. Hanya dahulukan pohon yang terhalang dari sisi kamera.
+  const outside=(p,q,edge)=>p>edge&&q>edge||p<-edge&&q<-edge;
+  const back=t=>eye?!(outside(t.x,eye[0],w/2)||outside(t.y,eye[1],d/2)):t.x*s+t.y*c>0;
   // Dalam tampak tegak daun tak boleh menutupi bidang lantai yang bisa diketuk.
-  if(cam.pitch===0)trees.forEach(tree);
+  if(!eye&&cam.pitch===0)trees.forEach(tree);
   else trees.filter(back).forEach(tree);
   box(w/2+1,d/2+1,0,.65,'#f8f3da','#c2b899','#989786');
   function facade(side){
@@ -185,7 +210,7 @@ function drawModel(ctx,cam,m){
         pane(x-.13,.7,x+.24,4.25,'#ddd9cc',2.5);
       }
       pane(-canopy,4.1,canopy,4.54,'#e9e4da',2.88);
-      slab(4.56,canopy,2.88,'#868780');
+      slab(4.56,canopy,2.88,eye&&eye[2]<4.5?'#645c55':'#868780');
       return;
     }
     for(let i=0;i<floors;i++){
@@ -302,16 +327,44 @@ function drawModel(ctx,cam,m){
     }
     pane(l,h-.24,-l,h+.65,'#27292342',0);
   }
-  if(cam.pitch<1){facade(true);facade(false)}
   const z=h+1;
   const roofs=roofLayout(m);
   const {u,v,flat}=roofs[0];
-  if(flat){
+  // Di bawah teritis, lukis atap dari atas ke bawah sebelum dinding.
+  // Di atasnya, urutan berbalik. Setiap lapisan yang lebih dekat menutupi yang jauh.
+  const below=eye&&eye[2]<h+.65;
+  if(below)roof();
+  if(cam.pitch<1){
+    if(!eye||Math.abs(eye[0])>w/2)facade(true);
+    if(!eye||Math.abs(eye[1])>d/2)facade(false);
+  }
+  if(!below)roof();
+  function roof(){
+    if(flat)return deckRoof();
+    roofs.sort((a,b)=>(b.x-a.x)*s+(b.y-a.y)*c);
+    if(!eye){
+      box(w/2+1.6,d/2+1.6,h+.45,z,'#4e433d',admin?'#f6eade':'#554744',admin?'#cbc8c3':'#393435');
+      roofs.forEach(hip);
+      return;
+    }
+    const trim=[
+      [1.25,h+.26,h+.59,'#403638','#615755','#443f3e'],
+      [1.53,h+.59,h+.87,'#514340','#fff2dd','#d4c6b8'],
+      [1.6,h+.87,z,'#4e433d','#493631','#322f2c']
+    ];
+    const band=([r,...rest])=>box(w/2+r,d/2+r,...rest);
+    if(eye[2]<z)roofs.forEach(hip);
+    trim.filter(t=>t[1]>eye[2]).reverse().forEach(band);
+    trim.filter(t=>t[1]<=eye[2]).forEach(band);
+    if(eye[2]>=z)roofs.forEach(hip);
+  }
+  function deckRoof(){
     // Pelat dan bibir beton hanya memberi kedalaman visual pada atap datar.
     const deck=peak-.65;
     box(u,v,h+.45,peak,'#fcf8e9','#d6d4c8','#a7aca5');
+    if(eye&&eye[2]<=peak)return;
     const a=u-.36,b=v-.36;
-    const surface=ctx.createLinearGradient(...at(-a,b,deck),...at(a,-b,deck));
+    const surface=ctx.createLinearGradient(...at(-a,b,deck).slice(0,2),...at(a,-b,deck).slice(0,2));
     surface.addColorStop(0,'#97a6a3');
     surface.addColorStop(.65,'#b5bfba');
     surface.addColorStop(1,'#d4d8ce');
@@ -336,11 +389,6 @@ function drawModel(ctx,cam,m){
     rect(dx*a,-v,dx*u,v,peak,'#eeeade');
     poly([[-u,dy*v,h+.5],[u,dy*v,h+.5],[u,dy*v,peak],[-u,dy*v,peak]],'#d6d4c8');
     poly([[dx*u,-v,h+.5],[dx*u,v,h+.5],[dx*u,v,peak],[dx*u,-v,peak]],'#a7aca5');
-  }else{
-    box(w/2+1.6,d/2+1.6,h+.45,z,'#4e433d',admin?'#f6eade':'#554744',admin?'#cbc8c3':'#393435');
-    // Lukis limasan terjauh dahulu agar jurai depan menutup atap di belakangnya.
-    roofs.sort((a,b)=>(b.x-a.x)*s+(b.y-a.y)*c);
-    for(const roof of roofs)hip(roof);
   }
   function hip({x,y,u,v,peak}){
     const ridge=u-v*.8;
@@ -370,6 +418,6 @@ function drawModel(ctx,cam,m){
       poly([p,t,r,q],null,admin?'#ac8a6d':'#d6a27f',cam.scale*.17);
     }
   }
-  if(cam.pitch!==0)trees.filter(t=>!back(t)).forEach(tree);
+  if(eye||cam.pitch!==0)trees.filter(t=>!back(t)).forEach(tree);
   return [at(0,0,peak),at(0,0,0)];
 }

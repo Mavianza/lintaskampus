@@ -13,7 +13,9 @@ const parts = {
   LEVELS: read('src/levels.mjs').replace(/^export /gm,''),
   WINGS: JSON.stringify(wings).replaceAll('<','\\u003c'),
   STACK: read('src/stack.js'),
-  CSS: read('src/style.css')+'\n'+read('src/explore.css'),
+  CSS: ['style','explore','orbit'].map(name=>read('src/'+name+'.css')).join('\n'),
+  ORBIT_GEOMETRY: read('src/orbit.mjs').replace(/^export /gm,''),
+  ORBIT: read('src/orbit.js'),
   BEARINGS: read('src/bearings.mjs').replace(/^export /gm,''),
   GUIDE: read('src/guide.js'),
   SCENE: read('src/scene.mjs').replace(/^export /gm,''),
@@ -26,7 +28,10 @@ const parts = {
   DATA: JSON.stringify(data).replaceAll('<','\\u003c'),
   APP: read('src/app.js')
 };
-const html = read('src/index.html').replace(/@@(CSS|GEO|DATA|APP|BEARINGS|GUIDE|SCENE|FACADE|LANDMARKS|MODELS|RENDER|EXPLORE|LEVELS|WINGS|STACK)@@/g, (_,key)=>parts[key]);
+const html = read('src/index.html').replace(/@@([A-Z_]+)@@/g, (_,key)=>{
+  if(!Object.hasOwn(parts,key))throw Error('Bagian templat tidak dikenal: '+key);
+  return parts[key];
+});
 if(process.argv.includes('--check')){
   if(read('index.html')!==html) throw Error('index.html perlu dibangun ulang dengan npm run build');
 }else writeFileSync(new URL('../index.html',import.meta.url),html);

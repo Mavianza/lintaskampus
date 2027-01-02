@@ -44,7 +44,7 @@
   function placeLocator(){
     const el=$('locator');
     if(narrow())$('info').insertBefore(el,$('blurb'));
-    else $('board').insertBefore(el,$('cut'));
+    else $('board').insertBefore(el,$('viewTools'));
   }
   placeLocator();
   function locate(m){return [80+m.x*.95,90-m.y*.95]}
@@ -84,7 +84,7 @@
     drawBase(ctx,cam,outlines.get(view.focus));
     hotspots=[];
     const origin=canvas.getBoundingClientRect();
-    const blocked=['finder','compass','nav','cut','sky','info'].filter(id=>!$(id).hidden).map(id=>{
+    const blocked=['finder','compass','nav','viewTools','sky','info'].filter(id=>!$(id).hidden).map(id=>{
       const r=$(id).getBoundingClientRect();
       return {left:r.left-origin.x,top:r.top-origin.y,right:r.right-origin.x,bottom:r.bottom-origin.y};
     });
@@ -206,6 +206,8 @@
     $('compare').hidden=$('browse').hidden=active||!!target.focus||!!layer;
     $('cut').hidden=!layer&&(active||!target.focus);
     $('frontView').hidden=!!layer||active||!target.focus;
+    $('orbit').hidden=!!layer||active;
+    $('viewTools').hidden=active;
     $('fromLevel').hidden=!layer||layer.code==='C';
     $('cut').setAttribute('aria-pressed',!!layer);
     $('cut').textContent=layer?'Tutup':'Jelajah lantai';
@@ -299,6 +301,14 @@
     canvas.focus({preventScroll:true});
   }
   bearingGuide(models,bearings,()=>movingTo||view,visitBearing);
+  const openOrbit=orbitControls(models,bearings,bearing=>{
+    selectModel(bearing.id,false,bearing);
+    canvas.focus({preventScroll:true});
+  });
+  $('orbit').onclick=()=>{
+    settle();
+    openOrbit(view);
+  };
   function exitTour(){
     const target=saved?.camera||overview||home();
     layer=saved?.layer||null;
@@ -511,7 +521,7 @@
     if(next<0)finder.focus();else list[next]?.focus();
   };
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||$('evidence').open||$('guideDialog').open||$('elevation').open)return;
+    if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
     if(!hits.hidden){hits.hidden=true;(layer?$('cut'):canvas).focus()}
     else if(!$('atlas').hidden)$('backScene').click();
     else if(layer)closeFloor();else if(step>=0||view.focus)exitTour();
