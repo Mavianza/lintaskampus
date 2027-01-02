@@ -32,6 +32,12 @@ def exercise(browser, mobile):
         page.wait_for_function('document.querySelector("#orbitArt").dataset.moving==="no"')
         return json.loads(art.get_attribute('data-view'))
 
+    def check_link(pose):
+        mode, model, angle, lift = page.url.split('#')[1].split('/')
+        assert mode == 'keliling' and model == pose['id']
+        assert abs(math.remainder(float(angle) - math.degrees(pose['angle']), 360)) < .00001
+        assert abs(float(lift)/100 - pose['lift']) < 1e-7
+
     def snap(name):
         if shots:
             page.mouse.move(1, 1)
@@ -60,6 +66,8 @@ def exercise(browser, mobile):
     snap('awal')
     tap('#orbit')
     start = view()
+    check_link(start)
+    entries = page.evaluate('history.length')
     assert start['id'] == 'ft-b' and start['lift'] == 0
     assert 'tenggara' in page.inner_text('#orbitTitle') and 'halaman' in page.inner_text('#orbitCue')
     assert art.evaluate('el=>el===document.activeElement')
@@ -87,15 +95,40 @@ def exercise(browser, mobile):
     assert view() == start
     gesture()
     moved = view()
+    check_link(moved)
     assert moved['angle'] > start['angle'] and 0 < moved['lift'] < 1
     assert page.input_value('#orbitBearing') == ''
     snap('geser')
+    if mobile:
+        # Simulasi API sistem. Membatalkan berbagi tidak boleh menyalin diam-diam.
+        page.evaluate("""() => {
+            navigator.share=async data=>{window.shared=data.url};
+            Object.defineProperty(navigator,'clipboard',{configurable:true,
+              value:{writeText:async s=>{window.copied=s}}});
+        }""")
+        tap('#shareOrbit')
+        url = 'https://mavianza.github.io/lintaskampus/#' + page.url.split('#')[1]
+        assert page.evaluate('window.shared') == url
+        page.evaluate("navigator.share=async()=>{throw new DOMException('Batal','AbortError')}; void 0")
+        tap('#shareOrbit')
+        assert page.evaluate('window.copied') is None and page.is_hidden('#orbitToast')
+        page.evaluate("navigator.share=async()=>{throw new DOMException('Ditolak','NotAllowedError')}; void 0")
+        tap('#shareOrbit')
+        assert page.evaluate('window.copied') == url and page.is_visible('#orbitToast')
+        snap('bagikan')
+        page.evaluate("navigator.clipboard.writeText=async()=>{throw Error('Ditolak')}; void 0")
+        prompts = []
+        page.once('dialog', lambda dialog: (prompts.append(dialog.default_value), dialog.dismiss()))
+        tap('#shareOrbit')
+        assert prompts == [url] and page.is_hidden('#orbitToast')
+        assert view() == moved
     for key, code, side, cue in [('pos', 'b', 'timur', 'kananmu'),
                                  ('motor', 'b', 'barat', 'kirimu'),
                                  ('mobil', 'a', 'timur', 'perkiraan'),
                                  ('halaman', 'b', 'tenggara', '2024')]:
         page.select_option('#orbitBearing', key)
         current = view()
+        check_link(current)
         assert current['id'] == 'ft-' + code and current['lift'] == 0
         assert page.input_value('#orbitBearing') == key
         assert side in page.inner_text('#orbitTitle') and cue in page.inner_text('#orbitCue')
@@ -115,6 +148,8 @@ def exercise(browser, mobile):
     page.keyboard.press('ArrowRight')
     assert math.isclose(view()['angle'], start['angle'])
     tap('#closeOrbit')
+    page.wait_for_function("!location.hash")
+    assert page.evaluate('history.length') == entries
     assert camera() == original
     assert page.evaluate('document.activeElement.id') == 'orbit'
 
@@ -138,6 +173,7 @@ def exercise(browser, mobile):
         assert half[1] == 'yes'
         page.wait_for_timeout(510)
         assert view() == dict(half[0], id='ft-d')
+        check_link(view())
     tap('#orbitLeft')
     page.keyboard.press('Escape')
     assert page.is_hidden('#orbitDialog') and camera() == saved
@@ -150,6 +186,7 @@ def exercise(browser, mobile):
     assert math.isclose(target['angle'], start['angle'] - math.pi/6) and target['lift'] == 1
     tap('#applyOrbit')
     scene = camera()
+    assert '#ft-d/' in page.url
     assert scene['focus'] == 'ft-d' and math.isclose(scene['pitch'], .86)
     assert math.isclose(math.cos(scene['angle'] - target['angle']), 1)
     assert 'OSM' in page.inner_text('#copy')

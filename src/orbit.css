@@ -25,7 +25,9 @@ html:has(#orbitDialog[open]){overflow:hidden}
 #orbitArt{position:absolute;inset:0;display:block;width:100%;height:100%;
   touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
 #orbitArt:active{cursor:grabbing}
-#orbitHint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);pointer-events:none;
+#orbitToast:empty{padding:0}
+#orbitToast:not(:empty)+#orbitHint{display:none}
+#orbitHint,#orbitToast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);pointer-events:none;
   width:max-content;max-width:94%;text-align:center;text-wrap:balance;padding:8px 12px;line-height:1.4;
   border-radius:8px;background:#13352ff2;color:white;font-size:14px}
 .orbitBar{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto auto;
@@ -40,6 +42,9 @@ html:has(#orbitDialog[open]){overflow:hidden}
 #orbitDialog #orbitControls button[aria-pressed=true]{background:#123f3a;color:white;text-decoration:underline;text-underline-offset:4px}
 #orbitDialog :is(#orbitLeft,#orbitRight){padding:0}
 #eyeLevel{margin-left:8px}
+.orbitActions{display:flex;gap:8px}
+#orbitDialog .orbitActions button:focus-visible{outline-color:#103531}
+#orbitDialog #shareOrbit:active{background:#102a29}
 #orbitDialog #applyOrbit{background:var(--lime);color:var(--pine);padding:0 22px}
 #orbitDialog #applyOrbit:hover{background:#afe958}
 @media(max-width:1250px){
@@ -53,6 +58,10 @@ html:has(#orbitDialog[open]){overflow:hidden}
   #orbitTitle{font-size:21px}
   #orbitCue{font-size:14px}
   #orbitNote{margin-left:72px}
+}
+@media(min-width:641px) and (max-width:1100px){
+  #orbitDialog #shareOrbit{padding:0}
+  #shareOrbit span{display:none}
 }
 @media(max-width:900px){
   .orbitBar{grid-template-columns:1fr auto;padding:12px 18px max(12px,env(safe-area-inset-bottom));gap:10px}
@@ -75,6 +84,7 @@ html:has(#orbitDialog[open]){overflow:hidden}
   #orbitControls{display:grid;grid-template-columns:44px 44px 1.16fr 1fr}
   #eyeLevel{margin-left:0}
   #orbitDialog #orbitControls button{font-size:13px;padding-inline:2px}
+  #orbitDialog #applyOrbit{flex:1;padding-inline:6px}
   #orbitNote{font-size:12px;text-wrap:balance;text-align:center}
   #orbitTitle{font-size:19px}
   .orbitReadout{gap:6px}

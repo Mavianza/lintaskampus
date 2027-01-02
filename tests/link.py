@@ -20,7 +20,9 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 web = f'http://127.0.0.1:{server.server_port}/index.html'
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=os.getenv('LK_CHROMIUM'))
+    engine = os.getenv('LK_BROWSER', 'chromium')
+    browser = p[engine].launch(executable_path=os.getenv('LK_' + engine.upper()))
+    print(engine, browser.version)
     for base in [web, (root / 'index.html').as_uri()]:
         for width, height in [(1366, 768), (390, 844), (320, 640)]:
             context = browser.new_context(viewport={'width': width, 'height': height},
@@ -79,7 +81,7 @@ with sync_playwright() as p:
             back()
             assert title() == 'Fakultas Teknik'
             back()
-            assert page.url == 'about:blank'
+            page.wait_for_url('about:blank')
 
             # Muat dari tautan, lalu Kembali tetap di dalam aplikasi.
             fresh('#lantai/B/2/B2-05')
@@ -99,9 +101,9 @@ with sync_playwright() as p:
             page.wait_for_timeout(150)
             assert page.is_hidden('#atlas') and title() == 'Gedung D'
             # Gagal: tautan asing membuka ikhtisar tanpa galat.
-            for bad in ['#ft-z', '#lantai/B/9', '#%E0%A4%A']:
+            for bad in ['#ft-z', '#lantai/B/9', '#%E0%A4%A', '#keliling/ft-c/270/0', '#keliling/ft-b/90/101']:
                 fresh(bad)
-                assert title() == 'Fakultas Teknik' and hashed() == '', bad
+                assert title() == 'Fakultas Teknik' and hashed() == '' and page.is_hidden('#orbitDialog'), bad
 
             # Bagikan: berkas lokal memberi alamat demo, server memberi alamat sendiri.
             fresh('#lantai/A/2')
@@ -122,9 +124,22 @@ with sync_playwright() as p:
             assert hashed() == '#keliling/ft-b/270/0'
             back()
             assert page.url == base and page.is_hidden('#orbitDialog')
-            fresh('#keliling/ft-b/270/0')
+            # Tautan yang ditempel di tab yang sama tidak boleh menjebak Kembali.
+            page.evaluate("location.hash='#keliling/ft-b/270/0'")
+            page.wait_for_selector('#orbitDialog')
+            back()
+            assert page.url == base and page.is_hidden('#orbitDialog')
+            page.evaluate('setTimeout(()=>history.forward())')
+            page.wait_for_selector('#orbitDialog')
             assert page.is_visible('#orbitDialog') and page.input_value('#orbitBearing') == 'pos'
             assert 'timur' in page.inner_text('#orbitTitle')
+            page.evaluate("""() => {
+                Object.defineProperty(navigator,'clipboard',{configurable:true,
+                  value:{writeText:async s=>{window.copied=s}}});
+            }""")
+            page.locator('#shareOrbit').press('Enter')
+            assert page.evaluate('window.copied') == expected + '#keliling/ft-b/270/0'
+            assert page.inner_text('#orbitToast') == 'Tautan disalin'
             page.click('#aerial')
             page.click('#orbitChoices [data-model=ft-d]')
             page.reload()
@@ -133,6 +148,14 @@ with sync_playwright() as p:
             assert 'OSM' in page.inner_text('#orbitCue')
             back()
             assert page.url == base and page.is_hidden('#orbitDialog')
+            assert page.evaluate('document.activeElement.id') == 'orbit'
+            fresh('#keliling/ft-a/150.375/37.5')
+            page.keyboard.press('ArrowUp')
+            assert hashed() == '#keliling/ft-a/150.375/62.5'
+            page.keyboard.press('Home')
+            assert hashed() == '#keliling/ft-a/150.375/37.5'
+            page.click('#applyOrbit')
+            assert hashed().startswith('#ft-a/') and title() == 'Gedung A'
             context.close()
             print(f'{width}×{height} {base.split(":")[0]} tautan, Kembali dan Bagikan OK')
 
@@ -143,12 +166,21 @@ with sync_playwright() as p:
     page.goto(web)
     page.evaluate('navigator.serviceWorker.ready')
     page.reload()
+    page.wait_for_function('navigator.serviceWorker.controller !== null')
     server.shutdown()
     server.server_close()
-    context.set_offline(True)
+    # WebKit memblokir muat ulang sebelum service worker saat set_offline aktif.
+    # Server yang sudah dimatikan tetap memaksa penggunaan salinan lokal.
+    if engine != 'webkit':
+        context.set_offline(True)
     page.goto(web + '#ft-b')
+    page.wait_for_selector('#title:text-is("Gedung B")')
     page.reload()
     assert page.inner_text('#title') == 'Gedung B'
+    page.goto(web + '#keliling/ft-b/90/0')
+    page.wait_for_selector('#orbitDialog')
+    page.reload()
+    assert page.is_visible('#orbitDialog') and page.input_value('#orbitBearing') == 'motor'
     print('Cadangan luring demo OK')
     browser.close()
 assert not errors, errors
