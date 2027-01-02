@@ -114,6 +114,25 @@ with sync_playwright() as p:
             expected = base if base.startswith('http') else 'https://mavianza.github.io/lintaskampus/'
             assert page.evaluate('window.copied') == expected + '#lantai/A/2'
             assert page.is_visible('#toast') and page.inner_text('#toast') == 'Tautan disalin'
+
+            # Dari ikhtisar, Kembali harus menutup Keliling 3D meski kamera sudah berubah.
+            fresh('')
+            page.click('#orbit')
+            page.select_option('#orbitBearing', 'pos')
+            assert hashed() == '#keliling/ft-b/270/0'
+            back()
+            assert page.url == base and page.is_hidden('#orbitDialog')
+            fresh('#keliling/ft-b/270/0')
+            assert page.is_visible('#orbitDialog') and page.input_value('#orbitBearing') == 'pos'
+            assert 'timur' in page.inner_text('#orbitTitle')
+            page.click('#aerial')
+            page.click('#orbitChoices [data-model=ft-d]')
+            page.reload()
+            assert page.is_visible('#orbitDialog') and hashed() == '#keliling/ft-d/270/100'
+            assert page.get_attribute('#aerial', 'aria-pressed') == 'true'
+            assert 'OSM' in page.inner_text('#orbitCue')
+            back()
+            assert page.url == base and page.is_hidden('#orbitDialog')
             context.close()
             print(f'{width}×{height} {base.split(":")[0]} tautan, Kembali dan Bagikan OK')
 
