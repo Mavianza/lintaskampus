@@ -62,6 +62,47 @@ test('Pencarian kode ruang, lab, dan prodi menemukan blok dan lantai di denah C'
   for(const room of rooms)assert.deepEqual(floorMatches(wings,room).map(h=>h.room),[room]);
 });
 
+test('Awalan C dengan tanda hubung menawarkan kode lintas blok, terurut berdasarkan nomor',()=>{
+  const hits=floorMatches(wings,'C2-');
+  assert.deepEqual(hits.map(h=>h.room),Array.from({length:14},(_,i)=>'C2-'+String(i+1).padStart(2,'0')));
+  for(const h of hits)assert.deepEqual(floorMatches(wings,h.room),[h]);
+  assert.deepEqual(floorMatches(wings,'ruang c2 - 1'),hits.slice(9));
+  assert.deepEqual(floorMatches(wings,'FT C1-0').map(h=>h.room),['C1-01','C1-02']);
+  for(const q of ['C3-','C2-10A','C2-10B','C2-99','C1-1'])assert.deepEqual(find(q),[],q);
+});
+
+test('20 kode memiliki letak relatif dan 17 hanya memiliki lantai',()=>{
+  const parts=wings.flatMap(w=>w.floors.flatMap(f=>f.blocks||[f]));
+  const rows=parts.filter(p=>p.roomRows).map(p=>[p.id||'B',p.roomRows.back,p.roomRows.front]);
+  assert.deepEqual(rows,[
+    ['B',[null,null,null,null,'B2-04'],[null,'B2-01','B2-02',null,'B2-03']],
+    ['C3',['C1-02',null,'C1-01'],[null,null,null]],
+    ['C1',[null,null,'C2-14',null],[null,null,null]],
+    ['C2',['C2-12',null,'C2-13'],['C2-08','C2-09','C2-10','C2-10','C2-11']],
+    ['C3',['C2-06',null,'C2-07'],['C2-01','C2-02','C2-03','C2-04','C2-05']]
+  ]);
+  const located=new Set(rows.flatMap(([,back,front])=>[...back,...front]).filter(Boolean));
+  const rest=parts.flatMap(p=>p.rooms||[]).filter(room=>!located.has(room));
+  assert.equal(located.size,20);
+  assert.equal(rest.length,17);
+  assert.ok(rest.includes('B2-05'));
+});
+
+test('Tolak deret tidak lengkap, bagian kosong, kode asing, salah blok dan bidang ganda',()=>{
+  for(const change of [
+    b=>b.roomRows=null,b=>delete b.roomRows.front,b=>b.roomRows.back.pop(),
+    b=>b.roomRows.front[3]='B2-05',b=>b.roomRows.back[1]='B2-99',
+    b=>b.roomRows.back[1]='B2-03',(_,c)=>c.front[0]='C2-14',
+    (_,c)=>c.front[1]='C2-10',(_,c)=>c.front[2]=null,
+    (_,c)=>c.front=['C2-10','C2-09','C2-10',null,'C2-11'],
+    (_,c)=>c.back[1]='C2-10'
+  ]){
+    const copy=structuredClone(wings);
+    change(copy[1].floors[1],copy[2].floors[1].blocks[1].roomRows);
+    assert.throws(()=>validateLevels(copy,specs));
+  }
+});
+
 test('Validasi menolak blok hilang, proporsi rusak, kode lintas blok dan salah lantai',()=>{
   for(const change of [
     w=>w.floors.pop(), w=>w.floors[1].blocks.pop(), w=>w.floors[0].blocks[0].front[0]++,

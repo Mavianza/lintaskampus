@@ -30,6 +30,14 @@ Titik jingga menunjukkan posisi kamera terhadap gedung. Utara di atas. Teks **da
 
 ![Atap datar Gedung D dari udara dan peringatan tentang nama C dan D](docs/udara-08.webp)
 
+### Memilih ruang di skema lantai
+
+Buka [B2-03](https://mavianza.github.io/lintaskampus/#lantai/B/2/B2-03) dan tekan **Pilih ruang**. Ketuk **B2-04** di seberang selasar. Lingkaran bernomor berpindah ke deret atas. Gunakan **Bagikan** untuk mengirim tautan ke pilihan itu. [Contoh di ponsel](docs/ruang-011.webp).
+
+![Nomor 03 di kanan bawah skema lantai dua Gedung B](docs/skema-011.webp)
+
+Ada 37 kode yang bisa dipilih di delapan lantai. Untuk 20 kode di Gedung B dan C, skema memperlihatkan letak relatif pada denah. Untuk 17 kode lainnya seperti **B2-05**, tombol terpisah dari gambar dan pilihan menandai lantainya saja. Menutup pemilih dengan **Tutup**, Esc atau tombol Kembali mempertahankan ruang semula.
+
 ### Dari fasad ke skema lantai
 
 1. Di peta, pilih **FT A → Lihat fasad**. Ketuk lantai tengah atau tekan **Lt. 2**. Informatika mencantumkan lantai ini sebagai alamat kontak. Ganti sisi pandang, lalu pilih **Buka skema lantai 2**. Tekan **Tutup** untuk kembali ke sudut semula.
@@ -78,7 +86,9 @@ Pilih **Barat**. Dilihat dari barat, A berada di sebelah kiri B. Ganti ke **Timu
 
 Cari **C2-01**, lalu tekan Enter. Perhatikan sorotan blok **C3** di **lantai 2**. Tekan ↓ atau pilih **Lt. 1** untuk melihat Lab Hidrolika di blok yang sama. Pilih blok di gambar atau tekan **C1**, **C2** atau **C3** di panel. Cari **Magister Teknik Sipil** untuk kembali ke lantai 2, kali ini di blok C1. **Tutup** memulihkan tampilan luar sebelumnya.
 
-Ketik `FT C lantai 2` untuk memilih tingkat. Ketik `C2` untuk menampilkan dua lantai di blok C2. Pencarian mengenali 16 kode ruang berbeda dari denah. Sorotan hanya menunjukkan blok. Kode `C2-10` muncul dua kali di lembar yang sama sehingga aplikasi meminta pengecekan di gedung. [Pencarian C2-01](docs/gedung-c-041.webp) · [Pemilihan blok di ponsel](docs/blok-c-041.gif).
+Ketik `FT C lantai 2` untuk memilih tingkat. Ketik `C2` untuk menampilkan dua lantai di blok C2. Tambahkan tanda hubung menjadi `C2-` untuk melihat 14 kode di ketiga blok lantai 2. Tekan Enter, pilih dengan panah, lalu tekan Enter lagi. Di **Pilih ruang**, ganti blok untuk melihat urutan ruang di kedua sisi lorong.
+
+[C2-10](https://mavianza.github.io/lintaskampus/#lantai/C/2/C2-10) menandai dua bidang dengan nomor yang sama. [Prasarana UNRAM](https://prasarana.unram.ac.id/index.php/ruang) membedakan 10A dan 10B. Cek nomor di gedung untuk mengetahui sisi masing-masing. [Bukti dan batas skema](docs/sumber.md).
 
 ### Cara lain menjelajah
 
@@ -91,13 +101,13 @@ Gunakan Tab untuk berpindah kontrol. Saat gambar lantai mendapat fokus, gunakan 
 
 ## Batas cakupan
 
-Versi 0.10.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
+Versi 0.11.0 nonresmi ini memakai 11 titik dari [arsip UNRAM 2 Mei 2026](https://unram.ac.id/lokasi-utbk/). Pin dapat berbeda dari pintu masuk. Untuk ujian, ikuti kartu dan pengumuman terbaru. Skala diagram mengukur jarak lurus antarpin. Jarak berjalan bisa berbeda.
 
 **A adalah perkiraan.** Lokasi relatif di utara B mengacu pada [OpenStreetMap melalui Mapcarta](https://mapcarta.com/id/W177273023) dan publikasi kampus. Titik A © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), disertakan terpisah dari arsip UTBK. Lingkaran jingga menunjukkan sudut kamera virtual. Keterangan parkir dan pos berdasarkan studi 2023. Akses saat ini perlu diperiksa di lokasi.
 
 **Periksa nama gedung pada papan setempat.** Arsip UNRAM memberi nama D, sementara [OSM melalui Mapcarta](https://mapcarta.com/id/W1452799303) memuat C di dekat titik ini. Aplikasi mempertahankan label arsip dan memberi peringatan ketika D dipilih. Gedung C hanya memiliki skema. Pencarian C tidak mengarahkan pengunjung ke pin D. [Brosur prodi tahun 2026](https://mts.ft.unram.ac.id/wp-content/uploads/2026/03/Brosur-MTS-2026.pdf#page=1) mencantumkan alamat Magister Teknik Sipil di Gedung C lantai 2.
 
-**Baca skema sebagai gambaran umum.** A dan B masing-masing memiliki tiga lembar lantai dalam sumber, C dua dan D empat. Strip hijau menandai lorong atau selasar. Arsiran pada B lantai 2 menandai bagian kosong antarlantai. Sekat digabung agar pola mudah dibaca. Pilihan menyorot satu lantai di A, B dan D, atau satu blok per lantai di C. Letak pintu, posisi ruang, kegunaan terkini dan akses belum dikonfirmasi. Nama prodi mengikuti alamat kontak.
+**Baca skema sebagai gambaran umum.** A dan B masing-masing memiliki tiga lembar lantai dalam sumber, C dua dan D empat. Strip hijau menandai lorong atau selasar. Arsiran pada B lantai 2 menandai bagian kosong antarlantai. Sekat digabung agar pola mudah dibaca. Kiri, kanan, atas dan bawah mengikuti gambar. Letak pintu dan ruang di lapangan, kegunaan terkini serta akses belum dikonfirmasi. Nama prodi mengikuti alamat kontak.
 
 Jumlah lantai dan pola dasar mengacu pada denah. Tiga tonjolan di sisi panjang B dan selasar D membantu membedakan maket. Sumbu umum timur–barat A dan B merujuk studi tahun 2018. Studi JEITECH Maret 2024 menyebut atap D datar. Pencocokan satu limasan A dan empat bagian atap B dengan peta studi masih berupa perkiraan. Fasad, ukuran, sudut presisi, sisi akses, detail atap dan vegetasi juga bersifat ilustratif. Kisi pada alas menandai **area yang belum dipetakan**. Jangan menyimpulkan ada jalur langsung atau lapangan kosong di antaranya. Belum ada verifikasi lapangan atau data akses ruang. Lihat [catatan sumber](docs/sumber.md). Aplikasi tidak meminta GPS atau mengirim pencarian ke server.
 
@@ -116,6 +126,7 @@ npm run check
 - `data/ft.json` menyimpan spesifikasi ilustrasi. `src/scene.mjs` menghubungkan model ke pin dan menghitung kamera. `src/render.js` memproyeksikan bentuk ke Canvas 2D. `src/explore.js` mengelola tur dan kontrol bersama `src/explore.css`. Pada tampak atas, proyeksi menghilangkan tinggi dari perhitungan posisi. Uji sentuh membalik rotasi dan zoom untuk menentukan apakah titik berada dalam batas atap. Graf jalan belum tersedia.
 - `src/bearings.mjs` menyimpan empat arah historis dan alias terpisah dari lokasi. Fungsi `relativeSide` memproyeksikan vektor antargedung ke sumbu mendatar kamera. Bila komponen mendatar tidak melebihi setengah panjang vektor, pintasan samping disembunyikan. Ini ambang tampilan. `src/guide.js` menggambar pratinjau dengan model yang sudah ada dan memakai sudut terdekat saat berpindah melalui `src/explore.js`.
 - `data/levels.json` menyimpan ringkasan tiap lantai dan alias pencarian. Bobot baris menyatakan proporsi ilustrasi, tanpa koordinat. `src/levels.mjs` memvalidasi skema serta mencocokkan nama dan nomor. `src/stack.js` menggambar tiap lapis pada tombol Canvas. Untuk C, pengecekan titik sentuh membalik proyeksi dari alas hingga puncak dinding supaya sisi yang terlihat juga dapat dipilih. Posisi blok hanya berlaku di gambar.
+- `src/rooms.js` dan `src/rooms.css` mengatur pemilih kode. Bila tersedia, `roomRows.back` dan `roomRows.front` mengikuti urutan bobot dari kiri ke kanan dalam deret atas dan bawah. Setiap entri berisi kode dari daftar `rooms` pada lantai atau blok yang sama, atau `null` jika tanpa kode. Bagian kosong wajib `null`. Hanya C2-10 boleh menempati dua bidang bersebelahan. Kode tanpa bidang tetap dapat dipilih.
 - `src/facade.js` menampilkan model yang sama dengan proyeksi tegak di kamera terpisah. `facadeFrame` dan `levelAt` di `src/scene.mjs` memetakan tinggi sentuhan ke tingkat. Blok C dan kode tingkat A/B/D divalidasi di `src/levels.mjs`. Validator menolak kode ganda, salah gedung atau salah lantai sebelum build, termasuk kode D yang hanya berbeda keterangan dalam kurung.
 - `src/orbit.mjs` menghitung proyeksi perspektif dan membingkai sudut atap, dinding dan kanopi. Kamera mengitari satu gedung dari tinggi 1,65 satuan model hingga elevasi 60°. `src/render.js` memakai ulang geometri maket dan menggambar bagian bawah atap sebelum dinding saat kamera rendah. `src/orbit.js` mengatur gerak, arah, pilihan patokan dan pemulihan. `src/orbit.css` mengatur tampilan layar penuh. Canvas digambar ulang ketika kamera atau ukuran berubah, dengan rasio piksel maksimum 2.
 - `src/link.mjs` menulis dan memvalidasi alamat setelah `#`. Format `#keliling/{id}/{sudut}/{tinggi}` memakai ID maket, sudut putar dalam derajat dari 0 hingga kurang dari 360, serta tinggi relatif dari 0 (sejajar mata) sampai 100 (dari udara). `src/share.js` menangani riwayat, tombol Kembali dan Bagikan. `sw.js` menyimpan satu salinan halaman demo dengan jaringan didahulukan. Berkas lokal tidak memakainya.
@@ -130,9 +141,10 @@ python tests/touch.py
 python tests/facade.py
 python tests/orbit.py
 python tests/link.py
+python tests/rooms.py
 ```
 
-Jika menggunakan Chromium terpisah, isi variabel lingkungan `LK_CHROMIUM` dengan lokasi executable. `LK_SHOTS` memilih direktori tangkapan layar. Untuk menguji tautan di Firefox dan WebKit, jalankan `python -m playwright install firefox webkit`, lalu `LK_BROWSER=firefox python tests/link.py` atau `LK_BROWSER=webkit python tests/link.py`.
+Jika menggunakan Chromium terpisah, isi variabel lingkungan `LK_CHROMIUM` dengan lokasi executable. `LK_SHOTS` memilih direktori tangkapan layar. Untuk menguji tautan atau pemilih ruang di Firefox dan WebKit, jalankan `python -m playwright install firefox webkit`, lalu gunakan `LK_BROWSER=firefox` atau `LK_BROWSER=webkit` sebelum `python tests/link.py` atau `python tests/rooms.py`.
 
 **Jaminan versi ini**
 

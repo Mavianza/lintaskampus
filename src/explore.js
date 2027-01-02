@@ -7,7 +7,7 @@
   const narrow=()=>canvas.clientWidth<=900;
   const home=()=>homeView(narrow());
   let layer=null,returnTo=null;
-  const presentFloor=floorControls(wings,(code,level,block)=>openFloor(code,level,null,block));
+  const presentFloor=floorControls(wings,(code,level,block,room)=>openFloor(code,level,null,block,room));
   let links=null,view=home(),saved=null,step=-1,frame=0,movingTo=null,hotspots=[];
   let overview=null,beforeSky=null;
   const directions=['selatan','barat','utara','timur'];
@@ -234,13 +234,7 @@
       const floor=presentFloor(layer);
       $('eyebrow').textContent='Gedung '+code+'   /   Lantai '+level+(block?'   /   Blok '+block:'');
       $('title').textContent=room?'Ruang '+room:floor.label;
-      $('copy').textContent=block?floor.note:'Skema · '+floor.note;
-      if(room&&!block){
-        $('copy').textContent='Prasarana UNRAM mencatat '+room+' di lantai '+level+
-          '. Skema menyorot seluruh lantai. Cek letak ruang di gedung.';
-      }
-      if(room==='C1-01')
-        $('copy').textContent='Denah menempatkan C1-01 di lantai 1. Prasarana mencatatnya di lantai 2. Cek papan gedung.';
+      $('copy').textContent=room?roomNote(floor,room,level):block?floor.note:'Skema · '+floor.note;
       $('leave').hidden=!models.some(m=>m.id==='ft-'+code.toLowerCase());
       if(code==='C'){
         $('primary').textContent='Tur A, B, D';
@@ -469,7 +463,9 @@
       empty.setAttribute('role','status');
       empty.textContent=request?
         'Belum ada hasil. Skema FT '+request.wing.code+' tersedia untuk lantai 1 sampai '+request.wing.floors.length+'.':
-        /[abd]\s*\d\s*-\s*\d/i.test(finder.value)?
+        /c\s*2\s*-?\s*10[ab]$/i.test(finder.value.trim())?
+        'Prasarana membedakan C2-10A dan C2-10B. Cari C2-10 untuk melihat kedua bidang pada denah.':
+        /[abcd]\s*\d\s*-\s*\d/i.test(finder.value)?
         'Belum ada hasil. Kode itu belum dipetakan. Ketik awalan seperti B2- untuk melihat pilihan.':
         /gerbang|musala|mushol|mushal|pintu masuk/i.test(finder.value)?
         'Posisi akses belum dipastikan. Coba cari pos satpam untuk melihat B dari timur.':

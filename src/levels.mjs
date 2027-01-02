@@ -15,7 +15,7 @@ export function validateLevels(wings,models){
       const parts=code==='C'?floor.blocks:[floor];
       if(code==='C'&&(!Array.isArray(parts)||parts.map(b=>b.id).join(',')!=='C1,C2,C3'))
         throw Error('Blok Gedung C tidak lengkap');
-      for(const {label,note,aliases,back,front,cross,rooms=[]} of parts){
+      for(const {label,note,aliases,back,front,cross,rooms=[],roomRows} of parts){
         if(!text(label)||!text(note)||!Array.isArray(aliases)||!aliases.every(text)||
           !validRow(back)||!Array.isArray(front)||(code==='D'?front.length!==0:!validRow(front)))
           throw Error('Skema lantai tidak lengkap untuk FT '+code);
@@ -31,6 +31,27 @@ export function validateLevels(wings,models){
             throw Error('Kode ruang salah lantai atau ganda');
           codes.add(core);
         }
+        if(roomRows!==undefined){
+          if(!roomRows||Object.keys(roomRows).length!==2||cross)
+            throw Error('Pasangan deret ruang tidak lengkap');
+          const placed=new Set();
+          for(const [row,widths] of [['back',back],['front',front]]){
+            const cells=roomRows[row];
+            if(!Array.isArray(cells)||cells.length!==widths.length)
+              throw Error('Deret ruang tidak cocok dengan skema');
+            for(const [index,room] of cells.entries()){
+              if(room===null)continue;
+              if(!rooms.includes(room)||widths[index]<0)
+                throw Error('Kode di luar daftar atau pada bagian kosong');
+              // Dua bidang bersebelahan memakai tulisan C2-10 pada satu lembar SINAPUS.
+              if(room==='C2-10'&&!placed.has(room)&&cells[index+1]!==room)
+                throw Error('C2-10 harus menandai dua bidang bersebelahan');
+              if(placed.has(room)&&!(room==='C2-10'&&cells[index-1]===room&&cells[index-2]!==room))
+                throw Error('Letak ruang ganda');
+              placed.add(room);
+            }
+          }
+        }
       }
     }
   }
@@ -44,7 +65,7 @@ function floorKey(s){
 // Pertahankan tanda hubung agar B2-0 tidak dibaca sebagai permintaan lantai 20.
 export function roomPrefix(input){
   const value=input.trim();
-  const parts=value.match(/([abd])\s*([1-4])\s*-\s*([0-9]?)$/i);
+  const parts=value.match(/([abcd])\s*([1-4])\s*-\s*([0-9]?)$/i);
   if(!parts||!/^(?:ft|ruang|r|ftruang|gedung|ftgedung)?$/.test(floorKey(value.slice(0,parts.index))))return '';
   return parts[1].toUpperCase()+parts[2]+'-'+parts[3];
 }
@@ -65,8 +86,13 @@ export function floorMatches(wings,input){
   const prefix=roomPrefix(input);
   if(prefix){
     const code=prefix[0],level=Number(prefix[1]);
-    const rooms=wings.find(w=>w.code===code)?.floors[level-1]?.rooms||[];
-    return rooms.filter(room=>room.startsWith(prefix)).map(room=>({code,level,room,label:'Ruang '+room}));
+    const floor=wings.find(w=>w.code===code)?.floors[level-1];
+    if(!floor)return [];
+    return (floor.blocks||[floor]).flatMap(part=>(part.rooms||[])
+      .filter(room=>room.startsWith(prefix))
+      .map(room=>part.id?{code,level,room,block:part.id,label:room+' · Blok '+part.id}:
+        {code,level,room,label:'Ruang '+room}))
+      .sort((a,b)=>a.room.localeCompare(b.room));
   }
   const request=floorRequest(wings,input);
   if(request){
