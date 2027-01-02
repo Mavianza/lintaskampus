@@ -100,27 +100,38 @@ def exercise(browser, mobile):
     assert page.input_value('#orbitBearing') == ''
     snap('geser')
     if mobile:
+        # Di Chromium 151, ketukan segera setelah usapan cepat menghasilkan touchend tanpa click.
+        page.wait_for_timeout(400)
         # Simulasi API sistem. Membatalkan berbagi tidak boleh menyalin diam-diam.
         page.evaluate("""() => {
-            navigator.share=async data=>{window.shared=data.url};
+            window.shares=[];
+            navigator.share=async data=>{
+                window.shares.push(data.url);
+                if(window.shareError)throw new DOMException('Gagal',window.shareError);
+            };
             Object.defineProperty(navigator,'clipboard',{configurable:true,
               value:{writeText:async s=>{window.copied=s}}});
         }""")
         tap('#shareOrbit')
         url = 'https://mavianza.github.io/lintaskampus/#' + page.url.split('#')[1]
-        assert page.evaluate('window.shared') == url
-        page.evaluate("navigator.share=async()=>{throw new DOMException('Batal','AbortError')}; void 0")
+        page.wait_for_function('window.shares.length===1')
+        assert page.evaluate('window.shares') == [url]
+        page.evaluate("window.shareError='AbortError'")
         tap('#shareOrbit')
+        page.wait_for_function('window.shares.length===2')
         assert page.evaluate('window.copied') is None and page.is_hidden('#orbitToast')
-        page.evaluate("navigator.share=async()=>{throw new DOMException('Ditolak','NotAllowedError')}; void 0")
+        page.evaluate("window.shareError='NotAllowedError'")
         tap('#shareOrbit')
-        assert page.evaluate('window.copied') == url and page.is_visible('#orbitToast')
+        page.wait_for_selector('#orbitToast')
+        assert page.evaluate('window.copied') == url
         snap('bagikan')
         page.evaluate("navigator.clipboard.writeText=async()=>{throw Error('Ditolak')}; void 0")
         prompts = []
         page.once('dialog', lambda dialog: (prompts.append(dialog.default_value), dialog.dismiss()))
         tap('#shareOrbit')
+        page.wait_for_function('window.shares.length===4')
         assert prompts == [url] and page.is_hidden('#orbitToast')
+        assert page.evaluate('window.shares') == [url]*4
         assert view() == moved
     for key, code, side, cue in [('pos', 'b', 'timur', 'kananmu'),
                                  ('motor', 'b', 'barat', 'kirimu'),
